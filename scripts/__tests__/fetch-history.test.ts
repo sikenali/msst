@@ -20,6 +20,11 @@ describe('parseSsqTable', () => {
   it('returns [] for a shell/captcha page with no table', () => {
     expect(parseSsqTable(shellHtml)).toEqual([])
   })
+
+  it('drops the whole row when a red-ball cell is non-numeric', () => {
+    const nanHtml = `<table id="tablelist"><tr><td>2</td><td>26144</td><td>10</td><td>abc</td><td>27</td><td>30</td><td>31</td><td>32</td><td>08</td><td>2026-12-15</td></tr></table>`
+    expect(parseSsqTable(nanHtml)).toEqual([])
+  })
 })
 
 describe('parseDltTable', () => {

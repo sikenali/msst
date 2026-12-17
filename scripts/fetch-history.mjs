@@ -120,7 +120,7 @@ function readDataFile(name) {
 }
 
 async function main() {
-  const [ssq, dlt] = await Promise.all(['ssq', 'dlt'].map(fetchHistory))
+  const [ssq, dlt] = await Promise.all(['ssq', 'dlt'].map((t) => fetchHistory(t)))
   const mergedSsq = mergeByIssue(readDataFile('ssq.json'), ssq)
   const mergedDlt = mergeByIssue(readDataFile('dlt.json'), dlt)
   writeFileSync(join(DATA_DIR, 'ssq.json'), JSON.stringify(mergedSsq, null, 2) + '\n')
