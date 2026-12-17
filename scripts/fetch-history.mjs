@@ -82,17 +82,26 @@ export function writeManifest(ssqCount, dltCount) {
   writeFileSync(join(DATA_DIR, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
 }
 
-/** 抓取单个彩种全量历史（浏览器 UA）；0 行抛错 */
-export async function fetchHistory(type) {
-  const res = await axios.get(HISTORY_URLS[type], {
-    headers: {
-      'User-Agent': BROWSER_UA,
-      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
-      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
-    },
-    timeout: 30000,
-    maxRedirects: 5,
-  })
+/** 抓取单个彩种全量历史（浏览器 UA，失败重试 2 次）；0 行或请求失败时抛错 */
+export async function fetchHistory(type, attempt = 0) {
+  let res
+  try {
+    res = await axios.get(HISTORY_URLS[type], {
+      headers: {
+        'User-Agent': BROWSER_UA,
+        Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+      },
+      timeout: 30000,
+      maxRedirects: 5,
+    })
+  } catch (err) {
+    if (attempt < 2) {
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)))
+      return fetchHistory(type, attempt + 1)
+    }
+    throw err
+  }
   const rows = type === 'ssq' ? parseSsqTable(res.data) : parseDltTable(res.data)
   if (rows.length === 0) {
     throw new Error(`${type}: parsed 0 rows (response ${String(res.data).length} bytes)`)
