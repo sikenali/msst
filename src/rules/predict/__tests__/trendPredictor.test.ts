@@ -250,6 +250,35 @@ describe('pickDltBackPairs', () => {
     // 确定性：重复调用结果一致
     expect(pickDltBackPairs(scored)).toEqual(pairs)
   })
+
+  it('emits each pair ascending even when the higher-scored number is numerically smaller', () => {
+    // rank 顺序（i/j）≠ 号码大小：top8 里分数高的号 7 排在号码 1 前面 → 选中对 [7,1] 应输出为 [1,7]
+    const scored = [
+      { n: 7, score: 0.9 },
+      { n: 1, score: 0.8 },
+      { n: 2, score: 0.7 },
+      { n: 4, score: 0.6 },
+      { n: 5, score: 0.5 },
+      { n: 8, score: 0.4 },
+      { n: 11, score: 0.3 },
+      { n: 9, score: 0.2 },
+    ]
+    const pairs = pickDltBackPairs(scored)
+
+    expect(pairs).toHaveLength(6)
+    // 分数对：[7,1] 1.7 > [7,2] 1.6 > [7,4] 1.5(i=0) > [1,2] 1.5(i=1) > [7,5] 1.4(i=0) > [1,4] 1.4(i=1)
+    // 全部对内部升序输出
+    expect(pairs).toEqual([
+      [1, 7],
+      [2, 7],
+      [4, 7],
+      [1, 2],
+      [5, 7],
+      [1, 4],
+    ])
+    // 任意一对都满足升序
+    for (const [a, b] of pairs) expect(a).toBeLessThan(b)
+  })
 })
 
 describe('exported types', () => {

@@ -259,7 +259,11 @@ export function pickDltBackPairs(scored: Array<{ n: number; score: number }>): n
     if (a.i !== b.i) return a.i - b.i
     return a.j - b.j
   })
-  return pairs.slice(0, 6).map(p => [p.pair[0], p.pair[1]])
+  return pairs.slice(0, 6).map(p => {
+    // 每对内部升序（i/j 是 rank 下标，非号码大小）；pair 本身的 rank 顺序不变
+    const [a, b] = p.pair
+    return a < b ? [a, b] : [b, a]
+  })
 }
 
 // ===== 自校验 =====
