@@ -9,6 +9,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest",
+    "fetch-history": "node scripts/fetch-history.mjs",
     "vercel-build": "npm run build"
   },
   "dependencies": {
