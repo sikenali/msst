@@ -234,7 +234,7 @@ function scoreBack(rows: number[][], type: 'ssq' | 'dlt'): Array<{ n: number; sc
 }
 
 /** dlt 后区：从 Top 8 单号里 i<j 枚举，按 (a.score+b.score 降序, i 升, j 升) 取 6 对 */
-function pickDltBackPairs(scored: Array<{ n: number; score: number }>): number[][] {
+export function pickDltBackPairs(scored: Array<{ n: number; score: number }>): number[][] {
   const top8 = scored.slice(0, 8)
   const pairs: { pair: [number, number]; score: number; i: number; j: number }[] = []
   for (let i = 0; i < top8.length; i++) {
@@ -305,6 +305,11 @@ export function buildTrendPicks(history: { ssq: number[][]; dlt: number[][] }): 
   const ssqScored = scoreFrontNumbers(history.ssq, 'ssq')
   const ssqPool = topScoringNumbers(ssqScored)
   const ssqCombos = comboTop5(ssqPool, 6, history.ssq, 'ssq')
+  if (ssqCombos.length < TREND_CONFIG.setCount) {
+    throw new Error(
+      `ssq: 候选池 ${ssqPool.length} 个号，仅能产出 ${ssqCombos.length} 注 < ${TREND_CONFIG.setCount}，杀号过多请放宽规则`
+    )
+  }
 
   const ssqBackScored = scoreBack(history.ssq, 'ssq')
   const ssqBlues: number[] = ssqBackScored.slice(0, 3).map(x => x.n)
@@ -318,6 +323,11 @@ export function buildTrendPicks(history: { ssq: number[][]; dlt: number[][] }): 
   const dltScored = scoreFrontNumbers(history.dlt, 'dlt')
   const dltPool = topScoringNumbers(dltScored)
   const dltCombos = comboTop5(dltPool, 5, history.dlt, 'dlt')
+  if (dltCombos.length < TREND_CONFIG.setCount) {
+    throw new Error(
+      `dlt: 候选池 ${dltPool.length} 个号，仅能产出 ${dltCombos.length} 注 < ${TREND_CONFIG.setCount}，杀号过多请放宽规则`
+    )
+  }
 
   const dltBackScored = scoreBack(history.dlt, 'dlt')
   const backPairs: number[][] = pickDltBackPairs(dltBackScored)

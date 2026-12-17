@@ -3,6 +3,7 @@ import {
   TREND_CONFIG,
   buildTrendPicks,
   scoreFrontNumbers,
+  pickDltBackPairs,
   type SsqSet,
   type DltSet,
   type TrendPicks,
@@ -162,6 +163,58 @@ describe('minHistory', () => {
     expect(() => buildTrendPicks({ ssq: five, dlt: makeDltHistory() })).toThrow()
     const fiveDlt = makeDltHistory().slice(0, 5)
     expect(() => buildTrendPicks({ ssq: makeSsqHistory(), dlt: fiveDlt })).toThrow()
+  })
+})
+
+describe('short pool edge', () => {
+  // 构造让默认杀号规则把存活候选压到 2 个的 history：
+  // 所有红球集中在前 2 区（1-16），断区杀号直接杀掉 17-33 共 17 个号，
+  // 叠加尾数/差值杀号后 ssq 仅存 12、14 两个号 → C(2,6)=0 → 产出 0 注 < 5 注 → 应 throw
+  it('throws when kill rules reduce the pool below what 5 sets need', () => {
+    const ssqRows: number[][] = Array.from({ length: 10 }, () => [1, 3, 5, 7, 9, 11, 8])
+    // 先确认杀号确实把候选压到不足（自洽校验：若规则内部变化导致候选变多，测试会跟着失效并提示）
+    const killed = applyAllKillRules(createDefaultEngine('ssq').getKillRules(), ssqRows, 33, 'ssq')
+    const pool = Array.from({ length: 33 }, (_, i) => i + 1).filter(n => !killed.has(n))
+    expect(pool.length).toBeLessThan(6) // 少于 6 个则不可能凑出 5 注 ssq
+
+    // ssq 侧应 throw；dlt 用正常 fixture 不干扰
+    expect(() => buildTrendPicks({ ssq: ssqRows, dlt: makeDltHistory() })).toThrow()
+  })
+})
+
+describe('pickDltBackPairs', () => {
+  // 已知 fixture：8 个候选单号，分数已知，验证 Top-8 → 6 对的排序口径
+  it('ranks Top-8 i<j pairs by (a.score+b.score desc, i asc, j asc) and returns 6', () => {
+    const scored = [
+      { n: 1, score: 0.9 },
+      { n: 2, score: 0.8 },
+      { n: 3, score: 0.7 },
+      { n: 4, score: 0.6 },
+      { n: 5, score: 0.5 },
+      { n: 6, score: 0.4 },
+      { n: 7, score: 0.3 },
+      { n: 8, score: 0.2 },
+    ]
+    const pairs = pickDltBackPairs(scored)
+
+    expect(pairs).toHaveLength(6)
+
+    // 手算期望：
+    // [1,2] 1.7, [1,3] 1.6, [1,4] 1.5, [2,3] 1.5, [1,5] 1.4, [2,4] 1.4
+    // 排序后 Top6 = [1,2],[1,3],[1,4],[2,3],[1,5],[2,4]
+    // （[1,4] 与 [2,3] 同分 1.5：i 小者优先 → [1,4] 在前）
+    // （[1,5] 与 [2,4] 同分 1.4：i 小者优先 → [1,5] 在前）
+    expect(pairs).toEqual([
+      [1, 2],
+      [1, 3],
+      [1, 4],
+      [2, 3],
+      [1, 5],
+      [2, 4],
+    ])
+
+    // 确定性：重复调用结果一致
+    expect(pickDltBackPairs(scored)).toEqual(pairs)
   })
 })
 
