@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest",
     "fetch-history": "node scripts/fetch-history.mjs",
-    "vercel-build": "npm run build"
+    "vercel-build": "npm run build",
+    "generate-picks": "tsx scripts/generate-picks.ts"
   },
   "dependencies": {
     "@remixicon/vue": "^4.9.0",
@@ -31,6 +32,7 @@
     "jsdom": "^29.0.1",
     "postcss": "^8.5.8",
     "tailwindcss": "^4.2.2",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.2",
     "vite": "^8.0.3",
     "vitest": "^4.1.2",
