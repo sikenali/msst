@@ -19,19 +19,23 @@ export const TREND_CONFIG = {
 // ===== 前区模型（热号/遗漏/动量）=====
 
 /**
- * 计算前区每个号码（1..range）的热号/遗漏/动量分数，剔除被杀号。
- * 返回按 (score 降序, n 升序) 排序的数组。
+ * 计算前区每个号码（1..range）的热号/遗漏/动量分数，全部号码都打分（不做硬性剔除），
+ * 被杀号标注 killed: true 用于软性降权。
+ * 返回按 (score 降序, killed 升序（未杀号优先）, n 升序) 排序的数组。
  * - hot: 近 min(hotWindow, len) 行出现次数 / 窗口
  * - omission: currentOmission / (avgOmission * omissionDueRatio)，夹 [0,1]；
  *   全历史未出现时固定 0.5
  * - momentum: 近 momentumWindow 行出现次数 / momentumWindow
  * - score = (wHot*hot + wOmission*omission + wMomentum*momentum) / (wHot + wOmission + wMomentum)
  */
-export function scoreFrontNumbers(history: number[][], type: 'ssq' | 'dlt'): Array<{ n: number; score: number }> {
+export function scoreFrontNumbers(
+  history: number[][],
+  type: 'ssq' | 'dlt'
+): Array<{ n: number; score: number; killed: boolean }> {
   const range = type === 'ssq' ? 33 : 35
   const len = history.length
 
-  // 被杀号（前区）：默认引擎 10 条前区杀号规则；蓝/后区无杀号配置
+  // 被杀号（前区）：默认引擎 10 条前区杀号规则；仅用于标注/软降权，不做剔除
   const engine = createDefaultEngine(type)
   const killed = applyAllKillRules(engine.getKillRules(), history, range, type)
 
@@ -55,10 +59,8 @@ export function scoreFrontNumbers(history: number[][], type: 'ssq' | 'dlt'): Arr
     }
   }
 
-  const scored: Array<{ n: number; score: number }> = []
+  const scored: Array<{ n: number; score: number; killed: boolean }> = []
   for (let n = 1; n <= range; n++) {
-    if (killed.has(n)) continue
-
     const hot = hotWindow > 0 ? hotCount[n] / hotWindow : 0
 
     // currentOmission：距上次出现的行数（行 0 = 最新）；全历史未出现则 = len
@@ -77,18 +79,23 @@ export function scoreFrontNumbers(history: number[][], type: 'ssq' | 'dlt'): Arr
       TREND_CONFIG.weightMomentum * momentum
     ) / wSum
 
-    scored.push({ n, score })
+    scored.push({ n, score, killed: killed.has(n) })
   }
 
-  // 按 score 降序、n 升序（显式 tie-break）
-  scored.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.n - b.n))
+  // 按 score 降序、killed 升序（未杀号优先）、n 升序（显式 tie-break）
+  scored.sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score
+    if (a.killed !== b.killed) return a.killed ? 1 : -1
+    return a.n - b.n
+  })
   return scored
 }
 
 // ===== 候选池 + 组合枚举 =====
 
-/** 取分数 Top N，N = TREND_CONFIG.candidatePool（并列已按 n 升序排在前面） */
-function topScoringNumbers(scored: Array<{ n: number; score: number }>): Array<{ n: number; score: number }> {
+/** 候选池：对全量打分结果按 (score 降序, killed 升序, n 升序) 取 Top candidatePool。
+ *  被杀号不再剔除，仅软性降权（killed 排在未杀号之后），因此池恒满。 */
+function topScoringNumbers(scored: Array<{ n: number; score: number; killed: boolean }>): Array<{ n: number; score: number; killed: boolean }> {
   return scored.slice(0, TREND_CONFIG.candidatePool)
 }
 

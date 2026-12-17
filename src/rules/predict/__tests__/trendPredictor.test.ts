@@ -126,7 +126,7 @@ describe('hot bias', () => {
 
     const picks = buildTrendPicks({ ssq: ssqRows, dlt: makeDltHistory() })
     const redUnion = new Set(picks.ssq.sets.flatMap(s => s.red))
-    // 候选池 = 剔除杀号后按分数排序的前 candidatePool 个号，与模块内部同口径重算
+    // 候选池 = 全量按 (score 降序, killed 升序, n 升序) 取前 candidatePool 个号，与模块内部同口径
     const pool = scored.slice(0, 12).map(x => x.n)
     const superset = new Set([...redUnion, ...pool])
 
@@ -136,24 +136,53 @@ describe('hot bias', () => {
   })
 })
 
-describe('killed excluded', () => {
-  it('no number killed by the default kill rules appears in any pick', () => {
-    const ssqRows = makeSsqHistory()
-    const dltRows = makeDltHistory()
-    const picks = buildTrendPicks({ ssq: ssqRows, dlt: dltRows })
+describe('killed soft preference', () => {
+  it('(a) with equal score, the non-killed number ranks before the killed one in the pool', () => {
+    // 构造：让两个号分数必然相同（都从未在前区出现 → hot=0、momentum=0、omission=0.5），
+    // 且其中一个被默认杀号规则杀掉
+    // 全历史未出现的前区号：hot=0, momentum=0, omission 固定 0.5 → 分完全相同
+    // 杀号集里的未出现号 killed=true，未杀号 killed=false → 未杀号应排在前面
+    const ssqRows: number[][] = Array.from({ length: 10 }, (_, i) => [2, 4, 6, 8, 10, 12, i % 16 + 1])
+    const scored = scoreFrontNumbers(ssqRows, 'ssq')
+    const killed = applyAllKillRules(createDefaultEngine('ssq').getKillRules(), ssqRows, 33, 'ssq')
 
-    // 用同一套默认引擎计算被杀集合（若规则内部变化，测试自动跟随）
-    const ssqKilled = applyAllKillRules(createDefaultEngine('ssq').getKillRules(), ssqRows, 33, 'ssq')
-    const dltKilled = applyAllKillRules(createDefaultEngine('dlt').getKillRules(), dltRows, 35, 'dlt')
-    expect(ssqKilled.size).toBeGreaterThan(0) // sanity：确杀号集非空
-    expect(dltKilled.size).toBeGreaterThan(0)
+    // 找一个"未出现 且 被杀"与"未出现 且 未杀"且分数相同的对
+    // 未出现号 = 全 1..33 中不在任何红球列的号；红球列固定 [2,4,6,8,10,12]，
+    // 所以所有奇数 + 13..33 均未出现，分数都是同一值
+    const absent = scored.filter(x => !ssqRows.some(r => r.slice(0, 6).includes(x.n)))
+    expect(absent.length).toBeGreaterThan(0)
+    const absentKilled = absent.filter(x => x.killed)
+    const absentAlive = absent.filter(x => !x.killed)
+    expect(absentKilled.length).toBeGreaterThan(0) // sanity：确有未出现号被杀
+    expect(absentAlive.length).toBeGreaterThan(0)
 
-    for (const set of picks.ssq.sets) {
-      for (const n of set.red) expect(ssqKilled.has(n)).toBe(false)
+    // 同一分档内：所有未杀号排在该档所有杀号之前
+    const sameScore = absent[0].score
+    const tier = scored.filter(x => x.score === sameScore)
+    const killedInTier = tier.filter(x => x.killed)
+    const aliveInTier = tier.filter(x => !x.killed)
+    if (killedInTier.length > 0 && aliveInTier.length > 0) {
+      const lastAliveIdx = Math.max(...aliveInTier.map(x => tier.indexOf(x)))
+      const firstKilledIdx = Math.min(...killedInTier.map(x => tier.indexOf(x)))
+      expect(lastAliveIdx).toBeLessThan(firstKilledIdx)
     }
-    for (const set of picks.dlt.sets) {
-      for (const n of set.front) expect(dltKilled.has(n)).toBe(false)
-    }
+  })
+
+  it('(b) pool is always full (length = candidatePool) even when most numbers are killed', () => {
+    // 真实数据形态：大量号被杀 → 池仍满 12
+    const ssqRows: number[][] = Array.from({ length: 10 }, () => [1, 3, 5, 7, 9, 11, 8])
+    const scored = scoreFrontNumbers(ssqRows, 'ssq')
+    const killed = applyAllKillRules(createDefaultEngine('ssq').getKillRules(), ssqRows, 33, 'ssq')
+    // sanity：确杀号集很大（真实数据形态，ssq 通常 28/33 被杀）
+    expect(killed.size).toBeGreaterThan(20)
+    // 全量打分 = 33 条（不再剔除）
+    expect(scored.length).toBe(33)
+    // 候选池恒满
+    const pool = scored.slice(0, TREND_CONFIG.candidatePool)
+    expect(pool.length).toBe(TREND_CONFIG.candidatePool)
+    // buildTrendPicks 不 throw，且 5 注齐全
+    const picks = buildTrendPicks({ ssq: ssqRows, dlt: makeDltHistory() })
+    expect(picks.ssq.sets).toHaveLength(5)
   })
 })
 
@@ -166,19 +195,24 @@ describe('minHistory', () => {
   })
 })
 
-describe('short pool edge', () => {
-  // 构造让默认杀号规则把存活候选压到 2 个的 history：
-  // 所有红球集中在前 2 区（1-16），断区杀号直接杀掉 17-33 共 17 个号，
-  // 叠加尾数/差值杀号后 ssq 仅存 12、14 两个号 → C(2,6)=0 → 产出 0 注 < 5 注 → 应 throw
-  it('throws when kill rules reduce the pool below what 5 sets need', () => {
+describe('short pool edge (safety net)', () => {
+  // 构造让默认杀号规则杀掉大部分候选的 history（红球全集中在 1-11）：
+  // 软性降权后候选池仍恒满 12，buildTrendPicks 不再 throw，照常产出 5 注。
+  // 短池 throw 守卫保留在模块内作为防御，但对 ssq(33)/dlt(35) 全量打分下实际不可触发。
+  it('pool stays full and buildTrendPicks does not throw when most numbers are killed', () => {
     const ssqRows: number[][] = Array.from({ length: 10 }, () => [1, 3, 5, 7, 9, 11, 8])
-    // 先确认杀号确实把候选压到不足（自洽校验：若规则内部变化导致候选变多，测试会跟着失效并提示）
     const killed = applyAllKillRules(createDefaultEngine('ssq').getKillRules(), ssqRows, 33, 'ssq')
-    const pool = Array.from({ length: 33 }, (_, i) => i + 1).filter(n => !killed.has(n))
-    expect(pool.length).toBeLessThan(6) // 少于 6 个则不可能凑出 5 注 ssq
+    // sanity：杀号集确实很大（真实数据形态，ssq 通常 ≥ 28/33）
+    expect(killed.size).toBeGreaterThanOrEqual(28)
 
-    // ssq 侧应 throw；dlt 用正常 fixture 不干扰
-    expect(() => buildTrendPicks({ ssq: ssqRows, dlt: makeDltHistory() })).toThrow()
+    // 全量打分恒为 33 条（被杀号仅软降权，不剔除）
+    const scored = scoreFrontNumbers(ssqRows, 'ssq')
+    expect(scored.length).toBe(33)
+    expect(scored.slice(0, TREND_CONFIG.candidatePool).length).toBe(TREND_CONFIG.candidatePool)
+
+    // 不 throw，且 5 注齐全
+    const picks = buildTrendPicks({ ssq: ssqRows, dlt: makeDltHistory() })
+    expect(picks.ssq.sets).toHaveLength(5)
   })
 })
 
