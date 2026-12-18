@@ -10,6 +10,8 @@ import {
   buildYanghui,
   buildNinePalaces,
   buildFourCircles,
+  buildGoldenSpiral,
+  buildFibonacci,
 } from '@/three/builders'
 
 interface LegendItem {
@@ -121,6 +123,34 @@ const methods: MethodDef[] = [
       { label: '对位和：35 / 34 / 34 / 138', color: '#9492a0' },
     ],
     note: '拖拽旋转 · 滚轮缩放 · 红线 = 隔圆心对位关系',
+  },
+  {
+    no: '23',
+    title: '0.618 黄金分割选号法',
+    builder: buildGoldenSpiral,
+    principle:
+      '黄金对数螺线（φ≈1.618）。红球 33×0.618≈20、33×0.382≈13 切三区：一区 01-12、二区 13-20、三区 21-33，二区固定放 2~3 个、一三区分剩余。蓝球黄金点 16×0.618≈10 → 蓝球重点 06-10。黄金胆码由上期和值均值×0.618/0.382 得出，冷热按 61.8:38.2 分配，成型后过滤全奇全偶、全挤一区、4~5 连号等垃圾组合。',
+    legend: [
+      { label: '一区 01-12（≈36%）', color: '#3ba873' },
+      { label: '二区 13-20（≈24%）', color: '#c9a84c' },
+      { label: '三区 21-33（≈40%）', color: '#d94f4f' },
+      { label: '0.382 / 0.618 黄金分割点', color: '#e6c979' },
+    ],
+    note: '拖拽旋转 · 滚轮缩放 · 螺线按 φ 等比生长',
+  },
+  {
+    no: '25',
+    title: '斐波那契数列选号法',
+    builder: buildFibonacci,
+    principle:
+      '斐波那契四分之一圆弧螺旋，数列 2/3/5/8/13/21/34 每段 90° 相切连续。民间把区间分"黄金段（数列内号高频）/过渡段/冷门段"优先选数列内号，再按数列递增节奏追号。文章结论：三步均属心理暗示，号码每期概率均等（6/33），守号倍投长期必亏——可视化用于理解概率本质。',
+    legend: [
+      { label: '黄金段 2/3/5', color: '#3ba873' },
+      { label: '过渡段 8/13', color: '#c9a84c' },
+      { label: '冷门段 21/34', color: '#d94f4f' },
+      { label: '数列号（球径∝数值）', color: '#e8e6e3' },
+    ],
+    note: '拖拽旋转 · 滚轮缩放 · 球径随斐波那契值递增',
   },
 ]
 

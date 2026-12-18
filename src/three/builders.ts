@@ -585,3 +585,116 @@ export function buildFourCircles(parent: THREE.Group): void {
     addFlatLabel(sub, `对位和 ${spec.pairSum}${spec.note ? ' · ' + spec.note : ''}`, 0, -radii[3] - 1.2, { color: '#9492a0', size: 38 })
   }
 }
+
+// ────────────────────────── 螺旋类方法（#23 黄金分割 / #25 斐波那契） ──────────────────────────
+
+/** 沿曲线点列铺设管体（螺旋/弧线用，比 Line 更稳定可见） */
+export function addCurve(parent: THREE.Group, pts: THREE.Vector3[], color: number, opts: { radius?: number; emissive?: number } = {}): THREE.Mesh {
+  const curve = new THREE.CatmullRomCurve3(pts)
+  const geo = new THREE.TubeGeometry(curve, Math.min(Math.max(pts.length, 16), 480), opts.radius ?? 0.05, 10, false)
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    metalness: 0.35,
+    roughness: 0.4,
+    emissive: color,
+    emissiveIntensity: opts.emissive ?? 0.45,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.castShadow = true
+  parent.add(mesh)
+  return mesh
+}
+
+/** #23 0.618 黄金分割选号法 —— 黄金对数螺线，按 0.382/0.618 切红球三区 */
+export function buildGoldenSpiral(parent: THREE.Group): void {
+  addPlatform(parent, 5.3)
+  const PHI = 1.618
+  const b = Math.log(PHI) / (Math.PI / 2) // ≈0.30635
+  const T = Math.PI * 4 // 2 圈
+  const rMax = 4.7
+  const a = rMax / Math.exp(b * T)
+  const N = 520
+  const raw: THREE.Vector3[] = []
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * T
+    const r = a * Math.exp(b * t)
+    raw.push(new THREE.Vector3(Math.cos(t) * r, 0.02, Math.sin(t) * r))
+  }
+
+  // 弧长归一化，按 0.382 / 0.618 切三段
+  const cum = [0]
+  for (let i = 1; i < raw.length; i++) cum.push(cum[i - 1] + raw[i].distanceTo(raw[i - 1]))
+  const total = cum[cum.length - 1]
+  const idxAt = (f: number) => { let i = 0; while (i < cum.length - 1 && cum[i] < total * f) i++; return i }
+  const c1 = idxAt(0.382)
+  const c2 = idxAt(0.618)
+  const seg = (i0: number, i1: number, color: number) => addCurve(parent, raw.slice(i0, i1 + 1), color, { radius: 0.055, emissive: 0.5 })
+  seg(0, c1, THEME.jade)          // 一区 01-12
+  seg(c1, c2, THEME.gold)         // 二区 13-20
+  seg(c2, raw.length - 1, THEME.vermillion) // 三区 21-33
+
+  // 黄金分割点标记
+  addBall(parent, raw[c1].x, raw[c1].z, 0, { label: '0.382', color: THEME.gold, emissive: THEME.gold, emissiveIntensity: 0.7, labelColor: '#e6c979', r: 0.26, labelScale: 0.42 })
+  addBall(parent, raw[c2].x, raw[c2].z, 0, { label: '0.618', color: THEME.gold, emissive: THEME.gold, emissiveIntensity: 0.7, labelColor: '#e6c979', r: 0.26, labelScale: 0.42 })
+
+  // 三区说明
+  addFlatLabel(parent, '一区 01-12（≈36%）', 0, 3.35, { color: '#5ddb92', size: 44 })
+  addFlatLabel(parent, '二区 13-20（≈24%）', 0, 3.9, { color: '#e6c979', size: 44 })
+  addFlatLabel(parent, '三区 21-33（≈40%）', 0, 4.45, { color: '#f2a2a2', size: 44 })
+  addFlatLabel(parent, 'φ ≈ 1.618 · 33×0.618 ≈ 20 · 33×0.382 ≈ 13', 0, -4.5, { color: '#9492a0', size: 38 })
+}
+
+/** #25 斐波那契数列选号法 —— 斐波那契四分之一圆弧螺旋（2/3/5/8/13/21/34） */
+export function buildFibonacci(parent: THREE.Group): void {
+  addPlatform(parent, 5.3)
+  const sizes = [2, 3, 5, 8, 13, 21, 34]
+  // 各弧中心与起始角（度），手工推导保证首尾相切连续
+  const centers: [number, number][] = [[0, 0], [0, -1], [2, -1], [2, 2], [-3, 2], [-3, -6], [10, -6]]
+  const starts = [0, 90, 180, 270, 360, 450, 540]
+
+  const all: THREE.Vector3[] = []
+  const junctions: { p: THREE.Vector3; k: number }[] = []
+  const rawArcs: THREE.Vector3[][] = []
+  for (let k = 0; k < sizes.length; k++) {
+    const r = sizes[k]
+    const [cx, cz] = centers[k]
+    const a0 = (starts[k] * Math.PI) / 180
+    const pts: THREE.Vector3[] = []
+    for (let s = 0; s <= 26; s++) {
+      const a = a0 + (s / 26) * (Math.PI / 2)
+      pts.push(new THREE.Vector3(cx + Math.cos(a) * r, 0.02, cz + Math.sin(a) * r))
+    }
+    rawArcs.push(pts)
+    all.push(...pts)
+    junctions.push({ p: pts[pts.length - 1].clone(), k })
+  }
+
+  // 居中 + 缩放到平台内
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity
+  for (const p of all) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minZ = Math.min(minZ, p.z); maxZ = Math.max(maxZ, p.z) }
+  const cx0 = (minX + maxX) / 2, cz0 = (minZ + maxZ) / 2
+  const span = Math.max(maxX - minX, maxZ - minZ)
+  const scale = 9.0 / span
+  const T = (p: THREE.Vector3) => new THREE.Vector3((p.x - cx0) * scale, 0.02, (p.z - cz0) * scale)
+
+  const zoneColor = (k: number) => (k < 3 ? THEME.jade : k < 5 ? THEME.gold : THEME.vermillion)
+  for (let k = 0; k < rawArcs.length; k++) {
+    addCurve(parent, rawArcs[k].map(T), zoneColor(k), { radius: 0.05, emissive: 0.45 })
+  }
+
+  // 斐波那契数球（大小随值递增）
+  for (let k = 0; k < sizes.length; k++) {
+    const p = T(junctions[k].p)
+    const v = sizes[k]
+    addBall(parent, p.x, p.z, v, {
+      color: zoneColor(k),
+      emissive: zoneColor(k),
+      emissiveIntensity: 0.6,
+      labelColor: '#e8e6e3',
+      r: 0.13 + v * 0.012,
+      labelScale: 0.4,
+    })
+  }
+
+  addFlatLabel(parent, '斐波那契 2·3·5·8·13·21·34 · 球径 ∝ 数值', 0, -4.7, { color: '#9492a0', size: 38 })
+}
