@@ -16,8 +16,19 @@ import NumberBall from '@/components/NumberBall.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
+import KillRulesModal from '@/components/KillRulesModal.vue'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix } from '@/composables/useLottery'
 import { useUserSelections } from '@/composables/useUserSelections'
+
+const showKillRulesModal = ref(false)
+
+function handleHistory() {
+  showKillRulesModal.value = true
+}
+
+function handleKillRulesClose() {
+  showKillRulesModal.value = false
+}
 
 const ssqLogo = '/ssq.png'
 const dltLogo = '/dlt.png'
@@ -25,6 +36,16 @@ const sloganImg = '/msst.png'
 
 const router = useRouter()
 const route = useRoute()
+
+// 从路由参数中读取目标数量（红佛女/蓝若寺计数器值）
+const routeTargetRedCount = computed(() => {
+  const rc = Number(route.query.rc)
+  return Number.isFinite(rc) && rc > 0 ? rc : undefined
+})
+const routeTargetBlueCount = computed(() => {
+  const bc = Number(route.query.bc)
+  return Number.isFinite(bc) && bc > 0 ? bc : undefined
+})
 
 // 九字真言字符
 const mantraChars = ['临', '兵', '斗', '者', '皆', '列', '阵', '前', '行']
@@ -252,13 +273,13 @@ const cardScale = computed(() => {
 
 function refreshData() {
   const currentMode = mode.value as 'single' | 'multiple' | 'dantuo'
-  console.log('🔄 refreshData - mode:', currentMode, 'notes:', notes.value, 'type:', lotteryType.value)
+  console.log('🔄 refreshData - mode:', currentMode, 'notes:', notes.value, 'type:', lotteryType.value, 'rc:', routeTargetRedCount.value, 'bc:', routeTargetBlueCount.value)
 
   if (lotteryType.value === 'ssq') {
-    numbers.value = generateSSQ(notes.value, currentMode)
+    numbers.value = generateSSQ(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
     console.log('🎱 Generated SSQ numbers:', numbers.value.length, 'items, first note red count:', numbers.value[0]?.red?.length)
   } else {
-    numbers.value = generateDLT(notes.value, currentMode)
+    numbers.value = generateDLT(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
     console.log('🎱 Generated DLT numbers:', numbers.value.length, 'items, first note front count:', numbers.value[0]?.front?.length)
   }
 
@@ -629,8 +650,8 @@ function handleBack() {
     <!-- 顶部导航栏 -->
     <PageHeader
       v-model="lotteryType"
-      @info="openRules"
       @logo-click="router.push('/')"
+      @history="handleHistory"
     />
 
     <!-- 主内容区 -->
@@ -991,10 +1012,7 @@ function handleBack() {
     <!-- 底部版权 -->
     <footer class="result-footer">
       <div class="footer-inner">
-        <p class="footer-text">
-          <span v-if="lotteryType === 'ssq'">一花一世界 · 一叶一菩提</span>
-          <span v-else>道生一 一生二 · 二生三 三生万物</span>
-        </p>
+        <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
       </div>
     </footer>
 
@@ -1033,6 +1051,14 @@ function handleBack() {
         </div>
       </div>
     </div>
+
+    <!-- 杀号规则弹框 -->
+    <KillRulesModal
+      :visible="showKillRulesModal"
+      :lottery-type="lotteryType"
+      @close="handleKillRulesClose"
+      @apply="handleKillRulesClose"
+    />
 
     <!-- Toast 提示组件 -->
     <Toast />
@@ -1348,9 +1374,11 @@ function handleBack() {
   width: 100%;
   border-radius: 12px;
   padding: 0;
-  background: #FFFFFF;
-  border: 1px solid #E5E7EB;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
   box-sizing: border-box;
   overflow: hidden;
 }
@@ -2283,35 +2311,37 @@ function handleBack() {
 
 /* 底部版权 - 悬浮透明背景 */
 .result-footer {
+  width: 100%;
   background: transparent;
-  padding: 16px 0;
+  padding: 12px 0;
   position: relative;
   z-index: 10;
 }
 
 .footer-inner {
-  padding: 0 24px;
-  max-width: 1158px;
+  padding: 0;
   margin: 0 auto;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
-  box-sizing: border-box;
-  padding-top: 12px;
-  padding-bottom: 12px;
+  max-width: 640px;
+  background: transparent;
 }
 
 .footer-text {
   width: 100%;
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 12px;
+  line-height: 1.4;
   text-align: center;
-  color: #92400E;
+  color: rgba(146, 64, 14, 0.5);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-center {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
 }
 
 /* 移动端适配 */

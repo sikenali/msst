@@ -1,26 +1,35 @@
 <script setup lang="ts">
 import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { RiMoneyCnyCircleFill, RiSparkling2Fill } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
-import Toast, { showToast } from '@/components/Toast.vue'
+import Toast from '@/components/Toast.vue'
 import TabSwitcher from '@/components/TabSwitcher.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import BaguaDiagram from '@/components/BaguaDiagram.vue'
 import NoteCounter from '@/components/NoteCounter.vue'
-import ModeSelector from '@/components/ModeSelector.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
-import TurtleIcon from '@/components/TurtleIcon.vue'
-import FloatingLeftPanel from '@/components/FloatingLeftPanel.vue'
-import FloatingRightPanel from '@/components/FloatingRightPanel.vue'
-import IconModal from '@/components/IconModal.vue'
-import NumberPickerModal from '@/components/NumberPickerModal.vue'
+import WuxingNumberGrid from '@/components/WuxingNumberGrid.vue'
+import BackZoneGrid from '@/components/BackZoneGrid.vue'
+import RuleDrawer from '@/components/RuleDrawer.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
+import SelectModal from '@/components/SelectModal.vue'
+import BoldModal from '@/components/BoldModal.vue'
+import FilterModal from '@/components/FilterModal.vue'
+import MatrixModal from '@/components/MatrixModal.vue'
 import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
 
 const router = useRouter()
 const route = useRoute()
+
+const rulesIcons = [
+  { type: 'shahao', label: '杀号', icon: RiScissors2Line, color: '#EF4444' },
+  { type: 'xuanhao', label: '选号', icon: RiNumbersLine, color: '#F59E0B' },
+  { type: 'dingdan', label: '定胆', icon: RiCandleLine, color: '#8B5CF6' },
+  { type: 'guolv', label: '过滤', icon: RiDropLine, color: '#3B82F6' },
+  { type: 'juzhen', label: '矩阵', icon: RiGridLine, color: '#8B5CF6' },
+]
 
 // 九字真言字符
 const mantraChars = ['临', '兵', '斗', '者', '皆', '列', '阵', '前', '行']
@@ -39,6 +48,71 @@ watch(lotteryType, (newType) => {
 }, { immediate: true })
 
 // 使用 computed 动态获取当前彩种的注数
+const redCount = ref(6)
+const blueCount = ref(1)
+const multiplierCount = ref(5)
+watch(lotteryType, (type) => {
+  if (type === 'ssq') {
+    redCount.value = 6
+    blueCount.value = 1
+  } else {
+    redCount.value = 5
+    blueCount.value = 2
+  }
+}, { immediate: true })
+
+// 监听注数变化，自动切换模式并计算注数
+watch([redCount, blueCount, lotteryType], ([newRed, newBlue, newType]) => {
+  const currentMode = mode.value
+  if (currentMode === 'single') {
+    let shouldSwitch = false
+    if (newType === 'ssq' && (newRed > 6 || newBlue > 1)) {
+      shouldSwitch = true
+    } else if (newType === 'dlt' && (newRed > 5 || newBlue > 2)) {
+      shouldSwitch = true
+    }
+    if (shouldSwitch) {
+      mode.value = 'multiple'
+      counterAutofocus.value = false
+      setTimeout(() => {
+        counterAutofocus.value = true
+        setTimeout(() => {
+          const input = document.querySelector('.counter-value-input') as HTMLInputElement
+          if (input) {
+            input.focus()
+            input.select()
+          }
+        }, 100)
+      }, 50)
+      if (newType === 'ssq') {
+        multiplierCount.value = calculateSSQNotes(newRed, newBlue)
+      } else {
+        multiplierCount.value = calculateDLTNotes(newRed, newBlue)
+      }
+    }
+  }
+})
+
+// 双色球注数计算
+function calculateSSQNotes(red: number, blue: number): number {
+  const combs = factorial(red) / (factorial(6) * factorial(red - 6))
+  return Math.round(combs * blue)
+}
+
+// 大乐透注数计算
+function calculateDLTNotes(red: number, blue: number): number {
+  const redCombs = factorial(red) / (factorial(5) * factorial(red - 5))
+  const blueCombs = factorial(blue) / (factorial(2) * factorial(blue - 2))
+  return Math.round(redCombs * blueCombs)
+}
+
+function factorial(n: number): number {
+  if (n <= 1) return 1
+  let result = 1
+  for (let i = 2; i <= n; i++) result *= i
+  return result
+}
+
 const notes = computed({
   get: () => userNotes.value,
   set: (val: number) => {
@@ -57,101 +131,39 @@ const showRulesModal = ref(false)
 const isSpinning = ref(false)
 const counterAutofocus = ref(false)
 
-// 浮动面板弹框
-const showIconModal = ref(false)
-const currentModalType = ref('')
+// Mobile tab state
+const mobileTabActive = ref(0)
+const mobileModalOpen = ref(false)
+const mobileModalIndex = ref(0)
 
-const showKillRulesModal = ref(false)
-const showWuxingQilieModal = ref(false)
+// 侧滑抽屉状态
+const showRuleDrawer = ref(false)
+const activeRuleType = ref('')
 
-// 号码选择弹框
-const showPickerModal = ref(false)
-const pickerType = ref<'blue' | 'red'>('blue')
-const pickerTitle = ref('')
+const ruleTitles: Record<string, string> = {
+  shahao: '杀号',
+  xuanhao: '选号',
+  dingdan: '定胆',
+  guolv: '过滤',
+  juzhen: '矩阵',
+}
 
-// 蓝若寺和红佛女各自独立存储选中的号码
-const pickerSelectedBlue = ref<number[]>([])
-const pickerSelectedRed = ref<number[]>([])
-
-// 当前弹框使用的选中号码（computed 动态绑定）
-const pickerSelectedNumbers = computed(() =>
-  pickerType.value === 'blue' ? pickerSelectedBlue.value : pickerSelectedRed.value
-)
+function handleDrawerClose() {
+  showRuleDrawer.value = false
+  activeRuleType.value = ''
+}
 
 function handleOpenModal(type: string) {
-  // 蓝若寺和红佛女打开号码选择器
-  if (type === 'lanruo') {
-    pickerType.value = 'blue'
-    pickerTitle.value = '蓝若寺'
-    // 从全局状态初始化选中号码，确保弹框显示与全局状态同步
-    pickerSelectedBlue.value = [...userBlueNumbers.value]
-    showPickerModal.value = true
-    return
+  const titles: Record<string, string> = {
+    shahao: '杀号', xuanhao: '选号', dingdan: '定胆',
+    guolv: '过滤', juzhen: '矩阵'
   }
-
-  if (type === 'hongfolv') {
-    pickerType.value = 'red'
-    pickerTitle.value = '红佛女'
-    // 从全局状态初始化选中号码，确保弹框显示与全局状态同步
-    pickerSelectedRed.value = [...userRedNumbers.value]
-    showPickerModal.value = true
-    return
-  }
-
-  // 杀号规则
-  if (type === 'shahao') {
-    showKillRulesModal.value = true
-    return
-  }
-
-  // 五行七列
-  if (type === 'wuxingqilie') {
-    showWuxingQilieModal.value = true
-    return
-  }
-
-  // 其他类型打开普通弹框
-  currentModalType.value = type
-  showIconModal.value = true
+  activeRuleType.value = type
+  showRuleDrawer.value = true
 }
 
-function handleCloseModal() {
-  showIconModal.value = false
-}
-
-function handleKillRulesClose() {
-  showKillRulesModal.value = false
-}
-
-function handleWuxingQilieClose() {
-  showWuxingQilieModal.value = false
-}
-
-function handlePickerConfirm(numbers: number[]) {
-  console.log('选中的号码:', numbers)
-
-  // 将选中的号码分别存储到独立状态
-  if (pickerType.value === 'blue') {
-    pickerSelectedBlue.value = [...numbers]
-  } else if (pickerType.value === 'red') {
-    pickerSelectedRed.value = [...numbers]
-  }
-
-  // 使用顶层已解构的函数保存到全局状态（用于号码生成）
-  if (pickerType.value === 'blue') {
-    setBlueNumbers(numbers)
-  } else if (pickerType.value === 'red') {
-    setRedNumbers(numbers)
-  }
-
-  // 关闭弹框
-  showPickerModal.value = false
-
-  showToast(`已选择 ${numbers.length} 个号码`, 'success')
-}
-
-function handlePickerClose() {
-  showPickerModal.value = false
+function handleHistory() {
+  showRulesModal.value = true
 }
 
 // 监听类型切换，触发输入框聚焦
@@ -209,8 +221,8 @@ const autoGenerate = computed(() => route.query.autoGenerate === '1')
 // 监听 autoGenerate，触发八卦图旋转后跳转
 watch(autoGenerate, async (shouldAutoGenerate) => {
   if (shouldAutoGenerate) {
-    // 使用路由参数中的注数和模式
-    const notesCount = Number(route.query.notes) || 5
+    // 使用路由参数中的注数和模式，或默认值
+    const notesCount = Number(route.query.notes) || multiplierCount.value
     const currentMode = (route.query.mode as string) || 'single'
 
     console.log('🔄 重新生成 - 注数:', notesCount, '模式:', currentMode)
@@ -267,8 +279,7 @@ watch(() => route.query.mode, (val) => {
 }, { immediate: true })
 
 async function handleGenerate() {
-  // 直接传递用户选择的模式和注数，让 useLottery.ts 负责具体判断
-  const finalNotes = notes.value
+  const finalNotes = Math.max(1, multiplierCount.value)
   const finalMode = mode.value
 
   console.log('🎲 生成参数:', {
@@ -314,6 +325,8 @@ async function handleGenerate() {
       type: lotteryType.value,
       notes: finalNotes,
       mode: finalMode,
+      rc: redCount.value,
+      bc: blueCount.value,
     },
   })
 }
@@ -335,6 +348,29 @@ function closeRules() {
 function reload() {
   // 使用 router.replace 重置查询参数，避免硬刷新丢失 SPA 状态
   router.replace({ query: {} })
+}
+
+const mobileTabs = [
+  { label: '红佛女', color: '#EF4444' },
+  { label: '蓝若寺', color: '#3B82F6' },
+  { label: '运数', color: '#EF4444' },
+  { label: '运式', color: '#3B82F6' },
+]
+
+function openMobileModal(index: number) {
+  mobileModalIndex.value = index
+  mobileModalOpen.value = true
+}
+
+function closeMobileModal() {
+  mobileModalOpen.value = false
+}
+
+function getTabContent(index: number) {
+  if (index === 0) return 'wuxing'
+  if (index === 1) return 'backzone'
+  if (index === 2) return 'params'
+  return 'mode'
 }
 </script>
 
@@ -362,8 +398,8 @@ function reload() {
     <!-- 顶部导航栏 -->
     <PageHeader
       v-model="lotteryType"
-      @info="openRules"
       @logo-click="reload"
+      @history="handleHistory"
     />
 
     <!-- 规则弹窗 -->
@@ -395,82 +431,247 @@ function reload() {
       </div>
     </div>
 
-    <!-- 主内容区 -->
+    <!-- 移动端顶部横排标签栏（纯CSS控制显隐） -->
+    <div class="mobile-tab-bar">
+      <button
+        v-for="(tab, index) in mobileTabs"
+        :key="index"
+        class="mobile-tab-btn"
+        :class="{ active: mobileTabActive === index }"
+        :style="{ color: mobileTabActive === index ? tab.color : undefined }"
+        @click="() => { mobileTabActive = index; openMobileModal(index); }"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <!-- 主内容区：两栏布局（40% / 60%） -->
     <main class="home-main">
-      <div class="main-inner">
-        <!-- 左侧浮动面板（乌龟） -->
-        <FloatingLeftPanel @open-modal="handleOpenModal" />
+      <div class="main-inner" :class="'theme-' + lotteryType">
+        <!-- 左栏：选号 + 参数 -->
+        <div class="layout-col layout-col--left">
+          <!-- 选号面板 -->
+          <div class="panel section--selection" id="section-selection">
+            <div class="inline-section" id="section-wuxing">
+              <div class="inline-section__title" style="color:#EF4444">红佛女</div>
+              <WuxingNumberGrid
+                v-model="userRedNumbers"
+                :lottery-type="lotteryType"
+                :total-numbers="lotteryType === 'ssq' ? 33 : 35"
+                :max-count="lotteryType === 'ssq' ? 6 : 5"
+                @select="setRedNumbers"
+              />
+            </div>
+            <div class="inline-section" id="section-backzone">
+              <div class="inline-section__title" style="color:#3B82F6">蓝若寺</div>
+              <BackZoneGrid
+                v-model="userBlueNumbers"
+                :lottery-type="lotteryType"
+                :total-numbers="lotteryType === 'ssq' ? 16 : 12"
+                :max-count="lotteryType === 'ssq' ? 1 : 2"
+                @select="setBlueNumbers"
+              />
+            </div>
+          </div>
+          <!-- 参数面板 -->
+          <div class="panel section--params" id="section-params">
+            <div class="inline-section" id="section-counter">
+              <div class="inline-section__title" style="color:#EF4444">运数</div>
+              <div class="counter-row">
+                <div class="counter-item">
+                  <span class="counter-item__title" style="color:#EF4444">红佛女</span>
+                  <NoteCounter v-model="redCount" :theme="lotteryType" compact />
+                </div>
+                <div class="counter-item">
+                  <span class="counter-item__title" style="color:#3B82F6">蓝若寺</span>
+                  <NoteCounter v-model="blueCount" :theme="lotteryType" compact />
+                </div>
+                <div class="counter-item">
+                  <span class="counter-item__title">注数</span>
+                  <NoteCounter v-model="multiplierCount" :theme="lotteryType" compact />
+                </div>
+              </div>
+            </div>
+            <div class="inline-section" id="section-mode">
+              <div class="inline-section__title" style="color:#3B82F6">运式</div>
+              <div class="mode-row">
+                <div class="mode-item">
+                  <span class="mode-item__label">单式</span>
+                  <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'single' }" @click="mode = 'single'">
+                    <span class="die die--1">⚀</span>
+                  </button>
+                </div>
+                <div class="mode-item">
+                  <span class="mode-item__label">复式</span>
+                  <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'multiple' }" @click="mode = 'multiple'">
+                    <span class="die die--2">⚁</span>
+                  </button>
+                </div>
+                <div class="mode-item">
+                  <span class="mode-item__label">胆拖</span>
+                  <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'dantuo' }" @click="mode = 'dantuo'">
+                    <span class="die die--3">⚂</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
-        <!-- 右侧浮动面板（木鱼） -->
-        <FloatingRightPanel @open-modal="handleOpenModal" />
-
-        <!-- 八卦图 -->
-        <BaguaDiagram :theme="lotteryType" :spinning="isSpinning" :notes="notes" />
-
-        <!-- 生财/有道按钮 -->
-        <div class="generate-btn-wrapper">
-          <button 
-            class="generate-btn" 
-            :style="{ background: buttonGradient }" 
-            @click="handleGenerate"
-            :aria-label="lotteryType === 'ssq' ? '生成双色球号码' : '生成大乐透号码'"
-          >
-            <RiMoneyCnyCircleFill v-if="lotteryType === 'ssq'" class="generate-icon" />
-            <CopperCoinIcon v-else class="generate-icon" />
-            <div class="generate-spacer"></div>
-            <span class="generate-text">{{ buttonText }}</span>
-          </button>
+        <!-- 中栏：八卦图 + 规则入口 -->
+        <div class="layout-col layout-col--center">
+          <div class="bagua-card-wrapper">
+            <BaguaDiagram :theme="lotteryType" :spinning="isSpinning" :notes="notes" />
+            <div class="generate-btn-wrapper">
+              <button 
+                class="generate-btn theme-btn" 
+                :style="{ background: buttonGradient }" 
+                @click="handleGenerate"
+                :aria-label="lotteryType === 'ssq' ? '生成双色球号码' : '生成大乐透号码'"
+              >
+                <RiMoneyCnyCircleFill v-if="lotteryType === 'ssq'" class="generate-icon" />
+                <CopperCoinIcon v-else class="generate-icon" />
+                <div class="generate-spacer"></div>
+                <span class="generate-text">{{ buttonText }}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </main>
 
+    <!-- 移动端弹窗 -->
+    <div class="mobile-modal-overlay" v-if="mobileModalOpen" @click="closeMobileModal">
+      <div class="mobile-modal-content" @click.stop>
+        <div class="mobile-modal-header">
+          <span class="mobile-modal-title" :style="{ color: mobileTabs[mobileModalIndex].color }">{{ mobileTabs[mobileModalIndex].label }}</span>
+          <button class="mobile-modal-close" @click="closeMobileModal">✕</button>
+        </div>
+        <div class="mobile-modal-body" :class="getTabContent(mobileModalIndex)">
+          <!-- 红佛女 (wuxing) -->
+          <template v-if="mobileModalIndex === 0">
+            <WuxingNumberGrid
+              v-model="userRedNumbers"
+              :lottery-type="lotteryType"
+              :total-numbers="lotteryType === 'ssq' ? 33 : 35"
+              :max-count="lotteryType === 'ssq' ? 6 : 5"
+              @select="setRedNumbers"
+            />
+          </template>
+          <!-- 蓝若寺 (backzone) -->
+          <template v-else-if="mobileModalIndex === 1">
+            <BackZoneGrid
+              v-model="userBlueNumbers"
+              :lottery-type="lotteryType"
+              :total-numbers="lotteryType === 'ssq' ? 16 : 12"
+              :max-count="lotteryType === 'ssq' ? 1 : 2"
+              @select="setBlueNumbers"
+            />
+          </template>
+          <!-- 运数 (params/counter) -->
+          <template v-else-if="mobileModalIndex === 2">
+            <div class="counter-row">
+              <div class="counter-item">
+                <span class="counter-item__title" style="color:#EF4444">红佛女</span>
+                <NoteCounter v-model="redCount" :theme="lotteryType" compact />
+              </div>
+              <div class="counter-item">
+                <span class="counter-item__title" style="color:#3B82F6">蓝若寺</span>
+                <NoteCounter v-model="blueCount" :theme="lotteryType" compact />
+              </div>
+              <div class="counter-item">
+                <span class="counter-item__title">注数</span>
+                <NoteCounter v-model="multiplierCount" :theme="lotteryType" compact />
+              </div>
+            </div>
+          </template>
+          <!-- 运式 (mode) -->
+          <template v-else>
+            <div class="mode-row">
+              <div class="mode-item">
+                <span class="mode-item__label">单式</span>
+                <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'single' }" @click="() => { mode = 'single'; closeMobileModal(); }">
+                  <span class="die die--1">⚀</span>
+                </button>
+              </div>
+              <div class="mode-item">
+                <span class="mode-item__label">复式</span>
+                <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'multiple' }" @click="() => { mode = 'multiple'; closeMobileModal(); }">
+                  <span class="die die--2">⚁</span>
+                </button>
+              </div>
+              <div class="mode-item">
+                <span class="mode-item__label">胆拖</span>
+                <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'dantuo' }" @click="() => { mode = 'dantuo'; closeMobileModal(); }">
+                  <span class="die die--3">⚂</span>
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <!-- 侧滑抽屉面板 -->
+    <RuleDrawer :visible="showRuleDrawer" :title="ruleTitles[activeRuleType] || '规则设置'" @close="handleDrawerClose">
+      <KillRulesModal
+        v-if="showRuleDrawer && activeRuleType === 'shahao'"
+        :visible="true"
+        :lottery-type="lotteryType"
+        @close="handleDrawerClose"
+        @apply="handleDrawerClose"
+      />
+      <SelectModal
+        v-else-if="showRuleDrawer && activeRuleType === 'xuanhao'"
+        :visible="true"
+        :lottery-type="lotteryType"
+        @close="handleDrawerClose"
+        @apply="handleDrawerClose"
+      />
+      <BoldModal
+        v-else-if="showRuleDrawer && activeRuleType === 'dingdan'"
+        :visible="true"
+        :lottery-type="lotteryType"
+        @close="handleDrawerClose"
+        @apply="handleDrawerClose"
+      />
+      <FilterModal
+        v-else-if="showRuleDrawer && activeRuleType === 'guolv'"
+        :visible="true"
+        :lottery-type="lotteryType"
+        @close="handleDrawerClose"
+        @apply="handleDrawerClose"
+      />
+      <MatrixModal
+        v-else-if="showRuleDrawer && activeRuleType === 'juzhen'"
+        :visible="true"
+        :lottery-type="lotteryType"
+        @close="handleDrawerClose"
+        @apply="handleDrawerClose"
+      />
+    </RuleDrawer>
+
     <!-- 间距 -->
     <div class="bottom-spacer"></div>
+
+    <!-- 规则入口 -->
+    <div class="rule-entry-section">
+      <div class="rule-icon-row">
+        <button v-for="r in rulesIcons" :key="r.type" class="rule-icon" @click="handleOpenModal(r.type)">
+          <span class="rule-icon-emoji" :style="{ color: r.color }">
+            <component :is="r.icon" class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">{{ r.label }}</span>
+        </button>
+      </div>
+    </div>
 
     <!-- 底部版权 -->
     <footer class="home-footer">
       <div class="footer-inner">
-        <p class="footer-text">
-          <span v-if="lotteryType === 'ssq'">一花一世界 · 一叶一菩提</span>
-          <span v-else>道生一 一生二 · 二生三 三生万物</span>
-        </p>
+        <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
       </div>
     </footer>
-
-    <!-- 图标弹框 -->
-    <IconModal
-      :visible="showIconModal"
-      :type="currentModalType"
-      :lottery-type="lotteryType"
-      @close="handleCloseModal"
-    />
-
-    <!-- 杀号规则弹框 -->
-    <KillRulesModal
-      :visible="showKillRulesModal"
-      :lottery-type="lotteryType"
-      @close="handleKillRulesClose"
-      @apply="handleKillRulesClose"
-    />
-
-    <!-- 五行七列弹框 -->
-    <WuxingQilieModal
-      :visible="showWuxingQilieModal"
-      :lottery-type="lotteryType"
-      @close="handleWuxingQilieClose"
-      @apply="handleWuxingQilieClose"
-    />
-
-    <!-- 号码选择弹框 -->
-    <NumberPickerModal
-      :visible="showPickerModal"
-      :title="pickerTitle"
-      :type="pickerType"
-      :lottery-type="lotteryType"
-      :selected-numbers="pickerSelectedNumbers"
-      @confirm="handlePickerConfirm"
-      @close="handlePickerClose"
-    />
 
     <!-- Toast 提示组件 -->
     <Toast />
@@ -484,6 +685,11 @@ function reload() {
   flex-direction: column;
   background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 50%, rgba(254,243,199,1) 100%);
   position: relative;
+}
+
+/* PC 端隐藏移动端标签栏 */
+.mobile-tab-bar {
+  display: none;
 }
 
 /* 背景雨动画 */
@@ -647,55 +853,231 @@ function reload() {
 }
 
 .main-inner {
-  padding: 16px 24px;
+  padding: 12px 16px;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 672px;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: center;
+  max-width: 960px;
   margin: 0 auto;
-  gap: 10px;
+  gap: 16px;
   position: relative;
 }
 
-/* 配置标题 */
-.config-title {
+.layout-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.layout-col--left {
+  flex: 0.4;
+  align-items: stretch;
+}
+
+.layout-col--center {
+  flex: 0.6;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section--selection {
+  flex-shrink: 0;
+}
+
+.section--params {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.inline-section__title {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'SourceHanSans-Bold';
+  margin-bottom: 4px;
+  text-align: left;
+}
+.inline-section {
+  width: 100%;
+}
+.counter-row {
+  display: flex;
+  flex-direction: row;
+  gap: 0;
+  width: 100%;
+  justify-content: space-around;
+}
+.counter-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.counter-item__title {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'SourceHanSans-Bold';
+  white-space: nowrap;
+  text-align: center;
+  width: 100%;
+}
+.note-counter.compact .counter-input {
+  height: 30px;
+  border-radius: 6px;
+}
+.note-counter.compact .counter-btn {
+  flex: 0 0 28px;
+  min-width: 28px;
+  width: 28px;
+}
+.note-counter.compact .counter-icon {
+  width: 12px;
+  height: 12px;
+}
+.note-counter.compact .counter-value-input {
+  font-size: 12px;
+}
+.note-counter {
+  flex: 1;
+  min-width: 0;
+}
+.note-counter :deep(.counter-input) {
+  border: none !important;
+  background: transparent !important;
+}
+.note-counter :deep(.counter-btn) {
+  flex: 0 0 28px !important;
+  min-width: 28px !important;
+  width: 28px !important;
+}
+.note-counter :deep(.counter-icon) {
+  width: 12px !important;
+  height: 12px !important;
+}
+.note-counter :deep(.counter-value-input) {
+  font-size: 12px !important;
+}
+.mode-row {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  justify-content: space-around;
+}
+.mode-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mode-item__label {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'SourceHanSans-Bold';
+  white-space: nowrap;
+  text-align: center;
+}
+.mode-selector-btn {
+  width: 100%;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all 0.2s ease;
+}
+.mode-selector-btn:hover {
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(1.04);
+}
+.mode-selector-btn.active {
+  border: 1px solid transparent;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+.mode-icon-emoji {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin: 0 0 12px 0;
+  width: 24px;
+  height: 24px;
 }
-
-.config-tag {
-  padding: 4px 10px;
-  border-radius: 9999px;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: center;
-  color: var(--config-tag-text, #DC2626);
-  background: var(--config-tag-bg, #FEE2E2);
+.die {
+  font-size: 24px;
+  line-height: 1;
+  color: #DC2626;
+}
+.die--1 { color: #EF4444; }
+.die--2 { color: #F59E0B; }
+.die--3 { color: #8B5CF6; }
+.rule-icon-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+.rule-icon {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all 0.2s ease;
+  color: #92400E;
   font-family: 'SourceHanSans-Medium';
+}
+.rule-icon:hover {
+  background: rgba(255, 255, 255, 0.6);
+  transform: scale(1.04);
+}
+.rule-icon-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.rule-icon-svg {
+  width: 18px;
+  height: 18px;
+}
+.rule-icon-label {
+  font-size: 11px;
   white-space: nowrap;
-  transition: all 0.15s;
+  line-height: 1;
 }
-
-.config-tag--active-ssq {
-  background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
-  color: #FFFFFF;
-  font-family: 'SourceHanSans-SemiBold';
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
+.rule-entry-section {
+  width: 100%;
 }
-
-.config-tag--active-dlt {
-  background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
-  color: #FFFFFF;
-  font-family: 'SourceHanSans-SemiBold';
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.config-spacer {
-  height: 16px;
+.bagua-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 /* 生财按钮 */
@@ -703,7 +1085,7 @@ function reload() {
   position: relative;
   display: flex;
   justify-content: center;
-  margin-top: 16px;
+  margin-top: 8px;
 }
 
 .generate-btn {
@@ -742,210 +1124,99 @@ function reload() {
   font-family: 'SourceHanSans-ExtraBold';
 }
 
-/* 配置标题（按钮下方，间距加大） */
-.config-title {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: 24px;
-}
-
-.config-tag {
-  padding: 4px 12px;
-  border-radius: 9999px;
-  font-size: 11px;
-  font-weight: 500;
-  text-align: center;
-  color: #FFFFFF;
-  font-family: 'SourceHanSans-SemiBold';
-  white-space: nowrap;
-  transition: all 0.15s;
-}
-
-.config-tag--active-ssq {
-  background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.config-tag--active-dlt {
-  background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
-}
-
 /* 底部间距 */
 .bottom-spacer {
   height: 16px;
 }
 
-/* 底部版权 - 悬浮透明背景 */
+/* 规则入口 */
+.rule-entry-section {
+  width: 100%;
+  padding: 4px 0;
+  position: relative;
+  z-index: 10;
+}
+
+.rule-icon-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.rule-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+}
+
+.rule-icon:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.rule-icon-emoji {
+  width: 24px;
+  height: 24px;
+}
+
+.rule-icon-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(146, 64, 14, 0.7);
+  text-align: center;
+}
+
 .home-footer {
+  width: 100%;
   background: transparent;
-  padding: 12px 0;
+  padding: 6px 0;
   position: relative;
   z-index: 10;
 }
 
 .footer-inner {
-  position: relative;
-  padding: 0 24px;
-  max-width: 1158px;
+  padding: 0;
   margin: 0 auto;
-  width: 100%;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
-  box-sizing: border-box;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  max-width: 640px;
+  background: transparent;
 }
 
 .footer-text {
-  width: 100%;
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 12px;
+  line-height: 1.4;
   text-align: center;
-  color: #92400E;
+  color: rgba(146, 64, 14, 0.5);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
-  position: relative;
-  z-index: 2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
-/* 平板适配 */
-@media screen and (min-width: 768px) {
-  .header-inner {
-    padding: 0 32px;
-    max-width: 1158px;
-    margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .header-content {
-    padding: 12px 0;
-    border-radius: 20px;
-  }
-
-  .logo-icon {
-    width: 26px;
-    height: 26px;
-  }
-
-  .logo-svg {
-    width: 15px;
-    height: 20px;
-    font-size: 13px;
-  }
-
-  .logo-text {
-    font-size: 20px;
-  }
-
-  .info-btn {
-    width: 34px;
-    height: 34px;
-  }
-
-  .main-inner {
-    padding: 24px 32px;
-  }
-
-  .config-card {
-    padding: 20px;
-  }
-
-  .config-title {
-    font-size: 20px;
-  }
-
-  .generate-btn {
-    width: 96px;
-    height: 96px;
-  }
-
-  .generate-icon {
-    width: 30px;
-    height: 26px;
-  }
-
-  .generate-text {
-    font-size: 18px;
-  }
+/* 平板适配：调整两栏比例 */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .layout-col--left { flex: 0.4; }
+  .layout-col--center { flex: 0.6; }
 }
 
 /* 桌面端适配 */
 @media screen and (min-width: 1024px) {
-  .home-header {
-    padding: 10px 0;
-  }
-
-  .header-inner {
-    padding: 0 48px;
-    max-width: 1158px;
-    margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .header-content {
-    padding: 12px 0;
-    border-radius: 24px;
-  }
-
-  .logo-icon {
-    width: 26px;
-    height: 26px;
-  }
-
-  .logo-svg {
-    width: 15px;
-    height: 19px;
-    font-size: 13px;
-  }
-
-  .logo-spacer {
-    width: 8px;
-  }
-
-  .logo-text {
-    font-size: 20px;
-  }
-
-  .info-btn {
-    width: 42px;
-    height: 42px;
-  }
-
-  .info-icon-svg {
-    width: 24px;
-    height: 24px;
-  }
-
   .main-inner {
-    padding: 12px 144px;
-    max-width: 672px;
-    gap: 6px;
-  }
-
-  .config-card {
-    padding: 12px;
-  }
-
-  .config-title {
-    font-size: 20px;
-    margin-bottom: 4px !important;
-  }
-
-  .config-tag {
-    padding: 3px 8px;
-    font-size: 14px;
-  }
-
-  .config-spacer {
-    height: 8px;
+    padding: 12px 80px;
+    max-width: 1000px;
   }
 
   .generate-btn-wrapper {
@@ -970,40 +1241,25 @@ function reload() {
     font-size: 18px;
   }
 
-  .tip-title {
-    font-size: 14px;
-  }
-
-  .tip-text {
-    font-size: 12px;
-  }
-
   .home-footer {
-    padding: 10px 0;
+    padding: 6px 0;
+  }
+
+  .rule-entry-section {
+    padding: 16px 0;
   }
 
   .footer-inner {
-    padding: 0 32px;
-    max-width: 1158px;
+    max-width: 640px;
     margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 20px;
-    padding-top: 8px;
-    padding-bottom: 8px;
   }
 
   .footer-text {
     font-size: 12px;
-  }
-
-  .koi-swim-area {
-    height: 60px;
-  }
-
-  .koi {
-    width: 90px;
-    height: 45px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 
   .bottom-spacer {
@@ -1011,189 +1267,26 @@ function reload() {
   }
 }
 
-/* 移动端适配修正：解决 Logo 遮挡导航标签问题 */
+/* 移动端适配 */
 @media screen and (max-width: 767px) {
-  /* Header 容器垂直内边距，水平由 header-inner 控制以对齐 main-inner */
-  .home-header {
-    padding: 12px 0;
+  .main-inner {
+    flex-direction: column;
+    gap: 12px;
   }
 
-  .header-inner {
-    padding: 0 16px;
-    max-width: 1158px;
+  .layout-col--left,
+  .layout-col--center {
+    flex: none;
     width: 100%;
-    margin: 0 auto;
-    box-sizing: border-box;
-  }
-
-  .header-content {
-    width: 100%;
-    gap: 4px;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
-    box-sizing: border-box;
-  }
-
-  .tab-wrapper {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: visible;
-    margin: 0 4px;
-  }
-
-  .tab-wrapper > :deep(.tab-container) {
-    transform: scale(0.8);
-    transform-origin: center center;
   }
 
   .home-footer {
-    padding: 12px 0;
+    padding: 12px 16px;
   }
 
-  .footer-inner {
-    padding: 0 16px;
-    max-width: 1158px;
-    margin: 0 auto;
-    width: 100%;
-    box-sizing: border-box;
-    border-radius: 12px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-
-  /* config-card 移动端字号和间距缩小 */
-  .config-card {
-    padding: 16px;
-  }
-
-  .config-title {
-    font-size: 18px;
-    margin-bottom: 16px;
-  }
-
-  .config-spacer {
-    height: 16px;
-  }
-
-  /* config-card 内部的 NoteCounter 字号调整 */
-  .config-card :deep(.counter-label) {
-    font-size: 15px !important;
-  }
-
-  .config-card :deep(.counter-value-input) {
-    font-size: 17px !important;
-  }
-
-  .config-card :deep(.counter-icon) {
-    width: 20px !important;
-    height: 20px !important;
-  }
-
-  .config-card :deep(.counter-input) {
-    height: 48px !important;
-  }
-
-  .config-card :deep(.counter-btn) {
-    flex: 0 0 48px !important;
-    min-width: 48px !important;
-    width: 48px !important;
-  }
-
-  /* Header 内边距调整 */
-  .header-inner {
-    padding: 0;
-  }
-
-  /* 主内容区内边距调整，与 header 对齐 */
+  /* 主内容区内边距调整 */
   .main-inner {
-    padding: 16px 12px;
-  }
-
-  .header-content {
-    width: 100%;
-    gap: 4px;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .logo-area {
-    flex-shrink: 0;
-  }
-
-  .logo-icon {
-    width: 28px;
-    height: 28px;
-  }
-
-  .logo-svg {
-    width: 16px;
-    height: 22px;
-    font-size: 14px;
-  }
-
-  .logo-spacer {
-    width: 4px;
-  }
-
-  .logo-text {
-    font-size: 15px;
-    max-width: 80px;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .tab-wrapper {
-    position: relative;
-    left: auto;
-    right: auto;
-    transform: none;
-    margin: 0 4px;
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: visible;
-    pointer-events: auto;
-  }
-
-  .tab-wrapper > :deep(.tab-container) {
-    transform: scale(0.8);
-    transform-origin: center center;
-  }
-
-  .info-btn {
-    width: 32px;
-    height: 32px;
-    margin-left: 0;
-    margin-right: 0;
-    flex-shrink: 0;
-  }
-
-  /* 防止选项卡在窄屏下挤压按钮 */
-  .tab-wrapper {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    margin: 0 4px;
-  }
-
-  .tab-wrapper > :deep(.tab-container) {
-    transform: scale(0.8);
-    transform-origin: center center;
-  }
-
-  .info-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 24px;
+    padding: 12px 12px;
   }
 
   /* 规则弹窗移动端适配 */
@@ -1206,81 +1299,156 @@ function reload() {
     height: 400px;
   }
 
-  .modal-header {
-    padding: 12px 12px 0 12px;
-    flex-wrap: wrap;
-    gap: 8px;
+  /* 隐藏左栏实际内容，移动端显示 tab 标签+弹窗 */
+  .layout-col--left {
+    display: none;
+  }
+
+  /* 移动端顶部横排标签栏 */
+  .mobile-tab-bar {
+    display: flex !important;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-direction: row;
+    gap: 0;
+    padding: 8px 12px;
+    background: rgba(255, 251, 235, 0.95);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid rgba(251, 191, 36, 0.2);
+  }
+
+  .mobile-tab-btn {
+    flex: 1;
+    padding: 8px 4px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: 'SourceHanSans-Bold';
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-radius: 8px;
+    color: #92400E;
+    opacity: 0.6;
+  }
+
+  .mobile-tab-btn.active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .mobile-tab-btn:not(.active):hover {
+    opacity: 0.8;
+  }
+
+  /* 移动端弹窗 */
+  .mobile-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: flex;
     align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    padding: 16px;
+    animation: modal-fade-in 0.2s ease;
   }
 
-  .modal-title {
-    font-size: 15px;
-    white-space: nowrap;
-    flex: 0 0 auto;
+  @keyframes modal-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
-  .modal-tip {
-    padding: 2px 6px;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .modal-tip-text {
-    font-size: 10px;
-    white-space: nowrap;
+  .mobile-modal-content {
+    width: 100%;
+    max-width: 400px;
+    max-height: 80vh;
     overflow: hidden;
-    text-overflow: ellipsis;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px) saturate(200%);
+    -webkit-backdrop-filter: blur(20px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    animation: modal-scale-in 0.2s ease;
   }
 
-  .modal-close {
+  @keyframes modal-scale-in {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .mobile-modal-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    flex-shrink: 0;
+  }
+
+  .mobile-modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'SourceHanSans-Bold';
+  }
+
+  .mobile-modal-close {
     width: 28px;
     height: 28px;
-    flex: 0 0 28px;
-    margin-left: auto;
-  }
-
-  .close-icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  .modal-divider {
-    margin: 12px 16px 0 16px;
-  }
-
-  .modal-body {
-    padding: 16px 16px 20px 16px;
-  }
-
-  .rule-title {
-    font-size: 15px;
-    margin-bottom: 12px;
-  }
-
-  .rule-title::first-letter {
+    border: none;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 50%;
+    color: #92400E;
     font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
   }
 
-  .rule-list {
-    padding: 0 0 0 8px;
+  .mobile-modal-close:hover {
+    background: rgba(0, 0, 0, 0.1);
   }
 
-  .rule-item {
-    margin-bottom: 8px;
+  .mobile-modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
   }
 
-  .rule-num {
-    width: 20px;
-    height: 20px;
-    font-size: 12px;
+  .mobile-modal-body.wuxing {
+    max-height: 60vh;
   }
 
-  .rule-spacer {
-    width: 6px;
+  .mobile-modal-body.backzone {
+    max-height: 60vh;
   }
 
-  .rule-text {
-    font-size: 13px;
+  .mobile-modal-body.params {
+    max-height: 40vh;
+  }
+
+  .mobile-modal-body.mode {
+    max-height: 40vh;
   }
 }
 </style>

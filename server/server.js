@@ -2,6 +2,8 @@ const express = require('express');
 const axios = require('axios');
 const cheerio = require('cheerio');
 const cors = require('cors');
+const fs = require('fs');
+const path = require('path');
 
 const app = express();
 const port = process.env.PORT || 3001;
@@ -15,6 +17,18 @@ const DLT_URL = 'https://datachart.500.com/dlt/history/history.shtml';
 let ssqCache = { data: [], timestamp: 0 };
 let dltCache = { data: [], timestamp: 0 };
 const CACHE_DURATION = 86400000;
+
+const dataDir = path.join(__dirname, '..', 'data');
+
+// 每请求读一次，无模块级缓存；任何错误（缺文件/坏 JSON）返回 fallback
+function loadDataFile(name, fallback) {
+  try {
+    const raw = fs.readFileSync(path.join(dataDir, name), 'utf8');
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
 
 function parseSSQHtml(html) {
   const $ = cheerio.load(html);
@@ -142,12 +156,27 @@ async function fetchDLTData() {
 
 app.get('/api/ssq', async (req, res) => {
   try {
+    // 文件优先：data/ssq.json 有数据则直接返回（与 Task 4 形状一致）
+    const fileData = loadDataFile('ssq.json', []);
+    if (Array.isArray(fileData) && fileData.length > 0) {
+      const manifest = loadDataFile('manifest.json', {});
+      return res.json({
+        success: true,
+        data: fileData,
+        count: fileData.length,
+        lastUpdated: manifest.updatedAt ?? '',
+        cached: true,
+        servedFrom: 'file'
+      });
+    }
+    // 兜底：现有 live 抓取逻辑
     const data = await fetchSSQData();
     res.json({
       success: true,
       data,
       count: data.length,
-      lastUpdated: new Date(ssqCache.timestamp).toLocaleString('zh-CN')
+      lastUpdated: new Date(ssqCache.timestamp).toLocaleString('zh-CN'),
+      servedFrom: 'live'
     });
   } catch (error) {
     res.status(500).json({
@@ -159,12 +188,27 @@ app.get('/api/ssq', async (req, res) => {
 
 app.get('/api/dlt', async (req, res) => {
   try {
+    // 文件优先：data/dlt.json 有数据则直接返回
+    const fileData = loadDataFile('dlt.json', []);
+    if (Array.isArray(fileData) && fileData.length > 0) {
+      const manifest = loadDataFile('manifest.json', {});
+      return res.json({
+        success: true,
+        data: fileData,
+        count: fileData.length,
+        lastUpdated: manifest.updatedAt ?? '',
+        cached: true,
+        servedFrom: 'file'
+      });
+    }
+    // 兜底：现有 live 抓取逻辑
     const data = await fetchDLTData();
     res.json({
       success: true,
       data,
       count: data.length,
-      lastUpdated: new Date(dltCache.timestamp).toLocaleString('zh-CN')
+      lastUpdated: new Date(dltCache.timestamp).toLocaleString('zh-CN'),
+      servedFrom: 'live'
     });
   } catch (error) {
     res.status(500).json({
@@ -172,6 +216,15 @@ app.get('/api/dlt', async (req, res) => {
       message: error.message
     });
   }
+});
+
+app.get('/api/picks', (req, res) => {
+  // 只读 data/picks.json，不读 ssq/dlt，也不走网络
+  const picks = loadDataFile('picks.json', null);
+  if (picks && typeof picks === 'object') {
+    return res.json({ success: true, data: picks });
+  }
+  res.json({ success: false, error: '每日一荐暂未生成' });
 });
 
 app.get('/api/refresh', async (req, res) => {
@@ -193,8 +246,58 @@ app.get('/api/refresh', async (req, res) => {
   }
 });
 
+app.get('/api/health', (req, res) => {
+  const picks = loadDataFile('picks.json', null);
+  const hasPicks = picks !== null && typeof picks === 'object';
+  const ssqFile = loadDataFile('ssq.json', []);
+  const dltFile = loadDataFile('dlt.json', []);
+  const manifest = loadDataFile('manifest.json', {});
+  const ssqFrom = Array.isArray(ssqFile) && ssqFile.length > 0;
+  const dltFrom = Array.isArray(dltFile) && dltFile.length > 0;
+  res.json({
+    success: true,
+    ssq: {
+      entries: ssqFrom ? ssqFile.length : ssqCache.data.length,
+      lastUpdated: ssqFrom ? (manifest.updatedAt ?? '') : new Date(ssqCache.timestamp).toLocaleString('zh-CN')
+    },
+    dlt: {
+      entries: dltFrom ? dltFile.length : dltCache.data.length,
+      lastUpdated: dltFrom ? (manifest.updatedAt ?? '') : new Date(dltCache.timestamp).toLocaleString('zh-CN')
+    },
+    picks: {
+      generatedAt: hasPicks ? picks.generatedAt ?? null : null,
+      ssqSets: hasPicks ? picks.ssq?.sets?.length ?? 0 : 0,
+      dltSets: hasPicks ? picks.dlt?.sets?.length ?? 0 : 0
+    },
+    servedFrom: hasPicks ? 'file' : 'live'
+  });
+});
+
+async function refreshAllData() {
+  console.log('[调度] 开始刷新所有数据...');
+  ssqCache = { data: [], timestamp: 0 };
+  dltCache = { data: [], timestamp: 0 };
+  await Promise.all([fetchSSQData(), fetchDLTData()]);
+  console.log('[调度] 数据刷新完成');
+}
+
+function scheduleMidnightRefresh() {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setDate(midnight.getDate() + 1);
+  midnight.setHours(0, 0, 0, 0);
+  const delay = midnight.getTime() - now.getTime();
+
+  console.log(`[调度] 距下次自动更新还有 ${Math.round(delay / 1000 / 60)} 分钟`);
+  setTimeout(async () => {
+    await refreshAllData();
+    setInterval(refreshAllData, 86400000);
+  }, delay);
+}
+
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
+  scheduleMidnightRefresh();
 });
 
 module.exports = app;

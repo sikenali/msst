@@ -6,12 +6,14 @@
   "functions": {
     "api/lottery.ts": {
       "memory": 1024,
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "data/**/*.json"
     }
   },
   "rewrites": [
     { "source": "/api/ssq", "destination": "/api/lottery?type=ssq" },
     { "source": "/api/dlt", "destination": "/api/lottery?type=dlt" },
+    { "source": "/api/picks", "destination": "/api/lottery?type=picks" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }

@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { load } from 'cheerio';
+import fs from 'fs';
+import path from 'path';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 const SSQ_URL = 'https://datachart.500.com/ssq/history/history.shtml';
@@ -23,6 +25,38 @@ interface CacheEntry {
   data: LotteryEntry[];
   timestamp: number;
   lastUpdated: string;
+}
+
+interface PicksSet {
+  red?: number[];
+  blue?: number;
+  front?: number[];
+  back?: number[];
+}
+
+interface PicksData {
+  date?: string;
+  generatedAt?: string;
+  ssq?: { sets?: PicksSet[] };
+  dlt?: { sets?: PicksSet[] };
+}
+
+interface Manifest {
+  updatedAt?: string;
+  ssqCount?: number;
+  dltCount?: number;
+}
+
+// Vercel serverless cwd 即函数根目录，测试通过 mock process.cwd() 指向临时目录
+const dataDir = () => path.join(process.cwd(), 'data');
+
+function loadJson<T>(name: string, fallback: T): T {
+  try {
+    const raw = fs.readFileSync(path.join(dataDir(), name), 'utf-8');
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
 }
 
 let ssqCache: CacheEntry = { data: [], timestamp: 0, lastUpdated: '' };
@@ -247,25 +281,59 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (type === 'ssq') {
+      const fileData = loadJson<LotteryEntry[]>('ssq.json', []);
+      if (fileData.length > 0) {
+        const manifest = loadJson<Manifest>('manifest.json', {});
+        return res.status(200).json({
+          success: true,
+          data: fileData,
+          count: fileData.length,
+          lastUpdated: manifest.updatedAt ?? '',
+          cached: true,
+          servedFrom: 'file'
+        });
+      }
       const data = await fetchSSQData();
       return res.status(200).json({
         success: true,
         data,
         count: data.length,
         lastUpdated: ssqCache.lastUpdated,
-        cached: Date.now() - ssqCache.timestamp < CACHE_DURATION
+        cached: Date.now() - ssqCache.timestamp < CACHE_DURATION,
+        servedFrom: 'live'
       });
     }
 
     if (type === 'dlt') {
+      const fileData = loadJson<LotteryEntry[]>('dlt.json', []);
+      if (fileData.length > 0) {
+        const manifest = loadJson<Manifest>('manifest.json', {});
+        return res.status(200).json({
+          success: true,
+          data: fileData,
+          count: fileData.length,
+          lastUpdated: manifest.updatedAt ?? '',
+          cached: true,
+          servedFrom: 'file'
+        });
+      }
       const data = await fetchDLTData();
       return res.status(200).json({
         success: true,
         data,
         count: data.length,
         lastUpdated: dltCache.lastUpdated,
-        cached: Date.now() - dltCache.timestamp < CACHE_DURATION
+        cached: Date.now() - dltCache.timestamp < CACHE_DURATION,
+        servedFrom: 'live'
       });
+    }
+
+    if (type === 'picks') {
+      const picks = loadJson<PicksData | null>('picks.json', null);
+      if (picks && typeof picks === 'object') {
+        return res.status(200).json({ success: true, data: picks });
+      }
+      return res.status(200).json({ success: false, error: '每日一荐暂未生成' });
     }
 
     if (type === 'refresh') {
@@ -276,16 +344,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     if (type === 'health') {
+      const picks = loadJson<PicksData | null>('picks.json', null);
+      const hasPicks = picks !== null && typeof picks === 'object';
       return res.status(200).json({
         success: true,
         ssq: { entries: ssqCache.data.length, lastUpdated: ssqCache.lastUpdated },
-        dlt: { entries: dltCache.data.length, lastUpdated: dltCache.lastUpdated }
+        dlt: { entries: dltCache.data.length, lastUpdated: dltCache.lastUpdated },
+        picks: {
+          generatedAt: hasPicks ? picks.generatedAt ?? null : null,
+          ssqSets: hasPicks ? picks.ssq?.sets?.length ?? 0 : 0,
+          dltSets: hasPicks ? picks.dlt?.sets?.length ?? 0 : 0
+        },
+        servedFrom: hasPicks ? 'file' : 'live'
       });
     }
 
     return res.status(400).json({
       success: false,
-      error: 'Invalid type. Use "ssq", "dlt", "refresh", or "health"'
+      error: 'Invalid type. Use "ssq", "dlt", "picks", "refresh", or "health"'
     });
   } catch (error: any) {
     console.error('API error:', error.message);

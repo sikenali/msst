@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { RiMoneyCnyCircleFill } from '@remixicon/vue'
+import { ref } from 'vue'
+import { RiMoneyCnyCircleFill, RiBarChartLine, RiInformationLine, RiSparklingLine } from '@remixicon/vue'
 import TabSwitcher from '@/components/TabSwitcher.vue'
+import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
+import DailyPicksModal from '@/components/DailyPicksModal.vue'
 
 interface Props {
   modelValue?: 'ssq' | 'dlt'
@@ -9,8 +12,8 @@ interface Props {
 
 interface Emits {
   (e: 'update:modelValue', value: 'ssq' | 'dlt'): void
-  (e: 'info'): void
   (e: 'logo-click'): void
+  (e: 'history'): void
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -20,13 +23,21 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<Emits>()
 
+const showTrend = ref(false)
+const showPicks = ref(false)
+
+function toggleTrend() {
+  showTrend.value = !showTrend.value
+}
+
 function handleLogoClick() {
   emit('logo-click')
 }
 
-function handleInfo() {
-  emit('info')
+function handleHistory() {
+  emit('history')
 }
+
 function handleUpdateModelValue(value: unknown) {
   if (value === 'ssq' || value === 'dlt') {
     emit('update:modelValue', value)
@@ -37,7 +48,7 @@ function handleUpdateModelValue(value: unknown) {
 <template>
   <header class="home-header">
     <div class="header-inner">
-      <div class="header-content">
+      <div class="header-content" :class="'theme-' + modelValue">
         <!-- Logo区域 -->
         <div class="logo-area" style="cursor: pointer;" @click="handleLogoClick">
           <div class="logo-icon">
@@ -52,40 +63,51 @@ function handleUpdateModelValue(value: unknown) {
           <TabSwitcher :model-value="modelValue" @update:model-value="handleUpdateModelValue" />
         </div>
 
-        <!-- 温馨提示按钮 -->
-        <button v-if="showInfoBtn" class="info-btn" @click="handleInfo">
-          <svg class="info-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2C10 4 8 6 8 9C8 12 10 14 12 16C14 14 16 12 16 9C16 6 14 4 12 2Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.2"/>
-            <path d="M7 10C5 11 3 14 4 17C5 20 8 21 10 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-            <path d="M17 10C19 11 21 14 20 17C19 20 16 21 14 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-            <path d="M10 18L12 22L14 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          </svg>
-        </button>
+        <!-- 右侧按钮组 -->
+        <div class="header-actions">
+          <!-- 趋势按钮 -->
+          <button v-if="showInfoBtn" class="trend-btn" @click="toggleTrend">
+            <RiBarChartLine class="trend-icon-svg" />
+            <span class="header-tooltip">往期</span>
+          </button>
+          <!-- 每日一荐按钮 -->
+          <button class="pick-btn" @click="showPicks = true">
+            <RiSparklingLine class="pick-icon-svg" />
+            <span class="header-tooltip">每日一荐</span>
+          </button>
+          <!-- 关于按钮 -->
+          <button class="history-btn" @click="handleHistory">
+            <RiInformationLine class="history-icon-svg" />
+            <span class="header-tooltip">关于</span>
+          </button>
+        </div>
       </div>
     </div>
-  </header>
+    </header>
+    <!-- 开奖历史弹窗 -->
+    <DrawHistoryPanel :visible="showTrend" @close="showTrend = false" />
+    <!-- 每日一荐弹窗 -->
+    <DailyPicksModal :visible="showPicks" :default-tab="modelValue" @close="showPicks = false" />
 </template>
 
 <style scoped>
 /* 顶部导航栏 - 悬浮透明背景 */
 .home-header {
   width: 100%;
-  max-width: 1158px;
-  margin: 0 auto;
+  padding: 0;
+  margin: 0;
   background: transparent;
   box-shadow: none;
-  padding: 12px 0;
   position: relative;
   z-index: 10;
-  box-sizing: border-box;
+  top: -12px;
 }
 
 .header-inner {
-  padding: 0 24px;
-  max-width: 1158px;
-  margin: 0 auto;
+  padding: 0;
+  max-width: none;
+  margin: 0;
   width: 100%;
-  box-sizing: border-box;
 }
 
 .header-content {
@@ -93,13 +115,18 @@ function handleUpdateModelValue(value: unknown) {
   align-items: center;
   justify-content: space-between;
   position: relative;
-  padding: 12px 0;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
-  box-sizing: border-box;
+  padding: 10px 0;
+}
+
+/* 极浅分隔线 */
+.header-content::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .logo-area {
@@ -132,7 +159,7 @@ function handleUpdateModelValue(value: unknown) {
 }
 
 .logo-text {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 800;
   line-height: 1.2;
   color: #92400E;
@@ -154,48 +181,131 @@ function handleUpdateModelValue(value: unknown) {
   pointer-events: auto;
 }
 
-.info-btn {
-  width: 40px;
-  height: 40px;
+/* TabSwitcher 胶囊高亮样式 */
+.tab-wrapper :deep(.tab-container .tab-item.active) {
   border-radius: 9999px;
-  background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 100%);
+  padding: 6px 20px;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  transform: scale(1.05);
+}
+
+/* 双色球主题 Tab */
+.theme-ssq .tab-wrapper :deep(.tab-item.active) {
+  background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
+  color: white;
+}
+
+/* 大乐透主题 Tab */
+.theme-dlt .tab-wrapper :deep(.tab-item.active) {
+  background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
+  color: white;
+}
+
+.trend-icon-svg {
+  width: 18px;
+  height: 18px;
+  color: #EF4444;
+}
+
+.history-icon-svg {
+  width: 18px;
+  height: 18px;
+  color: #3B82F6;
+}
+
+.pick-icon-svg {
+  width: 18px;
+  height: 18px;
+  color: #F59E0B;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.history-btn,
+.trend-btn,
+.pick-btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid #FCD34D;
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
   z-index: 1;
-  margin-right: 12px;
-  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.15);
+  transition: transform 0.2s ease;
 }
 
-.info-btn:hover {
-  background: linear-gradient(135deg, rgba(253,224,71,1) 0%, rgba(252,211,77,1) 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.25);
+.header-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  font-family: 'SourceHanSans-Medium';
 }
 
-.info-btn:active {
-  transform: translateY(0);
+.header-tooltip::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: rgba(0, 0, 0, 0.75);
 }
 
-.info-icon-svg {
-  width: 22px;
-  height: 22px;
-  color: #D97706;
+.history-btn:hover .header-tooltip,
+.trend-btn:hover .header-tooltip,
+.pick-btn:hover .header-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.history-btn:hover,
+.trend-btn:hover,
+.pick-btn:hover {
+  transform: scale(1.15);
+  background: linear-gradient(135deg, rgba(254,243,199,0.9) 0%, rgba(255,251,235,0.95) 50%, rgba(254,243,199,0.9) 100%) !important;
+  box-shadow: 0 4px 16px rgba(217, 119, 6, 0.25), 0 2px 8px rgba(217, 119, 6, 0.15) !important;
+  border-color: rgba(253, 230, 138, 0.8) !important;
 }
 
 /* 移动端适配 */
 @media screen and (max-width: 767px) {
   .home-header {
-    padding: 12px 0;
+    top: -8px;
+    padding: 8px 0;
   }
 
   .header-inner {
-    padding: 0 16px;
+    padding: 0;
     max-width: 1158px;
     width: 100%;
     margin: 0 auto;
@@ -208,11 +318,6 @@ function handleUpdateModelValue(value: unknown) {
     align-items: center;
     justify-content: space-around;
     padding: 12px 8px;
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
     box-sizing: border-box;
   }
 
@@ -238,7 +343,7 @@ function handleUpdateModelValue(value: unknown) {
 
   .logo-text {
     font-size: 15px;
-    max-width: 90px;
+    max-width: 80px;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -263,17 +368,27 @@ function handleUpdateModelValue(value: unknown) {
     transform-origin: center center;
   }
 
-  .info-btn {
+  .trend-btn,
+  .history-btn,
+  .pick-btn {
     width: 32px;
     height: 32px;
-    margin-left: 0;
-    margin-right: 0;
     flex-shrink: 0;
   }
 
-  .info-icon-svg {
-    width: 18px;
-    height: 18px;
+  .trend-icon-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .history-icon-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pick-icon-svg {
+    width: 16px;
+    height: 16px;
   }
 }
 
@@ -289,7 +404,6 @@ function handleUpdateModelValue(value: unknown) {
 
   .header-content {
     padding: 12px 0;
-    border-radius: 20px;
     justify-content: space-between;
   }
 
@@ -297,6 +411,11 @@ function handleUpdateModelValue(value: unknown) {
     position: absolute;
     left: 0;
     right: 0;
+    pointer-events: none;
+  }
+
+  .tab-wrapper > :deep(*) {
+    pointer-events: auto;
   }
 }
 
@@ -316,17 +435,16 @@ function handleUpdateModelValue(value: unknown) {
 
   .header-content {
     padding: 12px 0;
-    border-radius: 24px;
   }
 
   .logo-icon {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
   }
 
   .logo-svg {
-    width: 15px;
-    height: 19px;
+    width: 14px;
+    height: 18px;
     font-size: 13px;
   }
 
@@ -335,17 +453,29 @@ function handleUpdateModelValue(value: unknown) {
   }
 
   .logo-text {
-    font-size: 20px;
+    font-size: 18px;
   }
 
-  .info-btn {
-    width: 42px;
-    height: 42px;
+  .trend-btn,
+  .history-btn,
+  .pick-btn {
+    width: 32px;
+    height: 32px;
   }
 
-  .info-icon-svg {
-    width: 24px;
-    height: 24px;
+  .trend-icon-svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .history-icon-svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pick-icon-svg {
+    width: 18px;
+    height: 18px;
   }
 }
 </style>
