@@ -46,3 +46,7 @@ coverage
 
 # Output of 'npx parcel build'
 .cache
+
+# Core dumps
+core
+core.*
