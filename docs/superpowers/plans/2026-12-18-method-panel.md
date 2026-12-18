@@ -64,7 +64,6 @@ Expected: FAIL（index.ts 不存在）
 
 ```ts
 import type { LotteryType } from '@/rules/types'
-import type { DiagramBuilder } from '@/three/scene'
 
 export type MethodKind = 'select' | 'kill'
 export interface LegendItem { label: string; color: string }
