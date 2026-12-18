@@ -792,29 +792,8 @@ const dltSteps: StepDef[] = [
 <style scoped>
 /* ═══════════════════════════════════════
    JADE & INK — Rule Analysis Theme
+   变量全局定义于 main.css（浅色/深色两套，随 data-theme 切换）
    ═══════════════════════════════════════ */
-
-:root {
-  --ink-bg: #0a0c15;
-  --ink-surface: #111422;
-  --ink-card: #161a2e;
-  --ink-border: #1e2440;
-  --ink-hover: #1c2340;
-  --jade: #3ba873;
-  --jade-glow: rgba(59, 168, 115, 0.25);
-  --jade-light: #5ddb92;
-  --jade-dark: #2d8a5e;
-  --gold: #c9a84c;
-  --gold-dim: #8a7535;
-  --vermillion: #d94f4f;
-  --vermillion-dim: #8a3030;
-  --text-primary: #e8e6e3;
-  --text-secondary: #9492a0;
-  --text-dim: #5c5a6a;
-  --font-display: 'Noto Serif SC', 'SourceHanSerifSC', serif;
-  --font-body: 'Noto Sans SC', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-}
 
 .rule-analysis {
   min-height: 100vh;
@@ -862,7 +841,7 @@ const dltSteps: StepDef[] = [
   position: relative;
   z-index: 20;
   border-bottom: 1px solid var(--ink-border);
-  background: rgba(10, 12, 21, 0.85);
+  background: var(--ink-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -904,7 +883,7 @@ const dltSteps: StepDef[] = [
 
 .type-switch {
   display: flex;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink-soft-4);
   border-radius: 8px;
   padding: 3px;
   border: 1px solid var(--ink-border);
@@ -969,7 +948,7 @@ const dltSteps: StepDef[] = [
 /* ─── Sidebar ─── */
 .sidebar {
   width: 56px;
-  background: rgba(10, 12, 21, 0.7);
+  background: var(--ink-overlay);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-right: 1px solid var(--ink-border);
@@ -1136,7 +1115,7 @@ const dltSteps: StepDef[] = [
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-soft-3);
   border: 1px solid var(--ink-border);
   border-radius: 8px;
 }
@@ -1190,7 +1169,7 @@ const dltSteps: StepDef[] = [
 
 .method-card {
   padding: 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 10px;
   transition: all 0.2s;
@@ -1202,7 +1181,7 @@ const dltSteps: StepDef[] = [
 }
 
 .method-card:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink-soft-4);
 }
 
 .method-head {
@@ -1241,7 +1220,7 @@ const dltSteps: StepDef[] = [
 }
 
 .kill-tag.disabled {
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-soft-3);
   color: var(--text-dim);
 }
 
@@ -1279,7 +1258,7 @@ const dltSteps: StepDef[] = [
 .toggle-track {
   width: 32px;
   height: 18px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--ink-soft-8);
   border-radius: 9px;
   position: relative;
   transition: background 0.2s;
@@ -1297,7 +1276,7 @@ const dltSteps: StepDef[] = [
   left: 2px;
   width: 12px;
   height: 12px;
-  background: #fff;
+  background: var(--text-primary);
   border-radius: 50%;
   transition: transform 0.2s;
 }
@@ -1310,7 +1289,7 @@ const dltSteps: StepDef[] = [
 .preview-box {
   margin-top: 20px;
   padding: 16px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 10px;
 }
@@ -1386,7 +1365,7 @@ const dltSteps: StepDef[] = [
 .select-preview {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid var(--ink-soft-4);
 }
 
 .select-preview-label {
@@ -1419,7 +1398,7 @@ const dltSteps: StepDef[] = [
 .cross-track {
   flex: 1;
   height: 6px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink-soft-4);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -1456,7 +1435,7 @@ const dltSteps: StepDef[] = [
   aspect-ratio: 1;
   border: 1px solid var(--ink-border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   color: var(--text-secondary);
   cursor: pointer;
   display: flex;
@@ -1470,7 +1449,7 @@ const dltSteps: StepDef[] = [
 }
 
 .num-cell:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--ink-soft-6);
   border-color: rgba(59, 168, 115, 0.3);
 }
 
@@ -1549,7 +1528,7 @@ const dltSteps: StepDef[] = [
   margin: -17px 0 0 -17px;
   transform: rotate(var(--angle)) translateY(-100px) rotate(calc(-1 * var(--angle)));
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-soft-3);
   border: 1px solid var(--ink-border);
   display: flex;
   align-items: center;
@@ -1618,7 +1597,7 @@ const dltSteps: StepDef[] = [
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 8px;
 }
@@ -1645,7 +1624,7 @@ const dltSteps: StepDef[] = [
 
 .star-card {
   padding: 18px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 12px;
   text-align: center;
@@ -1699,7 +1678,7 @@ const dltSteps: StepDef[] = [
   font-size: 11px;
   padding: 3px 10px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink-soft-4);
   color: var(--text-dim);
 }
 
@@ -1719,7 +1698,7 @@ const dltSteps: StepDef[] = [
 .matrix-btn {
   padding: 6px 14px;
   border: 1px solid var(--ink-border);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   color: var(--text-secondary);
   border-radius: 6px;
   font-size: 12px;
@@ -1735,7 +1714,7 @@ const dltSteps: StepDef[] = [
 }
 
 .matrix-btn:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--ink-soft-4);
 }
 
 .matrix-detail {
@@ -1747,7 +1726,7 @@ const dltSteps: StepDef[] = [
   align-items: center;
   gap: 16px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid var(--ink-soft-3);
 }
 
 .matrix-label {
@@ -1838,7 +1817,7 @@ const dltSteps: StepDef[] = [
 
 .filter-card {
   padding: 14px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 10px;
   transition: all 0.2s;
@@ -1985,7 +1964,7 @@ const dltSteps: StepDef[] = [
 
 .stat-card {
   padding: 16px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 10px;
   text-align: center;
@@ -2014,7 +1993,7 @@ const dltSteps: StepDef[] = [
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   border: 1px solid var(--ink-border);
   border-radius: 10px;
   margin-bottom: 8px;
@@ -2093,7 +2072,7 @@ const dltSteps: StepDef[] = [
 .dist-track {
   flex: 1;
   height: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-soft-3);
   border-radius: 5px;
   overflow: hidden;
 }

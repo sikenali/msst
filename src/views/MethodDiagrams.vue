@@ -307,24 +307,7 @@ function resetView() {
 </template>
 
 <style scoped>
-:root {
-  --ink-bg: #0a0c15;
-  --ink-surface: #111422;
-  --ink-card: #161a2e;
-  --ink-border: #1e2440;
-  --jade: #3ba873;
-  --jade-light: #5ddb92;
-  --gold: #c9a84c;
-  --gold-dim: #8a7535;
-  --vermillion: #d94f4f;
-  --text-primary: #e8e6e3;
-  --text-secondary: #9492a0;
-  --text-dim: #5c5a6a;
-  --font-display: 'Noto Serif SC', 'SourceHanSerifSC', serif;
-  --font-body: 'Noto Sans SC', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-}
-
+/* 变量全局定义于 main.css（浅色/深色两套，随 data-theme 切换） */
 .diagram-page {
   min-height: 100vh;
   background: var(--ink-bg);
@@ -337,7 +320,7 @@ function resetView() {
 /* 顶栏 */
 .top-bar {
   border-bottom: 1px solid var(--ink-border);
-  background: rgba(10, 12, 21, 0.85);
+  background: var(--ink-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   position: sticky;
@@ -406,7 +389,7 @@ function resetView() {
   padding: 12px 24px;
   overflow-x: auto;
   border-bottom: 1px solid var(--ink-border);
-  background: rgba(17, 20, 34, 0.6);
+  background: var(--ink-surface);
   scrollbar-width: thin;
 }
 
@@ -419,7 +402,7 @@ function resetView() {
   padding: 8px 14px;
   border: 1px solid var(--ink-border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--ink-soft-2);
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.18s;
@@ -428,7 +411,7 @@ function resetView() {
 }
 
 .tab:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--ink-soft-5);
   color: var(--text-primary);
 }
 
@@ -461,6 +444,8 @@ function resetView() {
   position: relative;
   flex: 1;
   min-height: 420px;
+  /* 3D 画布固定墨色底（球体/光效按深色设计），不随主题切换 */
+  background: #0a0c15;
 }
 
 .canvas-host {
@@ -479,7 +464,7 @@ function resetView() {
   bottom: 14px;
   font-size: 11px;
   color: var(--text-dim);
-  background: rgba(10, 12, 21, 0.7);
+  background: var(--ink-overlay);
   padding: 5px 10px;
   border-radius: 6px;
   border: 1px solid var(--ink-border);
@@ -500,7 +485,7 @@ function resetView() {
   width: 340px;
   flex-shrink: 0;
   border-left: 1px solid var(--ink-border);
-  background: rgba(17, 20, 34, 0.7);
+  background: var(--ink-overlay);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   padding: 22px 22px 28px;
@@ -591,7 +576,7 @@ function resetView() {
 .panel-note code {
   font-family: var(--font-mono);
   color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--ink-soft-5);
   padding: 1px 4px;
   border-radius: 4px;
 }
@@ -601,7 +586,7 @@ function resetView() {
   padding: 10px;
   border: 1px solid var(--ink-border);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ink-soft-3);
   color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: 13px;
