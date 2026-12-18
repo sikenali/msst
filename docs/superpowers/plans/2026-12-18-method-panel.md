@@ -481,7 +481,13 @@ import { headTailSum34 } from '../headTailSum34'
 
 describe('method 7 head-tail sum 34', () => {
   it('uses axis (range+1)/2 and returns head+tail around it for SSQ', () => {
-    const history = [[3, 9, 15, 21, 27, 33, 5], [2, 8, 14, 20, 26, 32, 6]]
+    const history = [
+      [3, 9, 15, 21, 27, 33, 5],
+      [2, 8, 14, 20, 26, 32, 6],
+      [4, 10, 16, 22, 28, 30, 7],
+      [1, 7, 13, 19, 25, 31, 8],
+      [5, 11, 17, 23, 29, 33, 9],
+    ]
     const r = headTailSum34.apply(history, 'ssq')
     // 轴 17，和 34；候选含头尾，和允许 ±4
     expect(r.candidates!.every(n => n >= 1 && n <= 33)).toBe(true)
@@ -534,7 +540,13 @@ import { spanSumCross } from '../spanSumCross'
 
 describe('method 8 span+sum cross', () => {
   it('solves B-A=span, A+B=sum from core midpoints, in-range candidates', () => {
-    const history = [[3, 9, 15, 21, 27, 33, 5], [2, 8, 14, 20, 26, 32, 6], [4, 10, 16, 22, 28, 30, 7]]
+    const history = [
+      [3, 9, 15, 21, 27, 33, 5],
+      [2, 8, 14, 20, 26, 32, 6],
+      [4, 10, 16, 22, 28, 30, 7],
+      [1, 7, 13, 19, 25, 31, 8],
+      [5, 11, 17, 23, 29, 33, 9],
+    ]
     const r = spanSumCross.apply(history, 'ssq')
     expect(r.candidates!.every(n => n >= 1 && n <= 33)).toBe(true)
     expect(r.candidates!.length).toBeGreaterThanOrEqual(2)
@@ -588,7 +600,7 @@ import { nineStepFlow } from '../nineStepFlow'
 describe('method 9 nine-step flow (SSQ only)', () => {
   it('applies only to ssq and produces candidates + 3 blue candidates', () => {
     expect(nineStepFlow.appliesTo).toEqual(['ssq'])
-    const history = Array.from({ length: 12 }, (_, i) => [1 + i % 10, 4 + i % 10, 7 + i % 10, 11 + i % 6, 17 + i % 6, 23 + i % 6, 1 + i % 9])
+    const history = Array.from({ length: 50 }, (_, i) => [1 + i % 10, 4 + i % 10, 7 + i % 10, 11 + i % 6, 17 + i % 6, 23 + i % 6, 1 + i % 9])
     const r = nineStepFlow.apply(history, 'ssq')
     expect(r.candidates!.every(n => n >= 1 && n <= 33)).toBe(true)
     expect(r.blueCandidates!.length).toBeGreaterThanOrEqual(3)
