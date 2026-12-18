@@ -16,7 +16,7 @@ function acValue(nums: number[]): number {
   for (let i = 0; i < nums.length; i++) {
     for (let j = i + 1; j < nums.length; j++) diffs.add(Math.abs(nums[i] - nums[j]))
   }
-  return diffs.size
+  return diffs.size - (nums.length - 1)
 }
 
 describe('method 9 nine-step flow (SSQ only)', () => {
@@ -43,6 +43,13 @@ describe('method 9 nine-step flow (SSQ only)', () => {
     expect(r.blueCandidates!.every(n => n >= 1 && n <= 16)).toBe(true)
     expect(r.note).toContain('三区比')
     expect(r.note).toContain('蓝球')
+  })
+
+  it('uses the standard AC definition (distinct diffs − (n−1))', () => {
+    const r = nineStepFlow.apply(history, 'ssq')
+    // 固定样例 [6,10,11,19,20,33]：去重差值 11 个，标准 AC = 11 − 5 = 6
+    expect(acValue(r.candidates!)).toBe(6)
+    expect(r.note).toContain('AC 6')
   })
 
   it('returns empty results with a note when history is too short', () => {

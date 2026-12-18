@@ -30,13 +30,13 @@ function heatOf(freq: number): Heat {
   return 'cold'
 }
 
-/** AC 值：两两绝对差去重后的个数（候选无重复元素，即不同差值数） */
+/** AC 值：两两绝对差去重后的个数再减 (号码数-1)，即标准 AC（6 红为 diffs.size-5） */
 function acValue(nums: number[]): number {
   const diffs = new Set<number>()
   for (let i = 0; i < nums.length; i++) {
     for (let j = i + 1; j < nums.length; j++) diffs.add(Math.abs(nums[i] - nums[j]))
   }
-  return diffs.size
+  return diffs.size - (nums.length - 1)
 }
 
 /** 连号组数：极大连续段（长度 ≥2）的个数 */
