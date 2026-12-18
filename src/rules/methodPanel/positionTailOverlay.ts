@@ -1,10 +1,7 @@
 import type { LotteryType } from '@/rules/types'
 import { getMainNums } from '@/rules/base'
 import type { MethodModule } from './types'
-
-function mainRange(type: LotteryType): number {
-  return type === 'dlt' ? 35 : 33
-}
+import { mainRange } from './util'
 
 function sortedMain(draw: number[], type: LotteryType): number[] {
   return [...getMainNums(draw, type)].sort((a, b) => a - b)

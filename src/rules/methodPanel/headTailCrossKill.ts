@@ -2,10 +2,7 @@ import type { LotteryType } from '@/rules/types'
 import { getMainNums } from '@/rules/base'
 import { headTailDiffTailKill } from '@/rules/kill/headTailKill'
 import type { MethodModule } from './types'
-
-function mainRange(type: LotteryType): number {
-  return type === 'dlt' ? 35 : 33
-}
+import { mainRange } from './util'
 
 export const headTailCrossKill: MethodModule = {
   id: 'head-tail-cross',
