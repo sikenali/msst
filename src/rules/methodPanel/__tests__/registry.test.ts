@@ -2,9 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { methodPanelMethods, getMethodModule } from '../index'
 
 describe('methodPanel registry', () => {
-  it('registers method 1 and returns undefined for unknown id', () => {
-    expect(methodPanelMethods.map(m => m.id)).toEqual(['head-tail-cross'])
+  it('registers methods in order and returns undefined for unknown id', () => {
+    expect(methodPanelMethods.map(m => m.id)).toEqual(['head-tail-cross', 'position-tail-overlay'])
     expect(getMethodModule('head-tail-cross')?.no).toBe(1)
+    expect(getMethodModule('position-tail-overlay')?.no).toBe(2)
     expect(getMethodModule('nope')).toBeUndefined()
   })
 })
