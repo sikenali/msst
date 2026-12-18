@@ -19,6 +19,15 @@ import Toast, { showToast } from '@/components/Toast.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix } from '@/composables/useLottery'
 import { useUserSelections } from '@/composables/useUserSelections'
+import {
+  MODE_LABELS,
+  calculateComboNotes as calculateComboNotesShared,
+  calculateTotalAmount as calculateTotalAmountShared,
+  calculateCharityAmount,
+  calculateNextDrawDate,
+  generateTicketCode,
+  formatTicketTime,
+} from '@/composables/useResultMath'
 
 const showKillRulesModal = ref(false)
 
@@ -106,11 +115,7 @@ const metaMode = ref('')
 const ticketTime = ref('')
 const ticketCode = ref('')
 
-const modeLabels = {
-  single: '单式',
-  multiple: '复式',
-  dantuo: '胆拖',
-}
+const modeLabels = MODE_LABELS
 
 const showRulesModal = ref(false)
 const isFloatExpanded = ref(false)
@@ -244,20 +249,6 @@ function closeRules() {
   showRulesModal.value = false
 }
 
-// 生成防伪随机票号
-function generateTicketCode() {
-  const numPart = () => String(Math.floor(Math.random() * 1000000)).padStart(6, '0')
-  const nums = `${numPart()}-${numPart()}-${numPart()}-${numPart()}`
-  
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789+/'
-  let suffix = ''
-  for (let i = 0; i < 6; i++) {
-    suffix += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  
-  return `票号：${nums} ${suffix}`
-}
-
 // 响应式计算
 const lotteryName = computed(() => lotteryType.value === 'ssq' ? '双色球' : '大乐透')
 
@@ -291,54 +282,12 @@ function refreshData() {
   drawDate.value = calculateNextDrawDate(lotteryType.value)
 
   // 设置出票时间为系统当前时间
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  const hours = String(now.getHours()).padStart(2, '0')
-  const minutes = String(now.getMinutes()).padStart(2, '0')
-  const seconds = String(now.getSeconds()).padStart(2, '0')
-  ticketTime.value = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
-}
-
-// 计算下一期开奖日期
-function calculateNextDrawDate(type: 'ssq' | 'dlt'): string {
-  const now = new Date()
-  const currentDay = now.getDay() // 0=周日, 1=周一, ..., 6=周六
-  const currentHour = now.getHours()
-  
-  // 开奖日：双色球(0,2,4=周日,周二,周四), 大乐透(1,3,6=周一,周三,周六)
-  const drawDays = type === 'ssq' ? [0, 2, 4] : [1, 3, 6]
-  
-  // 找到下一个开奖日
-  let daysUntilDraw = 7
-  for (const drawDay of drawDays) {
-    let diff = (drawDay - currentDay + 7) % 7
-    if (diff === 0 && currentHour >= 21) {
-      // 今天就是开奖日且已过21点，找下一个
-      diff = 7
-    }
-    if (diff < daysUntilDraw) {
-      daysUntilDraw = diff
-    }
-  }
-  
-  const nextDraw = new Date(now)
-  nextDraw.setDate(now.getDate() + daysUntilDraw)
-  
-  const year = nextDraw.getFullYear()
-  const month = String(nextDraw.getMonth() + 1).padStart(2, '0')
-  const day = String(nextDraw.getDate()).padStart(2, '0')
-  
-  return `${year}-${month}-${day}`
+  ticketTime.value = formatTicketTime()
 }
 
 // 计算公益金额（官方规则：双色球/大乐透公益金提取比例为36%，每注2元）
 // 复式/胆拖时使用实际组合注数计算，单式时使用 notes
-const charityAmount = computed(() => {
-  const actualNotes = mode.value === 'single' ? notes.value : calculateComboNotes(numbers.value)
-  return (actualNotes * 2 * 0.36).toFixed(2)
-})
+const charityAmount = computed(() => calculateCharityAmount(numbers.value, lotteryType.value, mode.value))
 
 // 投注类型显示文本
 const betTypeText = computed(() => {
@@ -532,78 +481,13 @@ async function handleSaveImage() {
   }
 }
 
-// 根据彩种动态计算组合注数（复式/胆拖）
+// 组合注数/金额计算（薄封装，复用共享纯函数；模板调用无需传参）
 function calculateComboNotes(notes: any[]): number {
-  if (mode.value === 'single') return notes.length
-
-  let total = 0
-  for (const note of notes) {
-    if (lotteryType.value === 'ssq') {
-      // 双色球胆拖：C(拖码数量, 6-胆码数量) × 蓝球数量
-      if (note.type === 'dantuo' && note.redBanker && note.redDrag) {
-        const bankerCount = note.redBanker.length
-        const dragCount = note.redDrag.length
-        const needCount = 6 - bankerCount
-        if (needCount > 0 && dragCount >= needCount) {
-          const dragComb = combination(dragCount, needCount)
-          const blueCount = note.blue ? note.blue.length : 1
-          total += dragComb * blueCount
-        } else {
-          total += 1
-        }
-      }
-      // 双色球复式：红球组合数 × 蓝球数量
-      else if (note.red && note.red.length > 6) {
-        const redComb = combination(note.red.length, 6)
-        const blueCount = note.blue ? note.blue.length : 1
-        total += redComb * blueCount
-      } else {
-        total += 1
-      }
-    } else {
-      // 大乐透胆拖：C(拖码数量, 5-胆码数量) × 后区数量
-      if (note.type === 'dantuo' && note.frontBanker && note.frontDrag) {
-        const bankerCount = note.frontBanker.length
-        const dragCount = note.frontDrag.length
-        const needCount = 5 - bankerCount
-        if (needCount > 0 && dragCount >= needCount) {
-          const dragComb = combination(dragCount, needCount)
-          const backCount = note.back ? note.back.length : 1
-          total += dragComb * backCount
-        } else {
-          total += 1
-        }
-      }
-      // 大乐透复式：前区组合数 × 后区数量
-      else if (note.front && note.front.length > 5) {
-        const frontComb = combination(note.front.length, 5)
-        const backCount = note.back ? note.back.length : 1
-        total += frontComb * backCount
-      } else {
-        total += 1
-      }
-    }
-  }
-  return total || notes.length
+  return calculateComboNotesShared(notes, lotteryType.value, mode.value)
 }
 
-// 计算组合数 C(n, k)
-function combination(n: number, k: number): number {
-  if (k > n) return 0
-  if (k === 0 || k === n) return 1
-  if (k > n / 2) k = n - k
-  
-  let result = 1
-  for (let i = 0; i < k; i++) {
-    result = result * (n - i) / (i + 1)
-  }
-  return Math.round(result)
-}
-
-// 计算总金额
 function calculateTotalAmount(): number {
-  const comboNotes = calculateComboNotes(numbers.value)
-  return comboNotes * 2
+  return calculateTotalAmountShared(numbers.value, lotteryType.value, mode.value)
 }
 
 function handleBack() {

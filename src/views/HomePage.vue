@@ -19,6 +19,7 @@ import BoldModal from '@/components/BoldModal.vue'
 import FilterModal from '@/components/FilterModal.vue'
 import MatrixModal from '@/components/MatrixModal.vue'
 import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
+import ResultCard from '@/components/ResultCard.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -130,6 +131,29 @@ const mode = computed({
 const showRulesModal = ref(false)
 const isSpinning = ref(false)
 const counterAutofocus = ref(false)
+
+// 生成结果弹框状态
+const showResultModal = ref(false)
+const resultModalKey = ref(0)
+const resultModalData = ref({
+  notes: 5,
+  mode: 'single' as 'single' | 'multiple' | 'dantuo',
+})
+
+function openResultModal(notesCount: number, finalMode: 'single' | 'multiple' | 'dantuo') {
+  resultModalData.value = { notes: notesCount, mode: finalMode }
+  resultModalKey.value++ // key 变化强制重建弹框，确保立即生成
+  showResultModal.value = true
+}
+
+function handleResultClose() {
+  showResultModal.value = false
+}
+
+function handleResultRegenerate() {
+  // 换一批：key 递增强制重建弹框，触发内部重新生成
+  resultModalKey.value++
+}
 
 // Mobile tab state
 const mobileTabActive = ref(0)
@@ -253,15 +277,8 @@ watch(autoGenerate, async (shouldAutoGenerate) => {
     await new Promise(resolve => setTimeout(resolve, waitTime))
     isSpinning.value = false
 
-    router.push({
-      path: '/result',
-      query: {
-        type: lotteryType.value,
-        notes: notesCount,
-        mode: currentMode,
-        share: '1',
-      },
-    })
+    // 生成结果直接弹框展示，不再跳转独立 /result 页
+    openResultModal(notesCount, currentMode as 'single' | 'multiple' | 'dantuo')
   }
 }, { immediate: true })
 
@@ -311,16 +328,8 @@ async function handleGenerate() {
   await new Promise(resolve => setTimeout(resolve, waitTime))
   isSpinning.value = false
 
-  router.push({
-    path: '/result',
-    query: {
-      type: lotteryType.value,
-      notes: finalNotes,
-      mode: finalMode,
-      rc: redCount.value,
-      bc: blueCount.value,
-    },
-  })
+  // 生成结果直接弹框展示，不再跳转独立 /result 页
+  openResultModal(finalNotes, finalMode)
 }
 
 const buttonText = computed(() => lotteryType.value === 'ssq' ? '生财' : '有道')
@@ -667,6 +676,19 @@ function getTabContent(index: number) {
 
     <!-- Toast 提示组件 -->
     <Toast />
+
+    <!-- 生成结果弹框 -->
+    <ResultCard
+      :key="resultModalKey"
+      :visible="showResultModal"
+      :lottery-type="lotteryType"
+      :notes="resultModalData.notes"
+      :mode="resultModalData.mode"
+      :target-red-count="redCount"
+      :target-blue-count="blueCount"
+      @close="handleResultClose"
+      @regenerate="handleResultRegenerate"
+    />
   </div>
 </template>
 
