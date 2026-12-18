@@ -12,6 +12,7 @@ describe('methodPanel registry', () => {
       'five-row-seven-col',
       'head-tail-sum-34',
       'span-sum-cross',
+      'nine-step-flow',
     ])
     expect(getMethodModule('head-tail-cross')?.no).toBe(1)
     expect(getMethodModule('position-tail-overlay')?.no).toBe(2)
@@ -21,6 +22,7 @@ describe('methodPanel registry', () => {
     expect(getMethodModule('five-row-seven-col')?.no).toBe(6)
     expect(getMethodModule('head-tail-sum-34')?.no).toBe(7)
     expect(getMethodModule('span-sum-cross')?.no).toBe(8)
+    expect(getMethodModule('nine-step-flow')?.no).toBe(9)
     expect(getMethodModule('nope')).toBeUndefined()
   })
 })
