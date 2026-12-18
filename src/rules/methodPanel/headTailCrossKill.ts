@@ -11,10 +11,10 @@ export const headTailCrossKill: MethodModule = {
   id: 'head-tail-cross',
   no: 1,
   title: '首尾合跨杀号',
-  category: '首尾合跨',
+  category: '尾数算术',
   kind: 'kill',
   appliesTo: ['ssq', 'dlt'],
-  source: 'existing',
+  source: 'doc',
   existingRuleName: headTailDiffTailKill.name,
   principle:
     '上期主区升序后取龙头、凤尾。合尾=(龙头+凤尾)个位，跨尾=(凤尾-龙头)个位；杀掉所有尾数为合尾或跨尾的号码。跨尾半复用「首尾差值取尾杀号」规则。',
