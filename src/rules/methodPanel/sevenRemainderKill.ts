@@ -1,7 +1,7 @@
 import type { LotteryType } from '@/rules/types'
 import { getMainNums } from '@/rules/base'
 import type { MethodModule } from './types'
-import { mainRange } from './util'
+import { mainRange, LEGEND } from './util'
 
 /** 统计给定若干期里，7 个余数组各自的主区出号次数（出号个数累加，非出现期数） */
 function countsByGroup(draws: number[][], type: LotteryType, range: number): number[] {
@@ -25,8 +25,8 @@ export const sevenRemainderKill: MethodModule = {
   principle:
     '主区号码按除以 7 的余数分 7 组（余 0：07/14/21/28…）。每期主区铺不满 7 组，必有整组轮空。统计近 10 期每组出号次数，取最少的「休眠组」整组杀掉；若该组近 3 期仍零出且次冷组也零出，再并入次冷一组，一次最多杀 2 组。',
   legend: [
-    { label: '休眠组（整组杀）', color: '#b4453a' },
-    { label: '其余余数组', color: '#3ba873' },
+    { label: '休眠组（整组杀）', color: LEGEND.vermillion },
+    { label: '其余余数组', color: LEGEND.jade },
   ],
   note: '近 10 期最冷的除7余数组整组杀，最多并杀 2 组',
   apply(history: number[][], type: LotteryType) {

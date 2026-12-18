@@ -2,7 +2,7 @@ import type { LotteryType } from '@/rules/types'
 import { getMainNums } from '@/rules/base'
 import { headTailDiffTailKill } from '@/rules/kill/headTailKill'
 import type { MethodModule } from './types'
-import { mainRange } from './util'
+import { mainRange, LEGEND } from './util'
 
 export const headTailCrossKill: MethodModule = {
   id: 'head-tail-cross',
@@ -16,8 +16,8 @@ export const headTailCrossKill: MethodModule = {
   principle:
     '上期主区升序后取龙头、凤尾。合尾=(龙头+凤尾)个位，跨尾=(凤尾-龙头)个位；杀掉所有尾数为合尾或跨尾的号码。跨尾半复用「首尾差值取尾杀号」规则。',
   legend: [
-    { label: '合尾', color: 'amber' },
-    { label: '跨尾', color: 'sky' },
+    { label: '合尾', color: LEGEND.vermillion },
+    { label: '跨尾', color: LEGEND.vermillion },
   ],
   note: '杀合尾+跨尾全部同尾号（每尾约 3~4 码）',
   apply(history: number[][], type: LotteryType) {

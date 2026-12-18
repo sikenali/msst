@@ -1,7 +1,7 @@
 import type { LotteryType } from '@/rules/types'
 import { getMainNums } from '@/rules/base'
 import type { MethodModule } from './types'
-import { mainRange } from './util'
+import { mainRange, LEGEND } from './util'
 
 function sortedMain(draw: number[], type: LotteryType): number[] {
   return [...getMainNums(draw, type)].sort((a, b) => a - b)
@@ -28,7 +28,7 @@ export const positionTailOverlay: MethodModule = {
   source: 'doc',
   principle:
     '上上期与上期主区各自升序，同位相加只取个位得到若干尾数；出现次数最多的尾数即当期「黄金胆尾」，主区只在该尾对应的号码里挑。某尾连续 3 期未露面则剔除，不死等回补。',
-  legend: [{ label: '黄金胆尾', color: 'amber' }],
+  legend: [{ label: '黄金胆尾', color: LEGEND.gold }],
   note: '同位和取个位找最热尾，作为下期胆尾号池',
   apply(history: number[][], type: LotteryType) {
     if (history.length < 2) {

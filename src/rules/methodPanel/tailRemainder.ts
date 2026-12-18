@@ -1,7 +1,7 @@
 import type { LotteryType } from '@/rules/types'
 import { getMainNums } from '@/rules/base'
 import type { MethodModule } from './types'
-import { mainRange } from './util'
+import { mainRange, LEGEND } from './util'
 
 export const tailRemainder: MethodModule = {
   id: 'tail-remainder',
@@ -13,7 +13,7 @@ export const tailRemainder: MethodModule = {
   source: 'doc',
   principle:
     '上期主区升序后取龙头、凤尾。用凤尾除以龙头，其余数的个位即当期重点尾，主区只在该尾对应的号码里挑。龙头为 01 时余数恒为 0，只作防守参考。',
-  legend: [{ label: '余数尾', color: 'amber' }],
+  legend: [{ label: '余数尾', color: LEGEND.gold }],
   note: '凤尾÷龙头取余数尾，作为下期重点尾号池',
   apply(history: number[][], type: LotteryType) {
     if (history.length < 1) {
