@@ -26,5 +26,11 @@ export const router = createRouter({
       name: 'diagrams',
       component: () => import('@/views/MethodDiagrams.vue'),
     },
+    {
+      path: '/method-panel',
+      name: 'method-panel',
+      component: () => import('@/views/MethodPanel.vue'),
+      meta: { title: '选号方法面板' },
+    },
   ],
 })
