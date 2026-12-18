@@ -6,6 +6,8 @@ import { allFilters, validateCombination, filterCombinations } from './filters/i
 import { allMatrixRules } from './matrix/index'
 import { getMainNums, getBackNums } from './base'
 import { getHistoryForRule } from './config'
+import { expandNotes, MAX_NOTES } from './combinatorics'
+import type { BetMode, BetInput, LotteryNote } from './combinatorics'
 
 export interface EngineConfig {
   type: LotteryType
@@ -16,6 +18,8 @@ export interface EngineConfig {
   enabledMatrixRuleNames?: string[]
   blueKillRuleNames?: string[]      // 蓝球/后区杀号
   blueSelectRuleNames?: string[]    // 蓝球/后区选号
+  mode?: BetMode                    // 投注模式：single/multiple/dantuo，默认 single
+  maxNotes?: number                 // 注数上限，默认 MAX_NOTES
 }
 
 export interface EngineResult {
@@ -29,6 +33,9 @@ export interface EngineResult {
   backKilled: Set<number>          // 后区/蓝球杀号结果
   backCandidates: number[]         // 后区/蓝球候选
   finalBack: number[][]            // 最终后区/蓝球组合
+  notes: LotteryNote[]             // 展开后的单注列表（按投注模式）
+  noteCount: number                // 实际注数（受 maxNotes 截断）
+  overLimit: boolean               // 是否超过 maxNotes 上限
 }
 
 export class RuleEngine {
@@ -150,10 +157,27 @@ export class RuleEngine {
       }
     }
 
+    // ===== 引擎组合层：按投注模式展开单注列表 =====
+    const front = candidates   // 前区/红球候选池（升序去重）
+    const back = backCandidates // 后区/蓝球候选池
+    const mode = this.config.mode ?? 'single'
+    let input: BetInput
+    if (mode === 'single') {
+      input = { mode: 'single', front: front.slice(0, pickCount), back: back.slice(0, backPick) }
+    } else if (mode === 'multiple') {
+      input = { mode: 'multiple', front, back }
+    } else {
+      const banker = boldCross.length > 0 ? boldCross : ([...boldNumbers.values()][0] ?? [])
+      input = { mode: 'dantuo', banker, front: front.filter(n => !banker.includes(n)), back }
+    }
+    const maxNotes = this.config.maxNotes ?? MAX_NOTES
+    const { notes: expandedNotes, noteCount, overLimit } = expandNotes(input, this.config.type, maxNotes)
+
     return {
       killed, candidates, boldNumbers, boldCross,
       filtered: finalCombos, matrices, validation,
       backKilled, backCandidates, finalBack,
+      notes: expandedNotes, noteCount, overLimit,
     }
   }
 
