@@ -231,6 +231,7 @@ function toggleStarGroup(index: number) {
             >大乐透</button>
           </div>
           <span class="top-divider" aria-hidden="true" />
+          <a href="/diagrams" class="top-diagrams-link">方法图阵</a>
           <div class="top-period">
             <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             <span class="period-text">2026065 期</span>
@@ -938,6 +939,22 @@ const dltSteps: StepDef[] = [
   gap: 6px;
   color: var(--text-secondary);
   font-size: 13px;
+}
+
+.top-diagrams-link {
+  font-size: 13px;
+  color: var(--gold);
+  text-decoration: none;
+  padding: 4px 10px;
+  border: 1px solid rgba(201, 168, 76, 0.4);
+  border-radius: 6px;
+  background: rgba(201, 168, 76, 0.08);
+  transition: all 0.2s;
+}
+
+.top-diagrams-link:hover {
+  background: rgba(201, 168, 76, 0.18);
+  color: #e6c979;
 }
 
 /* ─── Main Layout ─── */

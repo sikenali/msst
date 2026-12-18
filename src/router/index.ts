@@ -21,5 +21,10 @@ export const router = createRouter({
       name: 'analysis',
       component: RuleAnalysis,
     },
+    {
+      path: '/diagrams',
+      name: 'diagrams',
+      component: () => import('@/views/MethodDiagrams.vue'),
+    },
   ],
 })
