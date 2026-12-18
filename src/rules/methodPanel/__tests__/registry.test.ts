@@ -9,12 +9,14 @@ describe('methodPanel registry', () => {
       'tail-remainder',
       'seven-remainder',
       'substitute-ring',
+      'five-row-seven-col',
     ])
     expect(getMethodModule('head-tail-cross')?.no).toBe(1)
     expect(getMethodModule('position-tail-overlay')?.no).toBe(2)
     expect(getMethodModule('tail-remainder')?.no).toBe(3)
     expect(getMethodModule('seven-remainder')?.no).toBe(4)
     expect(getMethodModule('substitute-ring')?.no).toBe(5)
+    expect(getMethodModule('five-row-seven-col')?.no).toBe(6)
     expect(getMethodModule('nope')).toBeUndefined()
   })
 })
