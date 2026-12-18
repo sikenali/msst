@@ -5,6 +5,7 @@ import { tailRemainder } from './tailRemainder'
 import { sevenRemainderKill } from './sevenRemainderKill'
 import { substituteRing } from './substituteRing'
 import { fiveRowSevenCol } from './fiveRowSevenCol'
+import { headTailSum34 } from './headTailSum34'
 
 export * from './types'
 export const methodPanelMethods: MethodModule[] = [
@@ -14,6 +15,7 @@ export const methodPanelMethods: MethodModule[] = [
   sevenRemainderKill,
   substituteRing,
   fiveRowSevenCol,
+  headTailSum34,
 ]
 export function getMethodModule(id: string): MethodModule | undefined {
   return methodPanelMethods.find(m => m.id === id)
