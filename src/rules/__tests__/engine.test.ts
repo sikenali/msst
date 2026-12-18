@@ -1,11 +1,34 @@
 import { describe, it, expect } from 'vitest'
 import { RuleEngine } from '../engine'
+import { allSelectRules } from '../select/index'
+import { getHistoryForRule } from '../config'
 
 const hist = [
   [1,2,3,4,5,6,7],
   [8,9,10,11,12,13,14],
   [15,16,17,18,19,20,21],
 ]
+
+// 足够期数的历史：多数选号规则需要≥5期历史才产出号码
+const mergeHist = [
+  [1,2,3,4,5,6,7],
+  [8,9,10,11,12,13,14],
+  [15,16,17,18,19,20,21],
+  [22,23,24,25,26,27,28],
+  [2,4,6,8,10,12,14],
+  [3,6,9,12,15,18,21],
+  [5,10,15,20,25,30,33],
+  [1,7,13,19,25,31,32],
+  [4,8,12,16,20,24,28],
+  [6,12,18,24,30,33,2],
+  [9,11,13,15,17,19,21],
+  [14,16,18,20,22,24,26],
+]
+
+function ruleOutput(name: string, hist: number[][], range: number, type: 'ssq' | 'dlt'): number[] {
+  const rule = allSelectRules.find(r => r.name === name)!
+  return rule.apply(getHistoryForRule(hist, rule.name), range, type).output
+}
 
 describe('RuleEngine 组合层', () => {
   it('默认模式 single 产出 1 注且 noteCount=1', () => {
@@ -35,5 +58,27 @@ describe('RuleEngine 组合层', () => {
     expect(r.killed).toBeInstanceOf(Set)
     expect(Array.isArray(r.candidates)).toBe(true)
     expect(Array.isArray(r.finalBack)).toBe(true)
+  })
+})
+
+describe('RuleEngine 多选号规则优先级合并', () => {
+  it('前区：多选号规则按启用顺序合并去重，第一条优先', () => {
+    const names = ['三点合围选号法', '奖号时钟法']
+    // enabledKillRuleNames=[] 避免默认全量杀号规则将候选池清空，聚焦合并行为
+    const eng = new RuleEngine({ type: 'ssq', enabledSelectRuleNames: names, enabledKillRuleNames: [] })
+    const r = eng.execute(mergeHist)
+    // 期望：两规则输出去重并集，第一条在最前
+    const expected = [...new Set([...ruleOutput(names[0], mergeHist, 33, 'ssq'), ...ruleOutput(names[1], mergeHist, 33, 'ssq')])]
+      .filter(n => !r.killed.has(n))
+    expect(r.candidates).toEqual(expected)
+  })
+
+  it('后区：多选号规则按启用顺序合并去重', () => {
+    const names = ['三点合围选号法', '奇异数定胆选号']
+    const eng = new RuleEngine({ type: 'ssq', blueSelectRuleNames: names })
+    const r = eng.execute(mergeHist)
+    const expected = [...new Set([...ruleOutput(names[0], mergeHist, 16, 'ssq'), ...ruleOutput(names[1], mergeHist, 16, 'ssq')])]
+      .filter(n => !r.backKilled.has(n))
+    expect(r.backCandidates).toEqual(expected)
   })
 })

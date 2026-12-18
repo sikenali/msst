@@ -85,9 +85,14 @@ export class RuleEngine {
     let candidates: number[] = []
     const selectRules = this.getSelectRules()
     if (selectRules.length > 0) {
-      const h = getHistoryForRule(history, selectRules[0].name)
-      const result = selectRules[0].apply(h, range, this.config.type)
-      candidates = result.output.filter((n: number) => !killed.has(n))
+      // 仅显式多选时合并；默认（未配置 enabledSelectRuleNames → 返回全部规则）仍取第一条，保持既有行为
+      if (this.config.enabledSelectRuleNames && selectRules.length > 1) {
+        candidates = this.mergeRuleOutputs(selectRules, history, range, killed)
+      } else {
+        const h = getHistoryForRule(history, selectRules[0].name)
+        const result = selectRules[0].apply(h, range, this.config.type)
+        candidates = result.output.filter((n: number) => !killed.has(n))
+      }
     } else {
       candidates = Array.from({ length: range }, (_, i) => i + 1)
         .filter(n => !killed.has(n))
@@ -131,9 +136,13 @@ export class RuleEngine {
     if (this.config.blueSelectRuleNames) {
       const blueSelectors = allSelectRules.filter(r => this.config.blueSelectRuleNames!.includes(r.name))
       if (blueSelectors.length > 0) {
-        const bh = getHistoryForRule(history, blueSelectors[0].name)
-        const br = blueSelectors[0].apply(bh, backRange, this.config.type)
-        backCandidates = br.output.filter((n: number) => !backKilled.has(n))
+        if (blueSelectors.length > 1) {
+          backCandidates = this.mergeRuleOutputs(blueSelectors, history, backRange, backKilled)
+        } else {
+          const bh = getHistoryForRule(history, blueSelectors[0].name)
+          const br = blueSelectors[0].apply(bh, backRange, this.config.type)
+          backCandidates = br.output.filter((n: number) => !backKilled.has(n))
+        }
       }
     }
     if (backCandidates.length < backPick) {
@@ -179,6 +188,25 @@ export class RuleEngine {
       backKilled, backCandidates, finalBack,
       notes: expandedNotes, noteCount, overLimit,
     }
+  }
+
+  /**
+   * 按启用顺序合并多条选号规则输出：去重且保持顺序（首条最高优先级），并过滤已杀号。
+   */
+  private mergeRuleOutputs(rules: SelectRule[], history: number[][], range: number, killed: Set<number>): number[] {
+    const seen = new Set<number>()
+    const merged: number[] = []
+    for (const rule of rules) {
+      const h = getHistoryForRule(history, rule.name)
+      const result = rule.apply(h, range, this.config.type)
+      for (const n of result.output) {
+        if (!seen.has(n) && !killed.has(n)) {
+          seen.add(n)
+          merged.push(n)
+        }
+      }
+    }
+    return merged
   }
 
   private generateCombinations(pool: number[], pick: number): number[][] {
