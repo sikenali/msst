@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { combination, countSingle, countMultiple, countDantuo, countNotes, MAX_NOTES } from '../combinatorics'
+import { combination, countSingle, countMultiple, countDantuo, countNotes, MAX_NOTES, expandNotes } from '../combinatorics'
 
 describe('combination', () => {
   it('computes C(n,k)', () => {
@@ -40,5 +40,64 @@ describe('countNotes 单式/复式/胆拖', () => {
   })
   it('MAX_NOTES = 200', () => {
     expect(MAX_NOTES).toBe(200)
+  })
+})
+
+describe('expandNotes', () => {
+  it('单式展开为 1 注', () => {
+    const r = expandNotes({ mode: 'single', front: [1,2,3,4,5,6], back: [7] }, 'ssq')
+    expect(r.noteCount).toBe(1)
+    expect(r.notes).toEqual([{ type: 'single', front: [1,2,3,4,5,6], back: [7] }])
+    expect(r.overLimit).toBe(false)
+  })
+  it('复式展开为全组合且升序', () => {
+    const r = expandNotes({ mode: 'multiple', front: [1,2,3,4,5,6,7], back: [8,9] }, 'ssq')
+    expect(r.noteCount).toBe(14)
+    expect(r.notes[0].front).toEqual([1,2,3,4,5,6])
+    expect(r.notes[13].front).toEqual([2,3,4,5,6,7])
+  })
+  it('超过 cap 时截断且 overLimit=true', () => {
+    const r = expandNotes({ mode: 'multiple', front: [1,2,3,4,5,6,7,8,9,10], back: [11,12] }, 'ssq', 20)
+    expect(r.overLimit).toBe(true)
+    expect(r.noteCount).toBe(20)
+    expect(r.notes.length).toBe(20)
+  })
+  it('胆拖非法输入返回空 notes 不抛错', () => {
+    const r = expandNotes({ mode: 'dantuo', banker: [1,2,3,4,5,6], front: [7], back: [8] }, 'ssq')
+    expect(r.noteCount).toBe(0)
+    expect(r.notes).toEqual([])
+  })
+  it('复式数量不足（total=0）返回空', () => {
+    const r = expandNotes({ mode: 'multiple', front: [1,2,3,4,5], back: [7,8] }, 'ssq')
+    expect(r.noteCount).toBe(0)
+    expect(r.notes).toEqual([])
+    expect(r.overLimit).toBe(false)
+  })
+  it('胆拖合法展开：胆2拖5×3蓝=15注且前区升序', () => {
+    const r = expandNotes({ mode: 'dantuo', banker: [1,2], front: [3,4,5,6,7], back: [8,9,10] }, 'ssq')
+    expect(r.noteCount).toBe(15)
+    expect(r.overLimit).toBe(false)
+    expect(r.notes[0].front).toEqual([1,2,3,4,5,6])
+    expect(r.notes[14].front).toEqual([1,2,4,5,6,7])
+    expect(r.notes.every(n => n.front.length === 6)).toBe(true)
+  })
+  it('复式 dlt：C(6,5)×C(3,2)=18注', () => {
+    const r = expandNotes({ mode: 'multiple', front: [1,2,3,4,5,6], back: [7,8,9] }, 'dlt')
+    expect(r.noteCount).toBe(18)
+    expect(r.overLimit).toBe(false)
+    expect(r.notes[0].front).toEqual([1,2,3,4,5])
+    expect(r.notes[17].front).toEqual([2,3,4,5,6])
+  })
+  it('cap 默认 MAX_NOTES=200', () => {
+    const r = expandNotes({ mode: 'multiple', front: [1,2,3,4,5,6,7,8,9,10], back: [11,12] }, 'ssq')
+    expect(r.overLimit).toBe(true)
+    expect(r.noteCount).toBe(MAX_NOTES)
+    expect(r.notes.length).toBe(MAX_NOTES)
+  })
+  it('cap=0 时不生成任何注', () => {
+    const r = expandNotes({ mode: 'multiple', front: [1,2,3,4,5,6,7], back: [8,9] }, 'ssq', 0)
+    expect(r.overLimit).toBe(true)
+    expect(r.noteCount).toBe(0)
+    expect(r.notes).toEqual([])
   })
 })
