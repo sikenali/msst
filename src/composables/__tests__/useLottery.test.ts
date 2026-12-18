@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { generateSSQ, generateDLT } from '../useLottery'
+import { generateSSQ, generateDLT, engineNoteCount, engineOverLimit } from '../useLottery'
 
 describe('random helpers', () => {
   it('returns specified count of unique sorted numbers (single)', () => {
@@ -40,6 +40,23 @@ describe('generateSSQ', () => {
     const result = generateSSQ(1, 'multiple')
     expect(result[0].type).toBe('multiple')
     expect(result[0].red.length).toBeGreaterThan(6)
+  })
+
+  it('展示用组合注数 = 复式注数（引擎 noteCount 反映选号，而非候选池）', () => {
+    // 8 红 + 1 蓝 复式 → C(8,6) × 1 = 28 注
+    const result = generateSSQ(1, 'multiple', 8, 1)
+    expect(result[0].type).toBe('multiple')
+    expect(result[0].red).toHaveLength(8)
+    expect(result[0].blue).toHaveLength(1)
+    expect(engineNoteCount.value).toBe(28)
+    expect(engineOverLimit.value).toBe(false)
+  })
+
+  it('复式注数超过 200 时置 overLimit', () => {
+    // 13 红 + 1 蓝 复式 → C(13,6) = 1716 > 200 → 超限
+    generateSSQ(1, 'multiple', 13, 1)
+    expect(engineNoteCount.value).toBeGreaterThan(200)
+    expect(engineOverLimit.value).toBe(true)
   })
 
   it('generates correct structure for dantuo mode', () => {

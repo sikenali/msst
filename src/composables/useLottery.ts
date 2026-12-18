@@ -19,6 +19,7 @@ import { useWuxingQilie, brokenRowEnabled, brokenColumnEnabled } from './useWuxi
 import { useKillRules } from './useKillRules'
 import { computeKilledSet, hasActiveKillRules, killRuleNames, selectRuleNames, boldRuleNames, filterNames, matrixRuleName } from './useRuleEngine'
 import { RuleEngine } from '@/rules/engine'
+import { MAX_NOTES, countNotes } from '@/rules/combinatorics'
 import { allSelectRules } from '@/rules/select/index'
 import { allBoldRules, runAllBoldRules, crossValidateBold } from '@/rules/bold/index'
 import { allFilters, validateCombination } from '@/rules/filters/index'
@@ -30,6 +31,33 @@ let currentLotteryType: 'ssq' | 'dlt' = 'ssq'
 
 export function setCurrentLotteryType(type: 'ssq' | 'dlt') {
   currentLotteryType = type
+}
+
+// 引擎组合层输出的注数/超限标记（由 generateSSQ/generateDLT 生成时写入，供 UI 实时展示）
+export const engineNoteCount = ref(0)
+export const engineOverLimit = ref(false)
+
+// 依据生成的「代表性」单注（复式/胆拖）计算展示用组合注数。
+// 复式注数 = C(前区,标准前区数) × 后区数；胆拖注数 = C(拖码,标准前区数-胆码数) × 后区数。
+// 以 results[0] 作为用户本次选号的代表（复式票只含一个选择），单式展示走 notes 不在此列。
+function computeNoteCountFromNote(note: SSQResult | DLTResult, type: 'ssq' | 'dlt'): number {
+  if (!note) return 0
+  let count = 0
+  if (note.type === 'multiple') {
+    const front = (note as SSQResult).red ?? (note as DLTResult).front ?? []
+    const back = (note as SSQResult).blue ?? (note as DLTResult).back ?? []
+    count = countNotes({ mode: 'multiple', front, back }, type)
+  } else if (note.type === 'dantuo') {
+    const drag = (note as SSQResult).redDrag ?? (note as DLTResult).frontDrag ?? []
+    const banker = (note as SSQResult).redBanker ?? (note as DLTResult).frontBanker ?? []
+    const back = (note as SSQResult).blue ?? (note as DLTResult).back ?? []
+    count = countNotes({ mode: 'dantuo', front: drag, banker, back }, type)
+  } else {
+    // single：展示由调用方走 notes，不计入
+    return 0
+  }
+  // 无效组合（如选号不足标准数）按 1 注兜底，避免展示 0 注
+  return count > 0 ? count : 1
 }
 
 function getUserBlueNumbers() {
@@ -190,13 +218,15 @@ function getKilledSet(range: number): Set<number> {
   return killed
 }
 
-function getEngineEnrichedData(type: 'ssq' | 'dlt') {
+function getEngineEnrichedData(type: 'ssq' | 'dlt', mode: 'single' | 'multiple' | 'dantuo' = 'single') {
   const history = getHistoryDraws(type)
   const range = type === 'ssq' ? 33 : 35
   const pickCount = type === 'ssq' ? 6 : 5
 
   const engine = new RuleEngine({
     type,
+    mode,
+    maxNotes: MAX_NOTES,
     enabledKillRuleNames: killRuleNames.value.length > 0 ? killRuleNames.value : undefined,
     enabledSelectRuleNames: selectRuleNames.value.length > 0 ? selectRuleNames.value : undefined,
     enabledBoldRuleNames: boldRuleNames.value.length > 0 ? boldRuleNames.value : undefined,
@@ -413,9 +443,11 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
     }
   }
 
-  const hasEngineRules = hasActiveKillRules() || selectRuleNames.value.length > 0 ||
-    boldRuleNames.value.length > 0 || !!matrixRuleName.value
-  let engineData = hasEngineRules ? getEngineEnrichedData('ssq') : null
+  // 先解析目标模式/数量（决定引擎组合层的模式与注数）
+  const targets = resolveSSQTargets(fixedRed.length, fixedBlue.length, mode, targetRedCount, targetBlueCount)
+
+  // 引擎组合层始终运行：提供 candidates/boldCross（仅在启用对应规则时参与合并）
+  const engineData = getEngineEnrichedData('ssq', targets.finalMode)
 
   const mergeNumbers = (fixed: number[], weightMap: Map<number, number>, range: number, target: number, killed: Set<number> = new Set()): number[] => {
     const unique = new Set<number>(fixed)
@@ -495,7 +527,6 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
     return mergeNumbers(fixedBlue, blueWeightMap, 16, count, killedBlue)
   }
 
-  const targets = resolveSSQTargets(fixedRed.length, fixedBlue.length, mode, targetRedCount, targetBlueCount)
   let finalMode = targets.finalMode
   let targetRedCount_ = targets.targetRedCount
   let targetBlueCount_ = targets.targetBlueCount
@@ -577,15 +608,22 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
   if (engineData?.hasMatrix && engineData.result.matrices.size > 0) {
     const matrixCombos = engineData.result.matrices.values().next().value as number[][] | undefined
     if (matrixCombos && matrixCombos.length > 0) {
-      return matrixCombos.slice(0, notes).map(combo => ({
+      const matrixNotes = matrixCombos.slice(0, notes).map(combo => ({
         type: 'single' as const,
         red: combo,
         blue: useFixedBlue && fixedBlue.length > 0
           ? [...fixedBlue].sort((a, b) => a - b)
           : [Math.floor(Math.random() * 16) + 1],
       }))
+      engineNoteCount.value = matrixNotes.length
+      engineOverLimit.value = false
+      return matrixNotes
     }
   }
+
+  // 展示用组合注数：以 results[0] 为本次选号代表（复式/胆拖票的注数）
+  engineNoteCount.value = computeNoteCountFromNote(results[0], 'ssq')
+  engineOverLimit.value = engineNoteCount.value > MAX_NOTES
 
   return results
 }
@@ -716,9 +754,11 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
     }
   }
 
-  const hasEngineDLT = hasActiveKillRules() || selectRuleNames.value.length > 0 ||
-    boldRuleNames.value.length > 0 || !!matrixRuleName.value
-  let engineDLT = hasEngineDLT ? getEngineEnrichedData('dlt') : null
+  // 先解析目标模式/数量（决定引擎组合层的模式与注数）
+  const targets = resolveDLTTargets(fixedFront.length, fixedBack.length, mode, targetFrontCount, targetBackCount)
+
+  // 引擎组合层始终运行：提供 candidates/boldCross（仅在启用对应规则时参与合并）
+  const engineDLT = getEngineEnrichedData('dlt', targets.finalMode)
 
   const mergeNumbers = (fixed: number[], weightMap: Map<number, number>, range: number, target: number, killed: Set<number> = new Set()): number[] => {
     const unique = new Set<number>(fixed)
@@ -799,7 +839,6 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
     return mergeNumbers(fixedBack, backWeightMap, 12, count, killedBack)
   }
 
-  const targets = resolveDLTTargets(fixedFront.length, fixedBack.length, mode, targetFrontCount, targetBackCount)
   let finalMode = targets.finalMode
   let targetFrontCount_ = targets.targetFrontCount
   let targetBackCount_ = targets.targetBackCount
@@ -879,15 +918,22 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
   if (engineDLT?.hasMatrix && engineDLT.result.matrices.size > 0) {
     const matrixCombos = engineDLT.result.matrices.values().next().value as number[][] | undefined
     if (matrixCombos && matrixCombos.length > 0) {
-      return matrixCombos.slice(0, notes).map(combo => ({
+      const matrixNotes = matrixCombos.slice(0, notes).map(combo => ({
         type: 'single' as const,
         front: combo,
         back: useFixedBack && fixedBack.length > 0
           ? [...fixedBack].sort((a, b) => a - b)
           : getRandomNumsFromPool(Array.from({ length: 12 }, (_, i) => i + 1), 2),
       }))
+      engineNoteCount.value = matrixNotes.length
+      engineOverLimit.value = false
+      return matrixNotes
     }
   }
+
+  // 展示用组合注数：以 dltResults[0] 为本次选号代表（复式/胆拖票的注数）
+  engineNoteCount.value = computeNoteCountFromNote(dltResults[0], 'dlt')
+  engineOverLimit.value = engineNoteCount.value > MAX_NOTES
 
   return dltResults
 }
