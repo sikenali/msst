@@ -12,6 +12,13 @@ function freqOf(freq: Map<number, number>, n: number): number {
   return freq.get(n) ?? 0
 }
 
+/** 三区：Z1 1..11 / Z2 12..22 / Z3 23..mainRange（SSQ 23..33，DLT 23..35） */
+function zoneOf(n: number): 0 | 1 | 2 {
+  if (n <= 11) return 0
+  if (n <= 22) return 1
+  return 2
+}
+
 export const substituteRing: MethodModule = {
   id: 'substitute-ring',
   no: 5,
@@ -44,6 +51,27 @@ export const substituteRing: MethodModule = {
     }
     pool.sort((a, b) => freqOf(freq, b) - freqOf(freq, a) || a - b)
     const core = pool.slice(0, 4)
+
+    // 三区分散：核心不足 3 区时，用热替候补把某区的 1 枚换掉（换区不增枚）。
+    // 候补按热度降序；只换「本区仍有 >1 枚」的最冷核心号，保证不把某区掏空。
+    for (const cand of pool) {
+      const covered = new Set(core.map(zoneOf))
+      if (covered.size >= 3) break
+      if (core.includes(cand)) continue
+      if (covered.has(zoneOf(cand))) continue
+      let leastHot = -1
+      let leastHeat = Infinity
+      for (let i = 0; i < core.length; i++) {
+        if (core.filter(n => zoneOf(n) === zoneOf(core[i])).length <= 1) continue
+        const heat = freqOf(freq, core[i])
+        if (heat < leastHeat || (heat === leastHeat && core[i] > core[leastHot])) {
+          leastHot = i
+          leastHeat = heat
+        }
+      }
+      if (leastHot < 0) continue
+      core[leastHot] = cand
+    }
     const chosen = new Set(core)
 
     // 重号：上期主区里近 10 期频次最高的 1 枚（并列取号码小者）

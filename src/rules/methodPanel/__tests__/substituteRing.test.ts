@@ -65,6 +65,30 @@ describe('method 5 substitute-ring', () => {
     expect(r.candidates).toEqual([...new Set(r.candidates!)].sort((a, b) => a - b))
   })
 
+  it('spreads the core across all three zones when the hottest 4 are all in one zone', () => {
+    // 上期尾 1,2,3,4,5,6 → 替尾集 {6,7,8,9,0,1}
+    // 热度集中 Z1：1×4, 4/5/7×3；Z2/Z3 全部 ×1 → 裸取前 4 会是 [1,4,5,7]（全在 Z1）
+    // 三区分散后应覆盖 Z1/Z2/Z3 三区
+    const history = [
+      [1, 2, 3, 4, 5, 6, 5],
+      [1, 4, 5, 7, 10, 14, 6],
+      [1, 4, 7, 16, 25, 26, 7],
+      [1, 5, 10, 14, 15, 24, 8],
+      [4, 5, 7, 10, 17, 27, 9],
+      [2, 7, 10, 15, 24, 26, 10],
+      [4, 5, 14, 16, 25, 27, 11],
+      [6, 7, 10, 15, 24, 27, 12],
+      [2, 4, 16, 17, 25, 26, 13],
+      [2, 5, 14, 15, 24, 27, 14],
+    ]
+    const r = substituteRing.apply(history, 'ssq')
+    const subTails = new Set([6, 7, 8, 9, 0, 1])
+    const zone = (n: number) => (n <= 11 ? 0 : n <= 22 ? 1 : 2)
+    const fromSub = r.candidates!.filter(n => subTails.has(n % 10))
+    const zones = new Set(fromSub.map(zone))
+    expect(zones.size).toBeGreaterThanOrEqual(3)
+  })
+
   it('is deterministic and exposes the design metadata', () => {
     const history = [
       [2, 8, 14, 20, 26, 32, 5],
