@@ -57,12 +57,14 @@ function makeReq(type: string) {
   return { method: 'GET', query: { type } } as any
 }
 
-function tempDir(withPicks: boolean) {
+function tempDir(withPicks: boolean, withHistory = true) {
   const dir = mkdtempSync(join(tmpdir(), 'lottery-api-test-'))
   mkdirSync(join(dir, 'data'))
-  writeFileSync(join(dir, 'data', 'ssq.json'), JSON.stringify(ssqData))
-  writeFileSync(join(dir, 'data', 'dlt.json'), JSON.stringify(dltData))
-  writeFileSync(join(dir, 'data', 'manifest.json'), JSON.stringify(manifest))
+  if (withHistory) {
+    writeFileSync(join(dir, 'data', 'ssq.json'), JSON.stringify(ssqData))
+    writeFileSync(join(dir, 'data', 'dlt.json'), JSON.stringify(dltData))
+    writeFileSync(join(dir, 'data', 'manifest.json'), JSON.stringify(manifest))
+  }
   if (withPicks) writeFileSync(join(dir, 'data', 'picks.json'), JSON.stringify(picks))
   return dir
 }
@@ -153,6 +155,68 @@ describe('GET /api/lottery?type=health', () => {
       // existing entries stay
       expect(body.ssq).toBeDefined()
       expect(body.dlt).toBeDefined()
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('live 兜底（无数据文件时）', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const ssqFallbackJson = [{ code: '26144', red: '10,13,27,30,31,32', blue: '8' }]
+  const dltFallbackJson = [{ code: '26144', front: '3,11,23,24,31', back: '6,12' }]
+
+  // 主源（datachart HTML）返回空表，触发 cwl.gov.cn JSON 兜底；全程不触真实网络
+  function stubAxios() {
+    return vi.spyOn(axios, 'get').mockImplementation((url: string) => {
+      if (url.includes('name=ssq')) return Promise.resolve({ data: ssqFallbackJson })
+      if (url.includes('name=dlt')) return Promise.resolve({ data: dltFallbackJson })
+      return Promise.resolve({ data: '<html><body></body></html>' })
+    })
+  }
+
+  it('type=ssq 无 ssq.json 时走 live 抓取并带 servedFrom=live', async () => {
+    const dir = tempDir(false, false)
+    try {
+      const axiosSpy = stubAxios()
+      vi.spyOn(process, 'cwd').mockReturnValue(dir)
+      const res = makeRes()
+      await handler(makeReq('ssq'), res as any)
+      const body = res.bodies[0] as any
+      expect(res.statusCode).toBe(200)
+      expect(body.success).toBe(true)
+      expect(body.servedFrom).toBe('live')
+      expect(body.data).toEqual([{ issue: '26144', red: [10, 13, 27, 30, 31, 32], blue: 8 }])
+      expect(body.count).toBe(1)
+      expect(typeof body.lastUpdated).toBe('string')
+      expect(body.lastUpdated.length).toBeGreaterThan(0)
+      expect(body.cached).toBe(true)
+      expect(axiosSpy).toHaveBeenCalled()
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('type=dlt 无 dlt.json 时走 live 抓取并带 servedFrom=live', async () => {
+    const dir = tempDir(false, false)
+    try {
+      const axiosSpy = stubAxios()
+      vi.spyOn(process, 'cwd').mockReturnValue(dir)
+      const res = makeRes()
+      await handler(makeReq('dlt'), res as any)
+      const body = res.bodies[0] as any
+      expect(res.statusCode).toBe(200)
+      expect(body.success).toBe(true)
+      expect(body.servedFrom).toBe('live')
+      expect(body.data).toEqual([{ issue: '26144', front: [3, 11, 23, 24, 31], back: [6, 12] }])
+      expect(body.count).toBe(1)
+      expect(typeof body.lastUpdated).toBe('string')
+      expect(body.lastUpdated.length).toBeGreaterThan(0)
+      expect(body.cached).toBe(true)
+      expect(axiosSpy).toHaveBeenCalled()
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
