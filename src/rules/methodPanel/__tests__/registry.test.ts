@@ -13,6 +13,7 @@ describe('methodPanel registry', () => {
       'head-tail-sum-34',
       'span-sum-cross',
       'nine-step-flow',
+      'layer-point-kill',
     ])
     expect(getMethodModule('head-tail-cross')?.no).toBe(1)
     expect(getMethodModule('position-tail-overlay')?.no).toBe(2)
@@ -23,6 +24,7 @@ describe('methodPanel registry', () => {
     expect(getMethodModule('head-tail-sum-34')?.no).toBe(7)
     expect(getMethodModule('span-sum-cross')?.no).toBe(8)
     expect(getMethodModule('nine-step-flow')?.no).toBe(9)
+    expect(getMethodModule('layer-point-kill')?.no).toBe(10)
     expect(getMethodModule('nope')).toBeUndefined()
   })
 })
