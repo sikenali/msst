@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 
+// 分析页背景图 URL（可用 VITE_PEXELS_BG_URL 覆盖）
+const PELEX_BG_URL = import.meta.env.VITE_PEXELS_BG_URL || 'https://images.pexels.com/photos/4737484/pexels-photo-4737484.jpeg?auto=compress&cs=tinysrgb&w=1920'
+
 // ─── Navigation Modules ───
 interface ModuleDef {
   id: string
@@ -207,7 +210,7 @@ function toggleStarGroup(index: number) {
   >
     <!-- Background Layer -->
     <div class="bg-layer">
-      <div class="bg-image" role="presentation" aria-hidden="true" />
+      <div class="bg-image" role="presentation" aria-hidden="true" :style="{ backgroundImage: `url('${PELEX_BG_URL}')` }" />
       <div class="bg-overlay" />
       <div class="bg-grain" />
     </div>
@@ -830,11 +833,9 @@ const dltSteps: StepDef[] = [
   pointer-events: none;
 }
 
-/* TODO: configure PEXELS_API_KEY for dynamic image loading */
 .bg-image {
   position: absolute;
   inset: 0;
-  background-image: url('https://images.pexels.com/photos/4737484/pexels-photo-4737484.jpeg?auto=compress&cs=tinysrgb&w=1920');
   background-size: cover;
   background-position: center 30%;
   opacity: 0.08;
