@@ -11,6 +11,7 @@ describe('methodPanel registry', () => {
       'substitute-ring',
       'five-row-seven-col',
       'head-tail-sum-34',
+      'span-sum-cross',
     ])
     expect(getMethodModule('head-tail-cross')?.no).toBe(1)
     expect(getMethodModule('position-tail-overlay')?.no).toBe(2)
@@ -19,6 +20,7 @@ describe('methodPanel registry', () => {
     expect(getMethodModule('substitute-ring')?.no).toBe(5)
     expect(getMethodModule('five-row-seven-col')?.no).toBe(6)
     expect(getMethodModule('head-tail-sum-34')?.no).toBe(7)
+    expect(getMethodModule('span-sum-cross')?.no).toBe(8)
     expect(getMethodModule('nope')).toBeUndefined()
   })
 })
