@@ -72,14 +72,12 @@ function handleOverlayClick(e: MouseEvent) {
 
 function handleNotesConfirm() {
   const { setNotes } = useUserSelections()
-  console.log('💾 保存运数:', notesCount.value, '当前彩种:', props.lotteryType)
   setNotes(notesCount.value)
   handleClose()
 }
 
 function handleYunshiConfirm() {
   const { setMode } = useUserSelections()
-  console.log('💾 保存运式:', yunshiMode.value, '当前彩种:', props.lotteryType)
   setMode(yunshiMode.value)
   handleClose()
 }

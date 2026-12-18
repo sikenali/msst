@@ -225,7 +225,6 @@ watch(autoGenerate, async (shouldAutoGenerate) => {
     const notesCount = Number(route.query.notes) || multiplierCount.value
     const currentMode = (route.query.mode as string) || 'single'
 
-    console.log('🔄 重新生成 - 注数:', notesCount, '模式:', currentMode)
     isSpinning.value = true
 
     let baseDuration = 0
@@ -282,13 +281,6 @@ async function handleGenerate() {
   const finalNotes = Math.max(1, multiplierCount.value)
   const finalMode = mode.value
 
-  console.log('🎲 生成参数:', {
-    彩种: lotteryType.value,
-    模式: finalMode,
-    注数: finalNotes,
-    红球: userRedNumbers.value,
-    蓝球: userBlueNumbers.value
-  })
 
   isSpinning.value = true
   // 根据注数动态计算等待时间（与BaguaDiagram旋转时间一致）

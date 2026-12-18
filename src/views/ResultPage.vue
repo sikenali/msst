@@ -273,14 +273,11 @@ const cardScale = computed(() => {
 
 function refreshData() {
   const currentMode = mode.value as 'single' | 'multiple' | 'dantuo'
-  console.log('🔄 refreshData - mode:', currentMode, 'notes:', notes.value, 'type:', lotteryType.value, 'rc:', routeTargetRedCount.value, 'bc:', routeTargetBlueCount.value)
 
   if (lotteryType.value === 'ssq') {
     numbers.value = generateSSQ(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
-    console.log('🎱 Generated SSQ numbers:', numbers.value.length, 'items, first note red count:', numbers.value[0]?.red?.length)
   } else {
     numbers.value = generateDLT(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
-    console.log('🎱 Generated DLT numbers:', numbers.value.length, 'items, first note front count:', numbers.value[0]?.front?.length)
   }
 
   issueNumber.value = getIssueNumber(lotteryType.value)
@@ -360,16 +357,12 @@ const betValueClass = computed(() => {
 
 onMounted(() => {
   const shareId = route.query.shareId as string
-  console.log('📋 ResultPage onMounted, shareId:', shareId)
-  console.log('📋 Route query mode:', route.query.mode, 'type:', route.query.type)
-  console.log('📋 Initial mode.value:', mode.value)
 
   // 分享模式：优先从 shareId 读取完整数据
   if (shareId) {
     shareModeInitialized = true
     try {
       const storedData = localStorage.getItem(shareId)
-      console.log('📦 localStorage data:', storedData ? 'exists' : 'not found')
       if (storedData) {
         const data = JSON.parse(storedData)
         lotteryType.value = data.type || 'ssq'
@@ -388,7 +381,6 @@ onMounted(() => {
           return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
         })()
         isFloatExpanded.value = false
-        console.log('✅ Shared data loaded, numbers:', numbers.value.length, 'items')
         return // 直接返回，不再执行后续逻辑
       }
     } catch (e) {
@@ -439,20 +431,17 @@ onMounted(() => {
     setMode('single')
   }
 
-  console.log('🎯 onMounted 设置后的全局状态 - notes:', userNotes.value, 'mode:', userMode.value)
 
   // 注意：不清空固定号码（红佛女/蓝若寺），保留用户选择
   // 只清除非固定配置（生日、星座、生辰、幸运数）
   clearAll()
 
-  console.log('🚀 调用 refreshData - notes:', notes.value, 'mode:', mode.value)
   refreshData()
 })
 
 // 监听路由参数变化，添加防抖处理（分享模式下不触发刷新）
 let refreshDebounceTimer: ReturnType<typeof setTimeout> | null = null
 watch([() => route.query.type, () => route.query.notes, () => route.query.mode], ([newType, newNotes, newMode]) => {
-  console.log('👀 Route query watch triggered:', { newType, newNotes, newMode })
   // 分享模式下不响应路由变化，保护共享数据不被覆盖
   if (route.query.shareId) return
 
@@ -468,7 +457,6 @@ watch([() => route.query.type, () => route.query.notes, () => route.query.mode],
     setMode(newMode)
   }
   
-  console.log('🔄 Updated mode.value to:', mode.value)
 
   // 防抖处理：300ms 内只执行一次
   if (refreshDebounceTimer) {
