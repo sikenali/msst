@@ -917,107 +917,69 @@ export const currentIssuePrefix = ref<string>('')
 export const currentIssueSuffix = ref<string>('')
 
 /**
+ * 已知开奖锚点（2026-12-18 周五）：
+ * - 双色球已开奖 26145
+ * - 大乐透已开奖 26144
+ * 锚点必须为"已开奖"状态，getIssueNumber 返回的是"下一期（未开）"。
+ * 从锚点日逐日推进到今天，每跨过一个开奖日（当日 21:00 后）期数 +1。
+ */
+const ISSUE_ANCHOR = {
+  date: new Date(2026, 11, 18), // 2026-12-18 周五
+  ssq: 26145,
+  dlt: 26144,
+}
+
+/** 各彩种开奖日（0=周日…6=周六）；双色球周二/四/日，大乐透周一/三/六 */
+const SSQ_DRAW_DAYS = [0, 2, 4]
+const DLT_DRAW_DAYS = [1, 3, 6]
+
+/**
  * 获取推荐期号（下一期）
- * 双色球：每周二、四、日21:00开奖，每年约150期
- * 大乐透：每周一、三、六21:00开奖，每年约156期
- *
- * 返回的是"下一期推荐"的期号：
- * - 未过21:00：显示下一期
- * - 已过21:00：开奖后自动+1
+ * 双色球：每周二、四、日 21:00 开奖；大乐透：每周一、三、六 21:00 开奖。
+ * 返回"下一期"期号：锚点已知已开奖期数，跨过每个开奖日 21:00 后 +1。
  */
 export function getIssueNumber(type: 'ssq' | 'dlt'): string {
   const now = new Date()
-  const year = now.getFullYear()
-  const shortYear = String(year).slice(-2)
 
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const currentHour = now.getHours()
 
-  let issueNum: number
+  const drawDays = type === 'ssq' ? SSQ_DRAW_DAYS : DLT_DRAW_DAYS
+  const anchor = type === 'ssq' ? ISSUE_ANCHOR.ssq : ISSUE_ANCHOR.dlt
 
-  if (type === 'ssq') {
-    // 双色球：26038期开奖日：2026-04-07（周二）
-    const refDate = new Date(2026, 3, 7) // 2026-04-07 周二
-    const refIssue = 38
-    const daysDiff = Math.floor((today.getTime() - refDate.getTime()) / 86400000)
+  // 从锚点日期逐日推进到今天，累计已开的期数增量
+  let issueNum = anchor
+  const dayMs = 86400000
+  const anchorDay = new Date(ISSUE_ANCHOR.date.getFullYear(), ISSUE_ANCHOR.date.getMonth(), ISSUE_ANCHOR.date.getDate())
+  const totalDays = Math.floor((today.getTime() - anchorDay.getTime()) / dayMs)
 
-    if (daysDiff < 0) {
-      // 参考日期之前
-      issueNum = refIssue
-    } else {
-      const weeksDiff = Math.floor(daysDiff / 7)
-      const daysIntoWeek = daysDiff % 7
-      const refDayOfWeek = refDate.getDay() // 2 (周二)
-
-      // 基础期数
-      issueNum = refIssue + weeksDiff * 3
-
-      // 双色球开奖日：周日(0)、周二(2)、周四(4)
-      const ssqDrawDays = [0, 2, 4]
-
-      // 计算当前周期已过的开奖日（跳过参考日本身）
-      for (const drawDay of ssqDrawDays) {
-        let offset = (drawDay - refDayOfWeek + 7) % 7
-
-        // 跳过参考日（期号已包含）
-        if (offset === 0) continue
-
-        if (offset < daysIntoWeek) {
-          issueNum += 1
-        } else if (offset === daysIntoWeek && currentHour >= 21) {
+  if (totalDays > 0) {
+    // 逐日检查锚点次日 ~ 今天每个开奖日
+    for (let d = 1; d <= totalDays; d++) {
+      const cursor = new Date(anchorDay.getTime() + d * dayMs)
+      const cursorDay = cursor.getDay()
+      if (drawDays.includes(cursorDay)) {
+        // 开奖日：当天 21:00 后才开奖；若 cursor 就是今天且未过 21 点，则这期还没开
+        const isToday = d === totalDays
+        if (!isToday || currentHour >= 21) {
           issueNum += 1
         }
       }
-
-      // 推荐的是下一期，所以+1
-      issueNum += 1
-    }
-  } else {
-    // 大乐透：26036期开奖日：2026-04-06（周一）
-    const refDate = new Date(2026, 3, 6) // 2026-04-06 周一
-    const refIssue = 36
-    const daysDiff = Math.floor((today.getTime() - refDate.getTime()) / 86400000)
-
-    if (daysDiff < 0) {
-      // 参考日期之前
-      issueNum = refIssue
-    } else {
-      const weeksDiff = Math.floor(daysDiff / 7)
-      const daysIntoWeek = daysDiff % 7
-      const refDayOfWeek = refDate.getDay() // 1 (周一)
-
-      // 基础期数
-      issueNum = refIssue + weeksDiff * 3
-
-      // 大乐透开奖日：周一(1)、周三(3)、周六(6)
-      const dltDrawDays = [1, 3, 6]
-
-      // 计算当前周期已过的开奖日（跳过参考日本身）
-      for (const drawDay of dltDrawDays) {
-        let offset = (drawDay - refDayOfWeek + 7) % 7
-
-        // 跳过参考日（期号已包含）
-        if (offset === 0) continue
-
-        if (offset < daysIntoWeek) {
-          issueNum += 1
-        } else if (offset === daysIntoWeek && currentHour >= 21) {
-          issueNum += 1
-        }
-      }
-
-      // 推荐的是下一期，所以+1
-      issueNum += 1
     }
   }
 
-  // 限制在合理范围内
-  issueNum = Math.min(type === 'ssq' ? 150 : 156, Math.max(1, issueNum))
-  
-  const issueStr = `${shortYear}${String(issueNum).padStart(3, '0')}`
+  // 返回下一期（未开奖） = 已开期数 + 1
+  issueNum += 1
+
+  // 拆分年份 + 年内序号：期数形如 26###（前2位年份，后3位年内序号）
+  const issueFull = String(issueNum)
+  const issueYear = issueFull.slice(0, 2)
+  const issueSeq = issueFull.slice(2)
+
+  const issueStr = `${issueYear}${issueSeq}`
   currentIssuePrefix.value = issueStr.slice(0, 3)
   currentIssueSuffix.value = issueStr.slice(3)
-  
+
   return issueStr
 }
 

@@ -8,9 +8,32 @@
   }
 }
 
+/* 主题 CSS 变量：浅色默认 + 深色覆盖（由 useTheme 切换 html[data-theme]） */
+:root {
+  --msst-bg-start: #fef3c7;
+  --msst-bg-mid: #fffbf0;
+  --msst-bg-end: #fef3c7;
+  --msst-surface: rgba(255, 255, 255, 0.3);
+  --msst-surface-border: rgba(255, 255, 255, 0.45);
+  --msst-text-primary: #78350f;
+  --msst-text-muted: #92400e;
+}
+
+html[data-theme='dark'] {
+  --msst-bg-start: #0a0c15;
+  --msst-bg-mid: #0f1220;
+  --msst-bg-end: #161a2e;
+  --msst-surface: rgba(22, 26, 46, 0.85);
+  --msst-surface-border: rgba(138, 117, 53, 0.35);
+  --msst-text-primary: #e8e6e3;
+  --msst-text-muted: #9492a0;
+}
+
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, var(--msst-bg-start) 0%, var(--msst-bg-mid) 50%, var(--msst-bg-end) 100%);
+  background-attachment: fixed;
 }
 
 /* 全局等比缩放 */

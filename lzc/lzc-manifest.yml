@@ -1,0 +1,12 @@
+application:
+  subdomain: msst
+  routes:
+    - /=file:///lzcapp/pkg/content/frontend
+  environment:
+    FRONTEND_PORT: "3000"
+    TZ: Asia/Shanghai
+    NODE_ENV: production
+  health_check:
+    test_url: http://127.0.0.1:3000/
+    start_period: 30s
+    timeout: 10s

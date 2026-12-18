@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
 import Toast from '@/components/Toast.vue'
@@ -20,6 +20,8 @@ import FilterModal from '@/components/FilterModal.vue'
 import MatrixModal from '@/components/MatrixModal.vue'
 import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
 import ResultCard from '@/components/ResultCard.vue'
+import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
+import TrendPanel from '@/components/TrendPanel.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -139,6 +141,28 @@ const resultModalData = ref({
   notes: 5,
   mode: 'single' as 'single' | 'multiple' | 'dantuo',
 })
+
+// 历史趋势 / 每日一荐 / 图阵秘术 弹框与跳转状态
+const showTrendPanel = ref(false)
+const showDailyRecommend = ref(false)
+
+function openDiagrams() {
+  router.push({ path: '/diagrams', query: { m: '11' } })
+}
+
+function setLotteryType(type: unknown) {
+  if (type === 'ssq' || type === 'dlt') {
+    lotteryType.value = type
+  }
+}
+
+function handleTrendClose() {
+  showTrendPanel.value = false
+}
+
+function handleDailyClose() {
+  showDailyRecommend.value = false
+}
 
 function openResultModal(notesCount: number, finalMode: 'single' | 'multiple' | 'dantuo') {
   resultModalData.value = { notes: notesCount, mode: finalMode }
@@ -658,6 +682,27 @@ function getTabContent(index: number) {
     <!-- 规则入口 -->
     <div class="rule-entry-section">
       <div class="rule-icon-row">
+        <!-- 历史趋势 -->
+        <button class="rule-icon" @click="showTrendPanel = true">
+          <span class="rule-icon-emoji" style="color:#3B82F6">
+            <RiHistoryLine class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">历史趋势</span>
+        </button>
+        <!-- 每日一荐 -->
+        <button class="rule-icon" @click="showDailyRecommend = true">
+          <span class="rule-icon-emoji" style="color:#F59E0B">
+            <RiStarLine class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">每日一荐</span>
+        </button>
+        <!-- 图阵秘术（3D 图阵） -->
+        <button class="rule-icon" @click="openDiagrams">
+          <span class="rule-icon-emoji" style="color:#8B5CF6">
+            <RiGridFill class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">图阵秘术</span>
+        </button>
         <button v-for="r in rulesIcons" :key="r.type" class="rule-icon" @click="handleOpenModal(r.type)">
           <span class="rule-icon-emoji" :style="{ color: r.color }">
             <component :is="r.icon" class="rule-icon-svg" />
@@ -667,10 +712,26 @@ function getTabContent(index: number) {
       </div>
     </div>
 
-    <!-- 底部版权 -->
+    <!-- 历史趋势弹窗 -->
+    <DrawHistoryPanel :visible="showTrendPanel" @close="handleTrendClose" />
+    <!-- 每日一荐弹窗 -->
+    <TrendPanel :visible="showDailyRecommend" @close="handleDailyClose" />
+
+    <!-- 底部：左 logo+名称 / 中 彩种切换 / 右 版权 -->
     <footer class="home-footer">
       <div class="footer-inner">
-        <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
+        <div class="footer-left">
+          <div class="footer-logo-icon">
+            <RiMoneyCnyCircleFill class="footer-logo-svg" />
+          </div>
+          <span class="footer-brand">妙手神透</span>
+        </div>
+        <div class="footer-center">
+          <TabSwitcher :model-value="lotteryType" @update:model-value="setLotteryType" />
+        </div>
+        <div class="footer-right">
+          <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
+        </div>
       </div>
     </footer>
 
@@ -697,7 +758,7 @@ function getTabContent(index: number) {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 50%, rgba(254,243,199,1) 100%);
+  background: transparent;
   position: relative;
 }
 
@@ -1195,22 +1256,76 @@ function getTabContent(index: number) {
 .home-footer {
   width: 100%;
   background: transparent;
-  padding: 6px 0;
+  padding: 8px 0;
   position: relative;
   z-index: 10;
 }
 
 .footer-inner {
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1158px;
   margin: 0 auto;
-  max-width: 640px;
+  padding: 0 48px;
   background: transparent;
+}
+
+/* 左：logo + 名称 */
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.footer-logo-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.footer-logo-svg {
+  width: 13px;
+  height: 17px;
+  color: #FFFFFF;
+}
+
+.footer-brand {
+  font-size: 15px;
+  font-weight: 800;
+  color: #92400E;
+  font-family: 'SourceHanSans-ExtraBold';
+  white-space: nowrap;
+}
+
+/* 中：彩种切换 tab-container */
+.footer-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 右：版权 */
+.footer-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 .footer-text {
   font-size: 12px;
   line-height: 1.4;
-  text-align: center;
+  text-align: right;
   color: rgba(146, 64, 14, 0.5);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
@@ -1264,12 +1379,18 @@ function getTabContent(index: number) {
   }
 
   .footer-inner {
-    max-width: 640px;
+    max-width: 100%;
     margin: 0 auto;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .footer-brand {
+    font-size: 13px;
   }
 
   .footer-text {
-    font-size: 12px;
+    font-size: 11px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

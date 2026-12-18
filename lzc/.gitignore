@@ -1,0 +1,4 @@
+# lzc 打包产物（build.sh / package.sh 生成）
+_lpk_content/
+output.lpk
+*.lpk

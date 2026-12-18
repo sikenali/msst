@@ -1,0 +1,20 @@
+package: cloud.lazycat.app.msst
+version: 0.1.0
+name: 妙手神透
+description: 自托管彩票选号分析工具，支持双色球/大乐透，含走势分析、杀号选号、3D 图阵秘术
+author: msst
+license: MIT
+homepage: https://github.com/msst/msst
+min_os_version: 1.5.0
+unsupported_platforms:
+  - ios
+locales:
+  zh-CN:
+    name: 妙手神透
+    description: 自托管彩票选号分析工具，支持双色球/大乐透
+  en:
+    name: MSST
+    description: Self-hosted lottery analysis tool for SSQ / DLT
+permissions:
+  required:
+    - net.internet
