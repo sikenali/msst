@@ -1,0 +1,27 @@
+name: Daily Lottery Data & Picks
+on:
+  schedule:
+    - cron: '30 16 * * *'   # UTC ≙ 00:30 Asia/Shanghai；GitHub Actions 不支持 tz 字段
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  daily-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: dev, fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm ci
+      - run: node scripts/fetch-history.mjs
+      - run: npx tsx scripts/generate-picks.ts
+      - name: Commit data
+        run: |
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add data/
+          git commit -m "chore: daily lottery data & picks" || echo "No changes to commit"
+          git push
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
