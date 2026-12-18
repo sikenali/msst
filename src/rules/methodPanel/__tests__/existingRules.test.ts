@@ -4,7 +4,7 @@ import { allSelectRules } from '@/rules/select/index'
 import { allKillRules } from '@/rules/kill/index'
 import { allBoldRules } from '@/rules/bold/index'
 import { goldenRatioDLTSelect } from '@/rules/select/goldenRatioDLTSelect'
-import { headTailDiffTailKill } from '@/rules/kill/headTailKill'
+import { headTailDiffTailKill, headPlusBlueKill } from '@/rules/kill/headTailKill'
 import { fiveRowSevenColKill } from '@/rules/kill/fiveRowSevenColKill'
 import { blue12Kill } from '@/rules/kill/blue12Kill'
 import { sumHalfBold } from '@/rules/bold/sumHalfBold'
@@ -78,6 +78,38 @@ describe('existing rule wrappers', () => {
     expect(r.candidates).toEqual(sumHalfBold.apply(history))
   })
 
+  it('routes 蓝球12杀法 output to blueKilled only, never main-zone killed', () => {
+    const m = existingRuleMethods.find(x => x.existingRuleName === blue12Kill.name)!
+    const history = [
+      [2, 8, 12, 20, 26, 32, 5],
+      [3, 9, 14, 21, 27, 31, 8],
+      [4, 10, 16, 22, 28, 30, 11],
+    ]
+    const r = m.apply(history, 'ssq')
+    expect(r.blueKilled).toBeInstanceOf(Set)
+    expect(r.blueKilled!.size).toBeGreaterThan(0)
+    expect(r.killed).toBeUndefined()
+    const expected = blue12Kill.apply(history, 33, 'ssq')
+    expect([...r.blueKilled!].sort((a, b) => a - b)).toEqual(
+      [...expected].sort((a, b) => a - b),
+    )
+    for (const n of r.blueKilled!) {
+      expect(n).toBeGreaterThanOrEqual(1)
+      expect(n).toBeLessThanOrEqual(16)
+    }
+  })
+
+  it('keeps 龙头+蓝球杀号 in main-zone killed (blue input, not blue output)', () => {
+    const m = existingRuleMethods.find(
+      x => x.existingRuleName === headPlusBlueKill.name,
+    )!
+    const r = m.apply([[2, 8, 12, 20, 26, 32, 5]], 'ssq')
+    expect(r.killed).toBeInstanceOf(Set)
+    expect(r.killed!.size).toBeGreaterThan(0)
+    expect(r.blueKilled).toBeUndefined()
+    expect(m.appliesTo).toEqual(['ssq', 'dlt'])
+  })
+
   it('exposes wrapper metadata (source, id, no, category, appliesTo, principle)', () => {
     const five = existingRuleMethods.find(
       x => x.existingRuleName === fiveRowSevenColKill.name,
@@ -95,11 +127,11 @@ describe('existing rule wrappers', () => {
 
     const blue = existingRuleMethods.find(x => x.existingRuleName === blue12Kill.name)!
     expect(blue.category).toBe('现有规则')
-    expect(blue.appliesTo).toEqual(['ssq', 'dlt'])
+    expect(blue.appliesTo).toEqual(['ssq'])
 
     const bold = existingRuleMethods.find(x => x.existingRuleName === sumHalfBold.name)!
     expect(bold.category).toBe('现有规则')
-    expect(bold.appliesTo).toEqual(['ssq', 'dlt'])
+    expect(bold.appliesTo).toEqual(['ssq'])
 
     const nos = existingRuleMethods.map(m => m.no)
     expect(new Set(nos).size).toBe(nos.length)
