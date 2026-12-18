@@ -698,3 +698,182 @@ export function buildFibonacci(parent: THREE.Group): void {
 
   addFlatLabel(parent, '斐波那契 2·3·5·8·13·21·34 · 球径 ∝ 数值', 0, -4.7, { color: '#9492a0', size: 38 })
 }
+
+// ────────────────────────── 剩余图阵（#6 五行七列 / #7 首尾和 34 / #18 龙头遗传） ──────────────────────────
+
+/** #6 五行七列图（大乐透前区）—— 35 号按五行分 5 行，7 列对应除 7 余数 */
+export function buildWuxingQilie(parent: THREE.Group): void {
+  // 五行行：水 01-07、火 08-14、木 15-21、金 22-28、土 29-35
+  const rows: { name: string; from: number; color: number; label: string }[] = [
+    { name: '水', from: 1, color: THEME.blue, label: '#a8c4ec' },
+    { name: '火', from: 8, color: THEME.vermillion, label: '#f2a2a2' },
+    { name: '木', from: 15, color: THEME.jade, label: '#8fd6b6' },
+    { name: '金', from: 22, color: THEME.gold, label: '#e6c979' },
+    { name: '土', from: 29, color: 0xc9a84c, label: '#e6c979' },
+  ]
+  // 示例：土行（29-35）连续 3 期哑火 → 空行断龙整行杀；热列摘冷号
+  const killedRow = 4 // 土行整行杀（空行断龙）
+  const coldPicks = [11, 25, 32] // 热列遗漏最长的冷号摘出
+  const cell = 1.05
+  const span = 6 * cell
+  const rowGap = 1.15
+  addPlatform(parent, 5.0)
+
+  // 网格（5 行 7 列）
+  for (let c = 0; c <= 7; c++) {
+    const x = (c - 3.5) * cell
+    addBar(parent, new THREE.Vector3(x, 0.02, -span / 2 - 0.55), new THREE.Vector3(x, 0.02, span / 2 + 0.55), THEME.border, 0.02, 0)
+  }
+  for (let r = 0; r <= 5; r++) {
+    const z = (r - 2.5) * rowGap
+    addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.02, z), new THREE.Vector3(span / 2 + 0.55, 0.02, z), THEME.border, 0.02, 0)
+  }
+
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r]
+    const z = (r - 2) * rowGap
+    // 行名 + 行标签（行首左侧，避开首列球）
+    addFlatLabel(parent, `${row.name}`, -span / 2 - 1.15, z - 0.3, { color: row.label, size: 44 })
+    addFlatLabel(parent, `${String(row.from).padStart(2, '0')}-${String(row.from + 6).padStart(2, '0')}`, -span / 2 - 1.15, z + 0.25, { color: '#7f8aa0', size: 30 })
+    for (let c = 0; c < 7; c++) {
+      const n = row.from + c
+      const x = (c - 3) * cell
+      const killed = r === killedRow
+      const cold = coldPicks.includes(n)
+      addBall(parent, x, z, n, {
+        color: killed ? THEME.surface : cold ? THEME.gold : row.color,
+        emissive: cold ? THEME.gold : 0x000000,
+        emissiveIntensity: cold ? 0.7 : 0,
+        labelColor: killed ? '#5c5a6a' : cold ? '#e6c979' : row.label,
+        r: cold ? 0.4 : 0.3,
+        metalness: killed ? 0.1 : 0.25,
+      })
+      if (cold) addHalo(parent, x, z, THEME.gold, 0.5, 0.4)
+    }
+    // 整行杀标记线
+    if (r === killedRow) {
+      addBar(parent, new THREE.Vector3(-span / 2 - 0.8, 0.03, z), new THREE.Vector3(span / 2 + 0.8, 0.03, z), THEME.vermillionDim, 0.03, 0.4)
+    }
+  }
+
+  // 列标签（除 7 余数）
+  for (let c = 0; c < 7; c++) {
+    const x = (c - 3) * cell
+    addFlatLabel(parent, `余${c + 1}`, x, span / 2 + 0.8, { color: '#7f8aa0', size: 36 })
+  }
+
+  addFlatLabel(parent, '空行断龙：土行连 3 期哑火 → 整行杀 · 热列摘冷号（鎏金）', 0, -4.5, { color: '#9492a0', size: 36 })
+}
+
+/** #7 首尾和 34（中轴线法）—— 红球 01-33 以 17 为对称轴，01+33=…=16+18=34 */
+export function buildAxis34(parent: THREE.Group): void {
+  addPlatform(parent, 7.0)
+  // 配对：1↔33 … 16↔18，中间 17 为轴心
+  const pairs: [number, number][] = []
+  for (let i = 1; i <= 16; i++) pairs.push([i, 34 - i])
+
+  // 以轴为中线，左右排两列；行距加大避免垂直堆叠
+  const colGap = 1.55
+  const rowGap = 0.92
+  const rows = pairs.length
+  const midZ = (rows - 1) / 2 * rowGap
+
+  // 示例：预判龙头 06 → 凤尾观察 28（34-06），中间 4 红在 06-28 间
+  const exampleHead = 6
+  const exampleTail = 28
+  const exampleMids = [11, 16, 22, 27]
+
+  // 中央对称轴线（17 为轴心）
+  addBar(parent, new THREE.Vector3(0, 0.02, -midZ - 1.1), new THREE.Vector3(0, 0.02, midZ + 1.1), THEME.gold, 0.03, 0.4)
+  addFlatLabel(parent, '对称轴 17', 0, midZ + 1.4, { color: '#e6c979', size: 42 })
+
+  for (let i = 0; i < rows; i++) {
+    const [low, high] = pairs[i]
+    const z = midZ - i * rowGap
+    // 低号（左侧）
+    const isHead = low === exampleHead
+    const isTail = high === exampleTail
+    const isMidL = exampleMids.includes(low)
+    const isMidH = exampleMids.includes(high)
+    addBall(parent, -colGap, z, low, {
+      color: isHead ? THEME.vermillion : isMidL ? THEME.jade : THEME.surface,
+      emissive: isHead ? THEME.vermillion : isMidL ? THEME.jade : 0x000000,
+      emissiveIntensity: isHead ? 0.8 : isMidL ? 0.5 : 0,
+      labelColor: isHead ? '#f2a2a2' : isMidL ? '#8fd6b6' : '#9492a0',
+      r: isHead ? 0.42 : isMidL ? 0.36 : 0.28,
+    })
+    // 高号（右侧）
+    addBall(parent, colGap, z, high, {
+      color: isTail ? THEME.vermillion : isMidH ? THEME.jade : THEME.surface,
+      emissive: isTail ? THEME.vermillion : isMidH ? THEME.jade : 0x000000,
+      emissiveIntensity: isTail ? 0.8 : isMidH ? 0.5 : 0,
+      labelColor: isTail ? '#f2a2a2' : isMidH ? '#8fd6b6' : '#9492a0',
+      r: isTail ? 0.42 : isMidH ? 0.36 : 0.28,
+    })
+    // 配对和值线（两端）
+    addBar(parent, new THREE.Vector3(-colGap, 0.025, z), new THREE.Vector3(colGap, 0.025, z), THEME.border, 0.012, 0)
+  }
+
+  // 示例连线：龙头 06 → 凤尾 28
+  const headRow = 6 - 1
+  const tailRow = 28 - 1
+  const headZ = midZ - headRow * rowGap
+  const tailZ = midZ - tailRow * rowGap
+  addCurve(parent, [
+    new THREE.Vector3(-colGap, 0.04, headZ),
+    new THREE.Vector3(0, 0.04, (headZ + tailZ) / 2),
+    new THREE.Vector3(colGap, 0.04, tailZ),
+  ], THEME.gold, { radius: 0.045, emissive: 0.6 })
+
+  addFlatLabel(parent, '示例：龙头 06 → 凤尾 34-06=28 · 中间 11/16/22/27', 0, -6.2, { color: '#9492a0', size: 36 })
+}
+
+/** #18 龙头遗传图（走势惯性统计）—— 近 50 期龙头区间传承规律 */
+export function buildDragonInheritance(parent: THREE.Group): void {
+  addPlatform(parent, 5.6)
+  // 三区间：极小区 01-03、中小区 04-07、偏大区 08-11（80%+ 龙头落在 01-09）
+  const zones: { name: string; nums: number[]; color: number; label: string; rule: string }[] = [
+    { name: '极小区', nums: [1, 2, 3], color: THEME.jade, label: '#8fd6b6', rule: '下期约 78% 仍落 01-05' },
+    { name: '中小区', nums: [4, 5, 6, 7], color: THEME.gold, label: '#e6c979', rule: '下期在上期 ±1~2 内波动' },
+    { name: '偏大区', nums: [8, 9, 10, 11], color: THEME.vermillion, label: '#f2a2a2', rule: '下期大概率回落小号' },
+  ]
+  // 示例：上期龙头 06（中小区）→ 下期重点 04-08（盯 05/06/07）
+  const lastHead = 6
+  const nextFocus = [4, 5, 6, 7, 8]
+  const cell = 1.2
+  const x0 = -(2) * cell
+
+  // 每区间一行
+  const rowGap = 1.7
+  for (let z = 0; z < zones.length; z++) {
+    const zone = zones[z]
+    const rowZ = (z - 1) * rowGap
+    // 区间名 + 规则（行首左侧，避开球）
+    addFlatLabel(parent, `${zone.name}`, x0 - 1.0, rowZ, { color: zone.label, size: 40 })
+    addFlatLabel(parent, zone.rule, x0 - 1.0, rowZ + 0.55, { color: '#7f8aa0', size: 30 })
+    for (let i = 0; i < zone.nums.length; i++) {
+      const n = zone.nums[i]
+      const x = x0 + i * cell
+      const isLast = n === lastHead
+      const isNext = nextFocus.includes(n)
+      addBall(parent, x, rowZ, n, {
+        color: isLast ? THEME.vermillion : isNext ? zone.color : THEME.surface,
+        emissive: isLast ? THEME.vermillion : isNext ? zone.color : 0x000000,
+        emissiveIntensity: isLast ? 0.85 : isNext ? 0.6 : 0,
+        labelColor: isLast ? '#f2a2a2' : isNext ? zone.label : '#9492a0',
+        r: isLast ? 0.46 : isNext ? 0.38 : 0.3,
+      })
+      if (isLast || isNext) addHalo(parent, x, rowZ, isLast ? THEME.vermillion : zone.color, 0.55, 0.4)
+    }
+  }
+
+  // 传承箭头：上期龙头 06（中小区）→ 下期重点 04-08（区间箭头）
+  const fromX = x0 + (lastHead - 4) * cell // 06 在全区第 3 位（nums 4..7 里）
+  const toX = x0 + (5 - 4) * cell // 指向 05
+  addCurve(parent, [
+    new THREE.Vector3(fromX, 0.05, rowGap * 0.5),
+    new THREE.Vector3(toX, 0.05, -rowGap * 0.5),
+  ], THEME.gold, { radius: 0.045, emissive: 0.6 })
+
+  addFlatLabel(parent, '示例：上期龙头 06（中小区）→ 下期重点 04-08 · 盯 05/06/07', 0, -4.7, { color: '#9492a0', size: 38 })
+}
