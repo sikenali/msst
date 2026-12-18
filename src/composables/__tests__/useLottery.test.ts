@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { generateSSQ, generateDLT, engineNoteCount, engineOverLimit } from '../useLottery'
+import { generateSSQ, generateDLT, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '../useLottery'
 
 describe('random helpers', () => {
   it('returns specified count of unique sorted numbers (single)', () => {
@@ -57,6 +57,13 @@ describe('generateSSQ', () => {
     generateSSQ(1, 'multiple', 13, 1)
     expect(engineNoteCount.value).toBeGreaterThan(200)
     expect(engineOverLimit.value).toBe(true)
+  })
+
+  it('applyDisplayNoteCount: 分享/旧URL路径按加载选号重算展示注数（I1 回归）', () => {
+    // 不经 generateSSQ，直接按 numbers[0]（7 红+1 蓝 复式）重算 → C(7,6)×1 = 7 注
+    applyDisplayNoteCount([{ type: 'multiple', red: [1, 2, 3, 4, 5, 6, 7], blue: [1] }], 'ssq')
+    expect(engineNoteCount.value).toBe(7)
+    expect(engineOverLimit.value).toBe(false)
   })
 
   it('generates correct structure for dantuo mode', () => {

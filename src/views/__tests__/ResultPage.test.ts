@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   engineOverLimit: { value: false },
   generateSSQ: vi.fn(),
   generateDLT: vi.fn(),
+  applyDisplayNoteCount: vi.fn(),
 }))
 
 vi.mock('vue-router', () => ({
@@ -46,6 +47,7 @@ vi.mock('@/composables/useLottery', async () => {
     currentIssueSuffix: ref('038'),
     engineNoteCount: h.engineNoteCount,
     engineOverLimit: h.engineOverLimit,
+    applyDisplayNoteCount: h.applyDisplayNoteCount,
   }
 })
 
@@ -70,6 +72,7 @@ describe('ResultPage 注数/金额展示（引擎 noteCount 为准）', () => {
     h.push.mockReset()
     h.generateSSQ.mockReset()
     h.generateDLT.mockReset()
+    h.applyDisplayNoteCount.mockReset()
     // 默认：单式、5 注、未超限
     h.routeQuery = { type: 'ssq', notes: '5', mode: 'single' }
     h.engineNoteCount.value = 0
@@ -123,5 +126,25 @@ describe('ResultPage 注数/金额展示（引擎 noteCount 为准）', () => {
     expect(wrapper.text()).toContain('合计 10 元') // 5 注 × 2 元
     expect(wrapper.text()).not.toContain('注数过多')
     expect(wrapper.text()).not.toContain('组合注数') // 单式不显示组合注数行
+  })
+
+  it('旧 URL numbers 路径：按加载选号重算注数（I1 回归）', async () => {
+    // 旧版 URL 直接编码 numbers，不经过 generateSSQ → 需 applyDisplayNoteCount 重算
+    const loadedNumbers = [{ type: 'multiple' as const, red: [1, 2, 3, 4, 5, 6, 7], blue: [1] }]
+    h.routeQuery = {
+      type: 'ssq',
+      mode: 'multiple',
+      notes: '1',
+      numbers: encodeURIComponent(JSON.stringify(loadedNumbers)),
+    } as unknown as typeof h.routeQuery
+
+    const wrapper = mountResultPage()
+    await flushPromises()
+
+    // 验证分享/旧URL路径确实调用 applyDisplayNoteCount 重算（真实计数由 useLottery.test 覆盖；
+    // 此处 mock 的 engineNoteCount 为非响应式普通对象，故不断言渲染值——既知 Task 7 minor）
+    expect(h.applyDisplayNoteCount).toHaveBeenCalledTimes(1)
+    expect(h.applyDisplayNoteCount).toHaveBeenCalledWith(loadedNumbers, 'ssq')
+    expect(wrapper.exists()).toBe(true)
   })
 })

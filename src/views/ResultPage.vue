@@ -17,7 +17,7 @@ import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
-import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit } from '@/composables/useLottery'
+import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import { useUserSelections } from '@/composables/useUserSelections'
 
 const showKillRulesModal = ref(false)
@@ -388,6 +388,8 @@ onMounted(() => {
           return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
         })()
         isFloatExpanded.value = false
+        // 分享数据未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
+        applyDisplayNoteCount(numbers.value, lotteryType.value)
         console.log('✅ Shared data loaded, numbers:', numbers.value.length, 'items')
         return // 直接返回，不再执行后续逻辑
       }
@@ -413,6 +415,8 @@ onMounted(() => {
       const now = new Date()
       ticketTime.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
       isFloatExpanded.value = false
+      // 旧 URL 参数未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
+      applyDisplayNoteCount(numbers.value, lotteryType.value)
       return
     } catch (e) {
       console.warn('旧版参数解析失败', e)

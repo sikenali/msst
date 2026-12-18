@@ -60,6 +60,13 @@ function computeNoteCountFromNote(note: SSQResult | DLTResult, type: 'ssq' | 'dl
   return count > 0 ? count : 1
 }
 
+// 以生成的「代表性」单注（results[0]）刷新展示用注数/超限标记。
+// generateSSQ/generateDLT 与 ResultPage 的分享/旧URL路径（不经过生成器）共用此真源。
+export function applyDisplayNoteCount(numbers: Array<SSQResult | DLTResult>, type: 'ssq' | 'dlt') {
+  engineNoteCount.value = computeNoteCountFromNote(numbers[0], type)
+  engineOverLimit.value = engineNoteCount.value > MAX_NOTES
+}
+
 function getUserBlueNumbers() {
   return currentLotteryType === 'ssq' ? ssqBlueNumbers : dltBlueNumbers
 }
@@ -622,8 +629,7 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
   }
 
   // 展示用组合注数：以 results[0] 为本次选号代表（复式/胆拖票的注数）
-  engineNoteCount.value = computeNoteCountFromNote(results[0], 'ssq')
-  engineOverLimit.value = engineNoteCount.value > MAX_NOTES
+  applyDisplayNoteCount(results, 'ssq')
 
   return results
 }
@@ -932,8 +938,7 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
   }
 
   // 展示用组合注数：以 dltResults[0] 为本次选号代表（复式/胆拖票的注数）
-  engineNoteCount.value = computeNoteCountFromNote(dltResults[0], 'dlt')
-  engineOverLimit.value = engineNoteCount.value > MAX_NOTES
+  applyDisplayNoteCount(dltResults, 'dlt')
 
   return dltResults
 }
