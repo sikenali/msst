@@ -9,9 +9,12 @@ import { headTailSum34 } from './headTailSum34'
 import { spanSumCross } from './spanSumCross'
 import { nineStepFlow } from './nineStepFlow'
 import { layerPointKill } from './layerPointKill'
+import { existingRuleMethods } from './existingRules'
 
 export * from './types'
-export const methodPanelMethods: MethodModule[] = [
+
+/** 方法 1-10（doc 方法）在前，现有规则库包装（existing）在后。 */
+const docMethods: MethodModule[] = [
   headTailCrossKill,
   positionTailOverlay,
   tailRemainder,
@@ -23,6 +26,8 @@ export const methodPanelMethods: MethodModule[] = [
   nineStepFlow,
   layerPointKill,
 ]
+
+export const methodPanelMethods: MethodModule[] = [...docMethods, ...existingRuleMethods]
 export function getMethodModule(id: string): MethodModule | undefined {
   return methodPanelMethods.find(m => m.id === id)
 }
