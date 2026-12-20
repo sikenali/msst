@@ -2,6 +2,7 @@ import type { BoldRule, KillRule, LotteryType, SelectRule } from '@/rules/types'
 import { allKillRules } from '@/rules/kill/index'
 import { allSelectRules } from '@/rules/select/index'
 import { allBoldRules } from '@/rules/bold/index'
+import { getHistoryForRule } from '@/rules/config'
 import type { MethodModule } from './types'
 import { mainRange } from './util'
 
@@ -33,14 +34,37 @@ function metadata(rule: ExistingRuleMeta, no: number) {
   }
 }
 
-/** 选号规则：RuleResult.output（number[]）→ candidates。 */
+/**
+ * 按后区/蓝球区（而非主区）出号的选号规则：其输出必须走 blueCandidates，并锁定彩种。
+ * - 后区双子星组合法：输出 1-12 后区号，仅大乐透；
+ * - 红蓝一体同时定位法：输出 1-16 蓝号，仅双色球。
+ * 用名字映射而非 includes 字符串判断，避免误伤消费蓝球输入的主区规则。
+ */
+const BLUE_SELECT_RULES: Record<string, LotteryType[]> = {
+  '后区双子星组合法': ['dlt'],
+  '红蓝一体同时定位法': ['ssq'],
+}
+
+/** 选号规则：RuleResult.output（number[]）→ candidates；后区/蓝码规则 → blueCandidates。 */
 function wrapSelect(rule: SelectRule, no: number): MethodModule {
+  const blueAppliesTo = BLUE_SELECT_RULES[rule.name]
+  const isBlueSelect = blueAppliesTo !== undefined
   return {
     ...metadata(rule, no),
+    appliesTo: blueAppliesTo ?? rule.appliesTo ?? (['ssq', 'dlt'] as LotteryType[]),
     kind: 'select',
-    note: `复用现有规则「${rule.name}」`,
+    note: isBlueSelect
+      ? `复用现有规则「${rule.name}」（输出为后区/蓝码候选）`
+      : `复用现有规则「${rule.name}」`,
     apply(history, type) {
-      const { output } = rule.apply(history, mainRange(type), type)
+      // 与现有规则引擎一致：按规则周期裁剪历史（RuleEngine → getHistoryForRule）
+      const { output } = rule.apply(getHistoryForRule(history, rule.name), mainRange(type), type)
+      if (isBlueSelect) {
+        return {
+          blueCandidates: output,
+          note: `复用现有规则「${rule.name}」→ ${output.length} 个后区/蓝码候选`,
+        }
+      }
       return {
         candidates: output,
         note: `复用现有规则「${rule.name}」→ ${output.length} 个候选`,
@@ -68,7 +92,8 @@ function wrapKill(rule: KillRule, no: number): MethodModule {
     kind: 'kill',
     note: `复用现有规则「${rule.name}」`,
     apply(history, type) {
-      const output = rule.apply(history, mainRange(type), type)
+      // 与现有规则引擎一致：按规则周期裁剪历史
+      const output = rule.apply(getHistoryForRule(history, rule.name), mainRange(type), type)
       if (isBlueKill) {
         return {
           blueKilled: output,
@@ -92,7 +117,8 @@ function wrapBold(rule: BoldRule, no: number): MethodModule {
     kind: 'select',
     note: `复用现有规则「${rule.name}」`,
     apply(history) {
-      const candidates = rule.apply(history)
+      // bold 规则同样消费历史，按规则周期裁剪以对齐 runAllBoldRules
+      const candidates = rule.apply(getHistoryForRule(history, rule.name))
       return {
         candidates,
         note: `复用现有规则「${rule.name}」→ ${candidates.length} 个候选`,

@@ -46,7 +46,7 @@ function parseSSQHtml(html) {
     });
   });
   
-  return results.slice(0, 30);
+  return results.slice(0, 50);
 }
 
 function parseDLTHtml(html) {
@@ -85,7 +85,7 @@ function parseDLTHtml(html) {
     });
   });
   
-  return results.slice(0, 30);
+  return results.slice(0, 50);
 }
 
 async function fetchSSQData() {

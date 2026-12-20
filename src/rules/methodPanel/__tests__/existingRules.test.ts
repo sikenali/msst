@@ -1,13 +1,19 @@
 import { describe, it, expect } from 'vitest'
 import { existingRuleMethods } from '../existingRules'
 import { allSelectRules } from '@/rules/select/index'
-import { allKillRules } from '@/rules/kill/index'
+import { allKillRules, applyAllKillRules } from '@/rules/kill/index'
 import { allBoldRules } from '@/rules/bold/index'
 import { goldenRatioDLTSelect } from '@/rules/select/goldenRatioDLTSelect'
+import { twinStarSelect } from '@/rules/select/twinStarSelect'
+import { redBlueIntegratedSelect } from '@/rules/select/simultaneous'
 import { headTailDiffTailKill, headPlusBlueKill } from '@/rules/kill/headTailKill'
 import { fiveRowSevenColKill } from '@/rules/kill/fiveRowSevenColKill'
 import { blue12Kill } from '@/rules/kill/blue12Kill'
+import { remainder012Kill } from '@/rules/kill/remainderKill'
+import { zoneOmissionKill } from '@/rules/kill/zoneKill'
 import { sumHalfBold } from '@/rules/bold/sumHalfBold'
+
+const sorted = (set: Set<number>) => [...set].sort((a, b) => a - b)
 
 describe('existing rule wrappers', () => {
   it('wraps all select rules as select methods that forward apply', () => {
@@ -108,6 +114,82 @@ describe('existing rule wrappers', () => {
     expect(r.killed!.size).toBeGreaterThan(0)
     expect(r.blueKilled).toBeUndefined()
     expect(m.appliesTo).toEqual(['ssq', 'dlt'])
+  })
+
+  it('routes 后区双子星组合法 output to blueCandidates (DLT back), never main candidates', () => {
+    const m = existingRuleMethods.find(x => x.existingRuleName === twinStarSelect.name)!
+    expect(m.kind).toBe('select')
+    expect(m.appliesTo).toEqual(['dlt'])
+    expect(m.note).toContain('后区')
+    const history = Array.from({ length: 10 }, (_, i) => [
+      1, 2, 3, 4, 5,
+      i % 2 === 0 ? 1 : 2,
+      i % 2 === 0 ? 7 : 8,
+    ])
+    const r = m.apply(history, 'dlt')
+    expect(r.candidates).toBeUndefined()
+    expect(r.blueCandidates).toEqual([1, 7, 2, 8])
+    for (const n of r.blueCandidates!) {
+      expect(n).toBeGreaterThanOrEqual(1)
+      expect(n).toBeLessThanOrEqual(12)
+    }
+  })
+
+  it('routes 红蓝一体同时定位法 output to blueCandidates (SSQ blue), never main candidates', () => {
+    const m = existingRuleMethods.find(
+      x => x.existingRuleName === redBlueIntegratedSelect.name,
+    )!
+    expect(m.kind).toBe('select')
+    expect(m.appliesTo).toEqual(['ssq'])
+    expect(m.note).toContain('蓝')
+    // 与规则引擎一致：按规则周期裁剪历史后转发（该规则周期为 1，故此处输出为空，但绝无主区候选）
+    const history = [[1, 5, 10, 15, 20, 25, 12]]
+    const r = m.apply(history, 'ssq')
+    expect(r.candidates).toBeUndefined()
+    expect(r.blueCandidates).toBeInstanceOf(Array)
+    for (const n of r.blueCandidates!) {
+      expect(n).toBeGreaterThanOrEqual(1)
+      expect(n).toBeLessThanOrEqual(16)
+    }
+  })
+
+  it('012路杀号 wrapper trims history like the rule engine', () => {
+    const history = [
+      [3, 6, 9, 12, 15, 18, 1],
+      [1, 2, 4, 5, 7, 8, 2],
+      [1, 2, 4, 5, 7, 8, 3],
+      [21, 24, 27, 30, 33, 1, 2],
+      [21, 24, 27, 30, 33, 1, 3],
+      [21, 24, 27, 30, 33, 1, 4],
+      [21, 24, 27, 30, 33, 1, 5],
+      [21, 24, 27, 30, 33, 1, 6],
+    ]
+    const m = existingRuleMethods.find(x => x.existingRuleName === remainder012Kill.name)!
+    const wrapper = m.apply(history, 'ssq')
+    const engine = applyAllKillRules([remainder012Kill], history, 33, 'ssq')
+    expect(wrapper.killed!.size).toBeGreaterThan(0)
+    expect(sorted(wrapper.killed!)).toEqual(sorted(engine))
+    // 未裁剪会得到不同结果（说明测试确实钉住了裁剪行为）
+    expect(sorted(remainder012Kill.apply(history, 33, 'ssq'))).not.toEqual(sorted(engine))
+  })
+
+  it('区间遗漏杀号 wrapper trims history like the rule engine', () => {
+    const history = [
+      [1, 2, 3, 4, 5, 6, 7],
+      [8, 9, 10, 1, 2, 3, 4],
+      [12, 13, 14, 15, 16, 17, 5],
+      [23, 24, 25, 26, 27, 28, 6],
+      [12, 13, 14, 15, 16, 17, 7],
+      [23, 24, 25, 26, 27, 29, 8],
+      [12, 13, 14, 15, 16, 17, 9],
+      [23, 24, 25, 26, 27, 30, 10],
+    ]
+    const m = existingRuleMethods.find(x => x.existingRuleName === zoneOmissionKill.name)!
+    const wrapper = m.apply(history, 'ssq')
+    const engine = applyAllKillRules([zoneOmissionKill], history, 33, 'ssq')
+    expect(wrapper.killed!.size).toBeGreaterThan(0)
+    expect(sorted(wrapper.killed!)).toEqual(sorted(engine))
+    expect(sorted(zoneOmissionKill.apply(history, 33, 'ssq'))).not.toEqual(sorted(engine))
   })
 
   it('exposes wrapper metadata (source, id, no, category, appliesTo, principle)', () => {

@@ -145,6 +145,17 @@ export function getHistoryDraws(type: 'ssq' | 'dlt'): number[][] {
   return ssqHistoryData.value.slice(0, DEFAULT_DISPLAY_COUNT).map(e => [...e.red, e.blue])
 }
 
+/**
+ * 未裁剪的全量历史：供方法面板推导使用（如方法 9 需 ≥40 期）。
+ * 应用展示/规则仍用 getHistoryDraws（默认 30 期上限），不受影响。
+ */
+export function getFullHistory(type: 'ssq' | 'dlt'): number[][] {
+  if (type === 'dlt') {
+    return dltHistoryData.value.map(e => [...e.front, ...e.back])
+  }
+  return ssqHistoryData.value.map(e => [...e.red, e.blue])
+}
+
 export function useHistoryData() {
   onMounted(() => {
     loadCachedData()
@@ -166,6 +177,7 @@ export function useHistoryData() {
     dltLastUpdated,
     fetchHistoryData,
     getHistoryDraws,
+    getFullHistory,
     setupAutoUpdate,
   }
 }

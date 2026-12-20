@@ -1,17 +1,36 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { generateSSQ, generateDLT, getKilledSet, getMethodPanelSource } from '../useLottery'
-import { setActiveMethodId, clearActiveMethod } from '../useMethodPanel'
+import { setActiveMethodId, clearActiveMethod, initActiveMethod, activeMethodId } from '../useMethodPanel'
 import { ssqHistoryData, dltHistoryData } from '../useHistoryData'
 import { methodPanelMethods } from '@/rules/methodPanel'
 import type { MethodModule } from '@/rules/methodPanel'
 import { allSelectRules } from '@/rules/select/index'
-import type { SelectRule } from '@/rules/types'
-import { setSelectRuleNames } from '@/composables/useRuleEngine'
+import { allKillRules } from '@/rules/kill/index'
+import type { KillRule, SelectRule } from '@/rules/types'
+import {
+  setSelectRuleNames,
+  setKillRuleNames,
+  setBoldRuleNames,
+  setFilterNames,
+  setMatrixRuleName,
+} from '@/composables/useRuleEngine'
+
+vi.mock('@/components/toast', () => ({ showToast: vi.fn(), hideToast: vi.fn() }))
+import { showToast } from '@/components/toast'
 
 const H = [[2, 8, 12, 20, 26, 32, 5]] // 一期：龙头 02 凤尾 32
 
 function draw(blue: number) {
   return { issue: 'test', red: [2, 8, 12, 20, 26, 32], blue }
+}
+
+/** 50 期确定性双色球历史（方法 9 需 ≥40 期） */
+function ssqDraws(count: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    issue: `t${i}`,
+    red: [1, 2, 3, 4, 5, 6].map(n => ((n + i) % 33) + 1).sort((a, b) => a - b),
+    blue: (i % 16) + 1,
+  }))
 }
 
 /** 临时注册一个面板方法用于接线测试，用完必须 pop。 */
@@ -29,6 +48,11 @@ function resetAll() {
   ssqHistoryData.value = []
   dltHistoryData.value = []
   setSelectRuleNames([])
+  setKillRuleNames([])
+  setBoldRuleNames([])
+  setFilterNames([])
+  setMatrixRuleName('')
+  vi.mocked(showToast).mockClear()
 }
 
 describe('useLottery method panel integration', () => {
@@ -55,6 +79,26 @@ describe('useLottery method panel integration', () => {
     expect(src!.notApplicable).toBe(true)
     expect(src!.candidates).toBeUndefined()
     expect(src!.killed).toBeUndefined()
+  })
+
+  it('restores the persisted method on a fresh boot (main.ts calls initActiveMethod)', () => {
+    // 模拟整页刷新：模块状态清空、localStorage 仍持有已启用方法
+    activeMethodId.value = ''
+    localStorage.setItem('msst_active_method', 'tail-remainder')
+    ssqHistoryData.value = [draw(5)]
+
+    initActiveMethod() // 与 src/main.ts 启动时一致
+
+    expect(activeMethodId.value).toBe('tail-remainder')
+    // 不传 history：走未裁剪全量历史；龙头 02 凤尾 32 → 重点尾 0
+    expect(getMethodPanelSource('ssq')!.candidates).toEqual([10, 20, 30])
+  })
+
+  it('uses untrimmed full history so method 9 reaches its ≥40-draw requirement', () => {
+    ssqHistoryData.value = ssqDraws(50)
+    setActiveMethodId('nine-step-flow') // 方法9 需 ≥40 期；展示层仍只取 30 期
+    const src = getMethodPanelSource('ssq')
+    expect(src!.candidates!.length).toBeGreaterThan(0)
   })
 })
 
@@ -88,9 +132,46 @@ describe('useLottery generation wiring (SSQ)', () => {
     expect(main.size).toBe(0)
   })
 
-  it('falls back silently when the active method does not apply to the type', () => {
+  it('falls back when the active method does not apply to the type', () => {
     setActiveMethodId('five-row-seven-col')
     ssqHistoryData.value = [draw(5)]
+    const result = generateSSQ(1, 'single')
+    expect(result[0].red).toHaveLength(6)
+    expect(result[0].blue).toHaveLength(1)
+  })
+
+  it('toasts when the active method is not applicable to the current type', () => {
+    setActiveMethodId('five-row-seven-col') // 方法6 仅 dlt
+    ssqHistoryData.value = [draw(5)]
+    generateSSQ(1, 'single')
+    expect(showToast).toHaveBeenCalledWith('当前彩种不适用该方法，已回退默认/现有规则')
+  })
+
+  it('does not inject panel select candidates that an active kill rule kills', () => {
+    const fakeKill: KillRule = {
+      name: 'fake-kill-102030',
+      description: '',
+      apply: () => new Set([10, 20, 30]),
+    }
+    allKillRules.push(fakeKill)
+    try {
+      setActiveMethodId('tail-remainder') // 面板候选 10/20/30
+      setKillRuleNames(['fake-kill-102030'])
+      ssqHistoryData.value = [draw(5)]
+      const result = generateSSQ(1, 'single')
+      expect(result[0].red).toHaveLength(6)
+      expect(result[0].red).not.toEqual(expect.arrayContaining([10, 20, 30]))
+    } finally {
+      allKillRules.pop()
+    }
+  })
+
+  it('routes 红蓝一体同时定位法 to blue candidates, never to the red pool', () => {
+    setActiveMethodId('existing-红蓝一体同时定位法')
+    ssqHistoryData.value = [{ issue: 'test', red: [1, 5, 10, 15, 20, 25], blue: 12 }]
+    const src = getMethodPanelSource('ssq')!
+    expect(src.candidates).toBeUndefined() // 蓝号绝不进红球候选池
+    expect(src.blueCandidates).toBeInstanceOf(Array)
     const result = generateSSQ(1, 'single')
     expect(result[0].red).toHaveLength(6)
     expect(result[0].blue).toHaveLength(1)
@@ -149,6 +230,20 @@ describe('useLottery generation wiring (DLT)', () => {
     } finally {
       methodPanelMethods.pop()
     }
+  })
+
+  it('routes 后区双子星组合法 to back candidates, never to the front pool', () => {
+    dltHistoryData.value = Array.from({ length: 10 }, (_, i) => ({
+      issue: `t${i}`,
+      front: [1, 2, 3, 4, 5],
+      back: i % 2 === 0 ? [1, 7] : [2, 8],
+    }))
+    setActiveMethodId('existing-后区双子星组合法')
+    const src = getMethodPanelSource('dlt')!
+    expect(src.candidates).toBeUndefined() // 后区号不进前区候选池
+    expect(src.blueCandidates).toEqual([1, 7, 2, 8])
+    const result = generateDLT(1, 'single')
+    expect(result[0].back).toEqual([1, 7])
   })
 })
 

@@ -4,8 +4,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 const SSQ_URL = 'https://datachart.500.com/ssq/history/history.shtml';
 const DLT_URL = 'https://datachart.500.com/dlt/history/history.shtml';
-const ALTERNATE_SSQ_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=30';
-const ALTERNATE_DLT_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=dlt&issueCount=30';
+const ALTERNATE_SSQ_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=50';
+const ALTERNATE_DLT_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=dlt&issueCount=50';
 
 const CACHE_DURATION = 86400000;
 const RETRY_MAX = 2;
@@ -78,7 +78,7 @@ function parseSSQHtml(html: string): LotteryEntry[] {
       } catch (_e) {}
     });
 
-    return results.slice(0, 30);
+    return results.slice(0, 50);
   } catch (error: any) {
     console.error('parseSSQHtml error:', error.message);
     return [];
@@ -116,7 +116,7 @@ function parseDLTHtml(html: string): LotteryEntry[] {
       } catch (_e) {}
     });
 
-    return results.slice(0, 30);
+    return results.slice(0, 50);
   } catch (error: any) {
     console.error('parseDLTHtml error:', error.message);
     return [];

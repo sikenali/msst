@@ -23,9 +23,10 @@ import { allSelectRules } from '@/rules/select/index'
 import { allBoldRules, runAllBoldRules, crossValidateBold } from '@/rules/bold/index'
 import { allFilters, validateCombination } from '@/rules/filters/index'
 import { allMatrixRules } from '@/rules/matrix/index'
-import { getHistoryDraws } from './useHistoryData'
+import { getHistoryDraws, getFullHistory } from './useHistoryData'
 import { getMethodModule } from '@/rules/methodPanel'
 import { activeMethodId } from './useMethodPanel'
+import { showToast } from '@/components/toast'
 
 // 当前彩种类型（需要外部设置）
 let currentLotteryType: 'ssq' | 'dlt' = 'ssq'
@@ -173,15 +174,15 @@ export interface MethodPanelSource {
 /**
  * 取当前激活方法对指定彩种的推导结果。
  * - 未激活 / 方法不存在 → null（不注入任何东西）
- * - 方法不适用当前彩种 → { notApplicable: true }，生成时自然回退默认/现有规则
- * - history 缺省用 getHistoryDraws(type)
+ * - 方法不适用当前彩种 → { notApplicable: true }，生成时 toast 并回退默认/现有规则
+ * - history 缺省用未裁剪全量历史（方法 9 等需要 ≥40 期；展示层仍用 getHistoryDraws 的 30 期上限）
  */
 export function getMethodPanelSource(type: 'ssq' | 'dlt', history?: number[][]): MethodPanelSource | null {
   if (!activeMethodId.value) return null
   const mod = getMethodModule(activeMethodId.value)
   if (!mod) return null
   if (!mod.appliesTo.includes(type)) return { notApplicable: true, note: '当前彩种不适用' }
-  const h = history ?? getHistoryDraws(type)
+  const h = history ?? getFullHistory(type)
   const r = mod.apply(h, type)
   return {
     candidates: r.candidates,
@@ -194,19 +195,21 @@ export function getMethodPanelSource(type: 'ssq' | 'dlt', history?: number[][]):
 
 /**
  * 面板方法主区候选优先注入：仅主区（33/35）生效，按顺序去重补入，最多补到 target。
+ * 设计 line 80：现有杀号规则仍作为一致性过滤保留 → 候选若在 killed 中则跳过。
  */
 function injectPanelMainCandidates(
   unique: Set<number>,
   panelSource: MethodPanelSource | null | undefined,
   range: number,
-  target: number
+  target: number,
+  killed: Set<number>
 ): void {
   if (range !== 33 && range !== 35) return
   const candidates = panelSource?.candidates
   if (!candidates || candidates.length === 0) return
   for (const n of candidates) {
     if (unique.size >= target) break
-    if (n >= 1 && n <= range && !unique.has(n)) unique.add(n)
+    if (n >= 1 && n <= range && !unique.has(n) && !killed.has(n)) unique.add(n)
   }
 }
 
@@ -490,6 +493,9 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
 
   // 面板方法注入层：每次生成只推导一次
   const panelSource = getMethodPanelSource('ssq')
+  if (panelSource?.notApplicable) {
+    showToast('当前彩种不适用该方法，已回退默认/现有规则')
+  }
 
   const killedRed = getKilledSet(33, panelSource)
   const killedBlue = getKilledSet(16, panelSource)
@@ -516,7 +522,7 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
     const unique = new Set<number>(fixed)
 
     // 面板方法候选优先（仅主区 33/35；蓝/后区走 blueCandidates，不注入主区候选）
-    injectPanelMainCandidates(unique, panelSource, range, target)
+    injectPanelMainCandidates(unique, panelSource, range, target, killed)
 
     if (engineData?.hasSelect && engineData.candidates.length > 0) {
       const needFromCandidates = target - unique.size
@@ -806,6 +812,9 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
 
   // 面板方法注入层：每次生成只推导一次
   const panelSource = getMethodPanelSource('dlt')
+  if (panelSource?.notApplicable) {
+    showToast('当前彩种不适用该方法，已回退默认/现有规则')
+  }
 
   const killedFront = getKilledSet(35, panelSource)
   const killedBack = getKilledSet(12, panelSource)
@@ -832,7 +841,7 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
     const unique = new Set<number>(fixed)
 
     // 面板方法候选优先（仅主区 33/35；后区走 blueCandidates，不注入主区候选）
-    injectPanelMainCandidates(unique, panelSource, range, target)
+    injectPanelMainCandidates(unique, panelSource, range, target, killed)
 
     if (engineDLT?.hasSelect && engineDLT.candidates.length > 0) {
       const needFromCandidates = target - unique.size
