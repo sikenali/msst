@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { generateSSQ, getKilledSet, getMethodPanelSource } from '../useLottery'
+import { generateSSQ, generateDLT, getKilledSet, getMethodPanelSource } from '../useLottery'
 import { setActiveMethodId, clearActiveMethod } from '../useMethodPanel'
-import { ssqHistoryData } from '../useHistoryData'
+import { ssqHistoryData, dltHistoryData } from '../useHistoryData'
 import { methodPanelMethods } from '@/rules/methodPanel'
 import type { MethodModule } from '@/rules/methodPanel'
+import { allSelectRules } from '@/rules/select/index'
+import type { SelectRule } from '@/rules/types'
+import { setSelectRuleNames } from '@/composables/useRuleEngine'
 
 const H = [[2, 8, 12, 20, 26, 32, 5]] // 一期：龙头 02 凤尾 32
 
@@ -11,9 +14,26 @@ function draw(blue: number) {
   return { issue: 'test', red: [2, 8, 12, 20, 26, 32], blue }
 }
 
+/** 临时注册一个面板方法用于接线测试，用完必须 pop。 */
+function fakePanel(id: string, overrides: Partial<MethodModule> = {}): MethodModule {
+  return {
+    id, no: 900, title: 'fake', category: 'test', kind: 'select',
+    appliesTo: ['ssq'], source: 'doc', principle: '', legend: [], note: '',
+    apply: () => ({ note: '' }),
+    ...overrides,
+  }
+}
+
+function resetAll() {
+  clearActiveMethod()
+  ssqHistoryData.value = []
+  dltHistoryData.value = []
+  setSelectRuleNames([])
+}
+
 describe('useLottery method panel integration', () => {
-  beforeEach(() => { clearActiveMethod(); ssqHistoryData.value = [] })
-  afterEach(() => { clearActiveMethod(); ssqHistoryData.value = [] })
+  beforeEach(resetAll)
+  afterEach(resetAll)
 
   it('returns candidates for a select method (tail-remainder → 10/20/30)', () => {
     setActiveMethodId('tail-remainder') // 方法3
@@ -38,9 +58,9 @@ describe('useLottery method panel integration', () => {
   })
 })
 
-describe('useLottery generation wiring', () => {
-  beforeEach(() => { clearActiveMethod(); ssqHistoryData.value = [] })
-  afterEach(() => { clearActiveMethod(); ssqHistoryData.value = [] })
+describe('useLottery generation wiring (SSQ)', () => {
+  beforeEach(resetAll)
+  afterEach(resetAll)
 
   it('injects panel select candidates into the generated main zone', () => {
     setActiveMethodId('tail-remainder')
@@ -77,12 +97,9 @@ describe('useLottery generation wiring', () => {
   })
 
   it('prefers panel blueCandidates for the blue ball', () => {
-    const fake: MethodModule = {
-      id: 'fake-blue', no: 999, title: 'fake', category: 'test', kind: 'select',
-      appliesTo: ['ssq'], source: 'doc', principle: '', legend: [], note: '',
+    methodPanelMethods.push(fakePanel('fake-blue', {
       apply: () => ({ blueCandidates: [7], note: '' }),
-    }
-    methodPanelMethods.push(fake)
+    }))
     try {
       setActiveMethodId('fake-blue')
       const result = generateSSQ(1, 'single')
@@ -93,12 +110,9 @@ describe('useLottery generation wiring', () => {
   })
 
   it('falls back to the existing path when panel blueCandidates are insufficient', () => {
-    const fake: MethodModule = {
-      id: 'fake-blue-short', no: 998, title: 'fake', category: 'test', kind: 'select',
-      appliesTo: ['ssq'], source: 'doc', principle: '', legend: [], note: '',
+    methodPanelMethods.push(fakePanel('fake-blue-short', {
       apply: () => ({ blueCandidates: [7], note: '' }),
-    }
-    methodPanelMethods.push(fake)
+    }))
     try {
       setActiveMethodId('fake-blue-short')
       const result = generateSSQ(1, 'single', 6, 2)
@@ -106,6 +120,67 @@ describe('useLottery generation wiring', () => {
       expect(result[0].blue).toContain(7)
     } finally {
       methodPanelMethods.pop()
+    }
+  })
+})
+
+describe('useLottery generation wiring (DLT)', () => {
+  beforeEach(resetAll)
+  afterEach(resetAll)
+
+  it('injects panel select candidates into the DLT front zone', () => {
+    setActiveMethodId('tail-remainder') // 适用 ssq + dlt
+    dltHistoryData.value = [{ issue: 'test', front: [2, 8, 12, 20, 26], back: [5, 9] }]
+    // 前区 26 ÷ 龙头 2 余 0 → 候选尾 0：10/20/30
+    const result = generateDLT(1, 'single', 8, 2)
+    expect(result[0].front).toHaveLength(8)
+    expect(result[0].front).toEqual(expect.arrayContaining([10, 20, 30]))
+  })
+
+  it('prefers panel blueCandidates for the DLT back zone', () => {
+    methodPanelMethods.push(fakePanel('fake-dlt-back', {
+      appliesTo: ['ssq', 'dlt'],
+      apply: () => ({ blueCandidates: [7, 9], note: '' }),
+    }))
+    try {
+      setActiveMethodId('fake-dlt-back')
+      const result = generateDLT(1, 'single')
+      expect(result[0].back).toEqual([7, 9])
+    } finally {
+      methodPanelMethods.pop()
+    }
+  })
+})
+
+describe('useLottery generation priority ordering', () => {
+  beforeEach(resetAll)
+  afterEach(resetAll)
+
+  it('panel candidates take precedence over engine select candidates', () => {
+    const fakeSelect: SelectRule = {
+      name: 'fake-priority-select',
+      description: '',
+      bagua: 'qian',
+      appliesTo: ['ssq'],
+      apply: () => ({
+        name: 'fake-priority-select',
+        description: '',
+        output: [4, 5, 6, 7, 8, 9],
+      }),
+    }
+    allSelectRules.push(fakeSelect)
+    methodPanelMethods.push(fakePanel('fake-priority-panel', {
+      apply: () => ({ candidates: [10, 20, 30], note: '' }),
+    }))
+    try {
+      setSelectRuleNames(['fake-priority-select'])
+      setActiveMethodId('fake-priority-panel')
+      // 目标 6 码：面板 10/20/30 先占 3 席，引擎候选只补 4/5/6 → 7/8/9 被挤出
+      const result = generateSSQ(1, 'single')
+      expect(result[0].red).toEqual([4, 5, 6, 10, 20, 30])
+    } finally {
+      methodPanelMethods.pop()
+      allSelectRules.pop()
     }
   })
 })

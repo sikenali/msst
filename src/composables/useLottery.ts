@@ -193,6 +193,51 @@ export function getMethodPanelSource(type: 'ssq' | 'dlt', history?: number[][]):
 }
 
 /**
+ * 面板方法主区候选优先注入：仅主区（33/35）生效，按顺序去重补入，最多补到 target。
+ */
+function injectPanelMainCandidates(
+  unique: Set<number>,
+  panelSource: MethodPanelSource | null | undefined,
+  range: number,
+  target: number
+): void {
+  if (range !== 33 && range !== 35) return
+  const candidates = panelSource?.candidates
+  if (!candidates || candidates.length === 0) return
+  for (const n of candidates) {
+    if (unique.size >= target) break
+    if (n >= 1 && n <= range && !unique.has(n)) unique.add(n)
+  }
+}
+
+/**
+ * 面板蓝/后区候选优先：放入固定号后按顺序补入面板候选（去重、限区间），返回已选号。
+ * 无面板蓝/后区候选时返回 null，交由既有路径处理；返回长度不足 count 表示候选不够，需回落补齐。
+ */
+function pickFromPanelBlue(
+  panelSource: MethodPanelSource | null | undefined,
+  fixed: number[],
+  count: number,
+  range: number
+): number[] | null {
+  const candidates = panelSource?.blueCandidates
+  if (!candidates || candidates.length === 0) return null
+  const picked = new Set<number>(fixed)
+  for (const n of candidates) {
+    if (picked.size >= count) break
+    if (n >= 1 && n <= range) picked.add(n)
+  }
+  return Array.from(picked).slice(0, count).sort((a, b) => a - b)
+}
+
+/** 从整个区间随机补齐到 count（用于面板蓝/后区候选不足且五行七列开启时）。 */
+function fillRemainingFromRange(picked: Set<number>, count: number, range: number): number[] {
+  const pool = Array.from({ length: range }, (_, i) => i + 1).filter(n => !picked.has(n))
+  getRandomNumsFromPool(pool, count - picked.size).forEach(n => picked.add(n))
+  return Array.from(picked).sort((a, b) => a - b)
+}
+
+/**
  * 汇总杀号集合。
  * 面板方法杀号只并入对应区域：主区（33/35）并入 killed，蓝/后区（16/12）并入 blueKilled，
  * 二者绝不交叉（面板 killed 不会漏到蓝球/后区，blueKilled 也不会漏到主区）。
@@ -471,13 +516,7 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
     const unique = new Set<number>(fixed)
 
     // 面板方法候选优先（仅主区 33/35；蓝/后区走 blueCandidates，不注入主区候选）
-    const isMainZone = range === 33 || range === 35
-    if (isMainZone && panelSource?.candidates && panelSource.candidates.length > 0) {
-      for (const n of panelSource.candidates) {
-        if (unique.size >= target) break
-        if (n >= 1 && n <= range && !unique.has(n)) unique.add(n)
-      }
-    }
+    injectPanelMainCandidates(unique, panelSource, range, target)
 
     if (engineData?.hasSelect && engineData.candidates.length > 0) {
       const needFromCandidates = target - unique.size
@@ -534,23 +573,11 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
 
   const generateBlue = (count: number, useFixed: boolean) => {
     // 面板蓝球候选优先；不足时回落既有路径补齐（固定蓝球不重复）
-    const panelBlue = panelSource?.blueCandidates
-    if (panelBlue && panelBlue.length > 0) {
-      const picked = new Set<number>(useFixed ? fixedBlue : [])
-      for (const n of panelBlue) {
-        if (picked.size >= count) break
-        if (n >= 1 && n <= 16) picked.add(n)
-      }
-      if (picked.size >= count) {
-        return Array.from(picked).slice(0, count).sort((a, b) => a - b)
-      }
-      if (wuxingActive) {
-        const pool = Array.from({ length: 16 }, (_, i) => i + 1).filter(n => !picked.has(n))
-        const extra = getRandomNumsFromPool(pool, count - picked.size)
-        extra.forEach(n => picked.add(n))
-        return Array.from(picked).sort((a, b) => a - b)
-      }
-      return mergeNumbers(Array.from(picked), blueWeightMap, 16, count, killedBlue)
+    const panelPick = pickFromPanelBlue(panelSource, useFixed ? fixedBlue : [], count, 16)
+    if (panelPick) {
+      if (panelPick.length >= count) return panelPick
+      if (wuxingActive) return fillRemainingFromRange(new Set(panelPick), count, 16)
+      return mergeNumbers(panelPick, blueWeightMap, 16, count, killedBlue)
     }
     if (wuxingActive) {
       if (useFixed && fixedBlue.length > 0) {
@@ -805,13 +832,7 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
     const unique = new Set<number>(fixed)
 
     // 面板方法候选优先（仅主区 33/35；后区走 blueCandidates，不注入主区候选）
-    const isMainZone = range === 33 || range === 35
-    if (isMainZone && panelSource?.candidates && panelSource.candidates.length > 0) {
-      for (const n of panelSource.candidates) {
-        if (unique.size >= target) break
-        if (n >= 1 && n <= range && !unique.has(n)) unique.add(n)
-      }
-    }
+    injectPanelMainCandidates(unique, panelSource, range, target)
 
     if (engineDLT?.hasSelect && engineDLT.candidates.length > 0) {
       const needFromCandidates = target - unique.size
@@ -869,23 +890,11 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
 
   const generateBack = (count: number, useFixed: boolean) => {
     // 面板后区候选优先；不足时回落既有路径补齐（固定后区不重复）
-    const panelBlue = panelSource?.blueCandidates
-    if (panelBlue && panelBlue.length > 0) {
-      const picked = new Set<number>(useFixed ? fixedBack : [])
-      for (const n of panelBlue) {
-        if (picked.size >= count) break
-        if (n >= 1 && n <= 12) picked.add(n)
-      }
-      if (picked.size >= count) {
-        return Array.from(picked).slice(0, count).sort((a, b) => a - b)
-      }
-      if (wuxingActive) {
-        const pool = Array.from({ length: 12 }, (_, i) => i + 1).filter(n => !picked.has(n))
-        const extra = getRandomNumsFromPool(pool, count - picked.size)
-        extra.forEach(n => picked.add(n))
-        return Array.from(picked).sort((a, b) => a - b)
-      }
-      return mergeNumbers(Array.from(picked), backWeightMap, 12, count, killedBack)
+    const panelPick = pickFromPanelBlue(panelSource, useFixed ? fixedBack : [], count, 12)
+    if (panelPick) {
+      if (panelPick.length >= count) return panelPick
+      if (wuxingActive) return fillRemainingFromRange(new Set(panelPick), count, 12)
+      return mergeNumbers(panelPick, backWeightMap, 12, count, killedBack)
     }
     if (wuxingActive) {
       if (useFixed && fixedBack.length > 0) {
