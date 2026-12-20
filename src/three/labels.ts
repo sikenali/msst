@@ -2,7 +2,13 @@
  * 号码标签 —— 用 CanvasTexture 生成精灵(Sprite)，避免依赖外部字体/模型。
  * 在深色球体上方悬浮显示 01..33 或说明文字。
  */
-import * as THREE from 'three'
+import {
+  CanvasTexture,
+  LinearFilter,
+  SRGBColorSpace,
+  Sprite,
+  SpriteMaterial,
+} from 'three'
 
 const FONT = '"JetBrains Mono", "Noto Sans SC", monospace'
 
@@ -17,7 +23,7 @@ export interface LabelOptions {
 export function makeTextSprite(
   text: string,
   { size = 128, color = '#e8e6e3', bg = 'rgba(0,0,0,0)', bold = false }: LabelOptions = {},
-): THREE.Sprite {
+): Sprite {
   const pad = 8
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')!
@@ -38,13 +44,13 @@ export function makeTextSprite(
   c2.fillStyle = color
   c2.fillText(text, w / 2, h / 2 + size * 0.05)
 
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.minFilter = THREE.LinearFilter
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.minFilter = LinearFilter
   texture.generateMipmaps = false
 
-  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false })
-  const sprite = new THREE.Sprite(material)
+  const material = new SpriteMaterial({ map: texture, transparent: true, depthWrite: false })
+  const sprite = new Sprite(material)
   const scale = 0.01
   sprite.scale.set(w * scale, h * scale, 1)
   return sprite
