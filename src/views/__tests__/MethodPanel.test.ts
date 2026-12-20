@@ -81,9 +81,41 @@ describe('MethodPanel', () => {
     expect(w.findAll('.method-item').length).toBe(methodPanelMethods.length)
   })
 
-  it('renders methods in methodPanelMethods array order', () => {
+  it('renders one group per category, each group in array order', () => {
     const w = open()
-    expect(titles(w)).toEqual(methodPanelMethods.map((m) => m.title))
+    const headers = w.findAll('.method-group').map((g) => g.find('.group-head').text())
+    // (a) 分组顺序 == 类别首次出现顺序
+    expect(headers).toEqual(derivedCategories().map((c) => `▸${c}类`))
+
+    const groupTitles = w.findAll('.method-group').map((g) =>
+      g.findAll('.method-title').map((t) => t.text()),
+    )
+    const groupNos = w.findAll('.method-group').map((g) =>
+      g.findAll('.method-no').map((n) => n.text()),
+    )
+
+    // (b) 组内方法顺序 == methodPanelMethods 中该类别的数组顺序（标题可重名，故去重看 no）
+    for (const [i, category] of derivedCategories().entries()) {
+      expect(groupTitles[i]).toEqual(inCategory(category).map((m) => m.title))
+      expect(new Set(groupNos[i]).size).toBe(groupNos[i].length)
+    }
+
+    // (c) 全部方法恰好各出现一次：按 no 多重集相同（无遗漏、无重复），
+    //     不比较跨组顺序——合并同类别必然打乱数组顺序（如 #139 并入图阵幻方 #6 之后）。
+    expect([...groupNos.flat()].sort()).toEqual(methodPanelMethods.map((m) => `#${m.no}`).sort())
+    expect([...groupTitles.flat()].sort()).toEqual(methodPanelMethods.map((m) => m.title).sort())
+
+    // (d) 图阵幻方合并为单组：方法 6 与 existing-五行七列杀号
+    const dltGroup = w
+      .findAll('.method-group')
+      .find((g) => g.find('.group-head').text().includes('图阵幻方'))!
+    const dltIds = dltGroup.findAll('.method-no').map((n) => n.text())
+    expect(dltIds).toEqual(
+      methodPanelMethods
+        .filter((m) => m.category === '图阵幻方')
+        .map((m) => `#${m.no}`),
+    )
+    expect(dltIds.length).toBe(2)
   })
 
   it('renders a category tab for each category in first-appearance order', () => {

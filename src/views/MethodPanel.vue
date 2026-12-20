@@ -24,12 +24,7 @@ const selectedMethod = computed<MethodModule>(
   () => methodPanelMethods.find((m) => m.id === selectedId.value) ?? methodPanelMethods[0],
 )
 
-/**
- * 类别顺序 = methodPanelMethods 中类别首次出现的顺序（数组顺序即列表顺序）。
- * 用于选项卡；分组则按「数组内连续段」切分，确保左侧列表展平后与数组顺序逐项一致。
- * 注：现有数据中「图阵幻方」出现在方法 6 与 existing-五行七列杀号（数组末尾前）两段，
- * 故该类别会出现两个分组——这是满足“数组顺序即列表顺序”的必然结果。
- */
+/** 类别顺序 = methodPanelMethods 中类别首次出现的顺序；用于选项卡与分组。 */
 const categories = computed<string[]>(() => {
   const seen: string[] = []
   for (const method of methodPanelMethods) {
@@ -38,21 +33,18 @@ const categories = computed<string[]>(() => {
   return seen
 })
 
-/** 当前类别筛选；未选类别时展示全部分组。分组 = 数组内同类别连续段，展平后严格等于数组顺序。 */
-const visibleGroups = computed(() => {
-  const groups: { category: string; methods: MethodModule[]; showLabel: boolean }[] = []
-  for (const method of methodPanelMethods) {
-    const last = groups[groups.length - 1]
-    if (last && last.category === method.category) {
-      last.methods.push(method)
-    } else {
-      // 类别不连续时（如上文的图阵幻方）另起一段，且不重复显示组名
-      const continued = groups.some((g) => g.category === method.category)
-      groups.push({ category: method.category, methods: [method], showLabel: !continued })
-    }
-  }
-  return groups.filter((g) => !activeCategory.value || g.category === activeCategory.value)
-})
+/**
+ * 每个类别合并为唯一分组（跨数组段合并，如「图阵幻方」同时含方法 6 与 existing-五行七列杀号）；
+ * 分组顺序 = 首次出现顺序，组内方法顺序 = methodPanelMethods 数组顺序。
+ */
+const visibleGroups = computed(() =>
+  categories.value
+    .filter((category) => !activeCategory.value || category === activeCategory.value)
+    .map((category) => ({
+      category,
+      methods: methodPanelMethods.filter((m) => m.category === category),
+    })),
+)
 
 const isApplicable = computed(() => selectedMethod.value.appliesTo.includes(lotteryType.value))
 const exclusiveLabel = computed(() =>
@@ -162,12 +154,8 @@ function resetView() {
     <!-- 主区：左列表 + 右图/规则/开关 -->
     <main class="main-area">
       <aside class="method-list" aria-label="方法列表">
-        <section
-          v-for="group in visibleGroups"
-          :key="`${group.category}-${group.methods[0].id}`"
-          class="method-group"
-        >
-          <h3 v-if="group.showLabel" class="group-head">▸{{ group.category }}类</h3>
+        <section v-for="group in visibleGroups" :key="group.category" class="method-group">
+          <h3 class="group-head">▸{{ group.category }}类</h3>
           <button
             v-for="method in group.methods"
             :key="method.id"
