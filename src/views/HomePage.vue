@@ -492,7 +492,7 @@ function getTabContent(index: number) {
                 v-model="userRedNumbers"
                 :lottery-type="lotteryType"
                 :total-numbers="lotteryType === 'ssq' ? 33 : 35"
-                :max-count="lotteryType === 'ssq' ? 6 : 5"
+                :max-count="redCount"
                 @select="setRedNumbers"
               />
             </div>
@@ -502,7 +502,7 @@ function getTabContent(index: number) {
                 v-model="userBlueNumbers"
                 :lottery-type="lotteryType"
                 :total-numbers="lotteryType === 'ssq' ? 16 : 12"
-                :max-count="lotteryType === 'ssq' ? 1 : 2"
+                :max-count="blueCount"
                 @select="setBlueNumbers"
               />
             </div>
@@ -589,7 +589,7 @@ function getTabContent(index: number) {
               v-model="userRedNumbers"
               :lottery-type="lotteryType"
               :total-numbers="lotteryType === 'ssq' ? 33 : 35"
-              :max-count="lotteryType === 'ssq' ? 6 : 5"
+              :max-count="redCount"
               @select="setRedNumbers"
             />
           </template>
@@ -599,7 +599,7 @@ function getTabContent(index: number) {
               v-model="userBlueNumbers"
               :lottery-type="lotteryType"
               :total-numbers="lotteryType === 'ssq' ? 16 : 12"
-              :max-count="lotteryType === 'ssq' ? 1 : 2"
+              :max-count="blueCount"
               @select="setBlueNumbers"
             />
           </template>
