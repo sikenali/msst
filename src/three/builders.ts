@@ -1,11 +1,31 @@
 /**
  * 选号方法图阵 —— 各方法的 three.js 场景构建器
  *
- * 每个 buildXxx(parent) 将一组 Mesh/Sprite 挂到 parent(THREE.Group) 下。
+ * 每个 buildXxx(parent) 将一组 Mesh/Sprite 挂到 parent(Group) 下。
  * 统一约定：布局铺在 XZ 平面（y=0），球体中心略高于平面，号码标签悬浮球顶。
  * 颜色与项目 JADE & INK 主题一致；质数/重点号用鎏金+自发光（配合 bloom 泛光）。
  */
-import * as THREE from 'three'
+import {
+  AdditiveBlending,
+  BufferGeometry,
+  CatmullRomCurve3,
+  CircleGeometry,
+  Color,
+  CylinderGeometry,
+  Group,
+  Line,
+  LineBasicMaterial,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  NormalBlending,
+  RingGeometry,
+  ShaderMaterial,
+  SphereGeometry,
+  Sprite,
+  TubeGeometry,
+  Vector3,
+} from 'three'
 import {
   THEME,
   PRIMES,
@@ -37,18 +57,18 @@ export interface BallOpts {
 }
 
 /** 在 (x,z) 放一个球体 + 头顶号码标签 */
-export function addBall(parent: THREE.Group, x: number, z: number, n: number, opts: BallOpts = {}): THREE.Mesh {
+export function addBall(parent: Group, x: number, z: number, n: number, opts: BallOpts = {}): Mesh {
   const r = opts.r ?? 0.34
   const color = opts.color ?? THEME.jade
   const emissive = opts.emissive ?? 0x000000
-  const mat = new THREE.MeshStandardMaterial({
+  const mat = new MeshStandardMaterial({
     color,
     metalness: opts.metalness ?? 0.25,
     roughness: opts.roughness ?? 0.35,
     emissive,
     emissiveIntensity: opts.emissiveIntensity ?? 0,
   })
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), mat)
+  const mesh = new Mesh(new SphereGeometry(r, 32, 20), mat)
   mesh.position.set(x, r, z)
   mesh.castShadow = true
   mesh.receiveShadow = true
@@ -67,13 +87,13 @@ export function addBall(parent: THREE.Group, x: number, z: number, n: number, op
 }
 
 /** 平面上的光斑（径向渐隐 ShaderMaterial，加色混合）—— 用于高亮号底部辉光 */
-export function addHalo(parent: THREE.Group, x: number, z: number, color: number, radius = 0.55, opacity = 0.14): THREE.Mesh {
-  const geo = new THREE.CircleGeometry(radius, 40)
-  const mat = new THREE.ShaderMaterial({
+export function addHalo(parent: Group, x: number, z: number, color: number, radius = 0.55, opacity = 0.14): Mesh {
+  const geo = new CircleGeometry(radius, 40)
+  const mat = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending,
-    uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity } },
+    blending: NormalBlending,
+    uniforms: { uColor: { value: new Color(color) }, uOpacity: { value: opacity } },
     vertexShader: `
       varying vec2 vUv;
       void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
@@ -87,7 +107,7 @@ export function addHalo(parent: THREE.Group, x: number, z: number, color: number
       }
     `,
   })
-  const mesh = new THREE.Mesh(geo, mat)
+  const mesh = new Mesh(geo, mat)
   mesh.rotation.x = -Math.PI / 2
   mesh.position.set(x, 0.02, z)
   parent.add(mesh)
@@ -95,17 +115,17 @@ export function addHalo(parent: THREE.Group, x: number, z: number, color: number
 }
 
 /** 高斯光环（半径带发光的 ShaderMaterial 圆环）—— 幻圆/轴线用 */
-export function addGlowRing(parent: THREE.Group, radius: number, color: number, opts: { width?: number; opacity?: number } = {}): THREE.Mesh {
+export function addGlowRing(parent: Group, radius: number, color: number, opts: { width?: number; opacity?: number } = {}): Mesh {
   const width = opts.width ?? 0.12
   const opacity = opts.opacity ?? 0.55
   const size = radius + width * 2
-  const geo = new THREE.CircleGeometry(size, 64)
-  const mat = new THREE.ShaderMaterial({
+  const geo = new CircleGeometry(size, 64)
+  const mat = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    blending: THREE.NormalBlending,
+    blending: NormalBlending,
     uniforms: {
-      uColor: { value: new THREE.Color(color) },
+      uColor: { value: new Color(color) },
       uRadius: { value: radius / size },
       uWidth: { value: width / size },
       uOpacity: { value: opacity },
@@ -123,7 +143,7 @@ export function addGlowRing(parent: THREE.Group, radius: number, color: number, 
       }
     `,
   })
-  const mesh = new THREE.Mesh(geo, mat)
+  const mesh = new Mesh(geo, mat)
   mesh.rotation.x = -Math.PI / 2
   mesh.position.y = 0.015
   parent.add(mesh)
@@ -131,26 +151,26 @@ export function addGlowRing(parent: THREE.Group, radius: number, color: number, 
 }
 
 /** 两点之间的细圆柱（轴线/连线，比 Line 更稳定可见） */
-export function addBar(parent: THREE.Group, a: THREE.Vector3, b: THREE.Vector3, color: number, thickness = 0.035, emissive = 0.25): THREE.Mesh {
-  const dir = new THREE.Vector3().subVectors(b, a)
+export function addBar(parent: Group, a: Vector3, b: Vector3, color: number, thickness = 0.035, emissive = 0.25): Mesh {
+  const dir = new Vector3().subVectors(b, a)
   const len = dir.length()
-  const geo = new THREE.CylinderGeometry(thickness, thickness, len, 10)
-  const mat = new THREE.MeshStandardMaterial({
+  const geo = new CylinderGeometry(thickness, thickness, len, 10)
+  const mat = new MeshStandardMaterial({
     color,
     metalness: 0.3,
     roughness: 0.5,
     emissive: color,
     emissiveIntensity: emissive,
   })
-  const mesh = new THREE.Mesh(geo, mat)
+  const mesh = new Mesh(geo, mat)
   mesh.position.copy(a).add(b).multiplyScalar(0.5)
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())
+  mesh.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dir.normalize())
   parent.add(mesh)
   return mesh
 }
 
 /** 平面上的文字说明（标题/轴名/和值） */
-export function addFlatLabel(parent: THREE.Group, text: string, x: number, z: number, opts: { color?: string; size?: number; y?: number } = {}): THREE.Sprite {
+export function addFlatLabel(parent: Group, text: string, x: number, z: number, opts: { color?: string; size?: number; y?: number } = {}): Sprite {
   const s = makeTextSprite(text, { color: opts.color ?? '#9492a0', size: opts.size ?? 64, bold: true })
   s.position.set(x, opts.y ?? 0.5, z)
   s.scale.multiplyScalar(0.72)
@@ -159,20 +179,20 @@ export function addFlatLabel(parent: THREE.Group, text: string, x: number, z: nu
 }
 
 /** 底部平台 + 网格 + 中心基准 */
-export function addPlatform(parent: THREE.Group, radius = 5.4): void {
-  const disc = new THREE.Mesh(
-    new THREE.CircleGeometry(radius, 64),
-    new THREE.MeshStandardMaterial({ color: THEME.surface, metalness: 0.1, roughness: 0.9 }),
+export function addPlatform(parent: Group, radius = 5.4): void {
+  const disc = new Mesh(
+    new CircleGeometry(radius, 64),
+    new MeshStandardMaterial({ color: THEME.surface, metalness: 0.1, roughness: 0.9 }),
   )
   disc.rotation.x = -Math.PI / 2
   disc.position.y = -0.02
   disc.receiveShadow = true
   parent.add(disc)
 
-  const ringGeo = new THREE.RingGeometry(radius - 0.06, radius, 64)
-  const rim = new THREE.Mesh(
+  const ringGeo = new RingGeometry(radius - 0.06, radius, 64)
+  const rim = new Mesh(
     ringGeo,
-    new THREE.MeshStandardMaterial({ color: THEME.gold, metalness: 0.6, roughness: 0.4, emissive: THEME.gold, emissiveIntensity: 0.25 }),
+    new MeshStandardMaterial({ color: THEME.gold, metalness: 0.6, roughness: 0.4, emissive: THEME.gold, emissiveIntensity: 0.25 }),
   )
   rim.rotation.x = -Math.PI / 2
   rim.position.y = 0.001
@@ -182,22 +202,22 @@ export function addPlatform(parent: THREE.Group, radius = 5.4): void {
   const step = 1
   const half = Math.floor(radius)
   for (let i = -half; i <= half; i += step) {
-    addBar(parent, new THREE.Vector3(i, 0.004, -radius), new THREE.Vector3(i, 0.004, radius), THEME.border, 0.012, 0)
-    addBar(parent, new THREE.Vector3(-radius, 0.004, i), new THREE.Vector3(radius, 0.004, i), THEME.border, 0.012, 0)
+    addBar(parent, new Vector3(i, 0.004, -radius), new Vector3(i, 0.004, radius), THEME.border, 0.012, 0)
+    addBar(parent, new Vector3(-radius, 0.004, i), new Vector3(radius, 0.004, i), THEME.border, 0.012, 0)
   }
 }
 
 // ────────────────────────── 各方法构建器 ──────────────────────────
 
 /** #11 质合数螺旋 —— 阿基米德三层螺旋，质数鎏金 / 合数青玉 */
-export function buildPrimeComposite(parent: THREE.Group): void {
+export function buildPrimeComposite(parent: Group): void {
   addPlatform(parent, 5.9)
   const pts = primeCompositeSpiral()
-  const curvePts: THREE.Vector3[] = []
+  const curvePts: Vector3[] = []
   for (const p of pts) {
     const x = Math.cos(p.angle) * p.radius
     const z = Math.sin(p.angle) * p.radius
-    curvePts.push(new THREE.Vector3(x, 0.06, z))
+    curvePts.push(new Vector3(x, 0.06, z))
     const isPrime = p.isPrime
     addBall(parent, x, z, p.n, {
       color: isPrime ? THEME.gold : THEME.jade,
@@ -209,9 +229,9 @@ export function buildPrimeComposite(parent: THREE.Group): void {
     if (isPrime) addHalo(parent, x, z, THEME.gold, 0.5, 0.28)
   }
   // 螺旋引导线
-  const line = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(curvePts),
-    new THREE.LineBasicMaterial({ color: THEME.goldDim, transparent: true, opacity: 0.5 }),
+  const line = new Line(
+    new BufferGeometry().setFromPoints(curvePts),
+    new LineBasicMaterial({ color: THEME.goldDim, transparent: true, opacity: 0.5 }),
   )
   parent.add(line)
   // 层圈边界环（01-09 / 10-22 / 23-33 的分界半径）
@@ -220,7 +240,7 @@ export function buildPrimeComposite(parent: THREE.Group): void {
 }
 
 /** #12 乌拉姆螺旋 —— 1-33 方阵螺旋，11 个质数鎏金高亮 */
-export function buildUlam(parent: THREE.Group): void {
+export function buildUlam(parent: Group): void {
   const pts = ulamSpiral(33)
   const cell = 1.16
   // 网格范围 x:-2..3, y:-2..3
@@ -237,11 +257,11 @@ export function buildUlam(parent: THREE.Group): void {
   // 网格底板
   for (let gx = 0; gx <= maxX - minX + 1; gx++) {
     const x = (minX - 0.5 + gx) * cell
-    addBar(parent, new THREE.Vector3(x, 0.02, (minY - 0.5) * cell), new THREE.Vector3(x, 0.02, (maxY + 0.5) * cell), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(x, 0.02, (minY - 0.5) * cell), new Vector3(x, 0.02, (maxY + 0.5) * cell), THEME.border, 0.02, 0)
   }
   for (let gy = 0; gy <= maxY - minY + 1; gy++) {
     const z = (minY - 0.5 + gy) * cell
-    addBar(parent, new THREE.Vector3((minX - 0.5) * cell, 0.02, z), new THREE.Vector3((maxX + 0.5) * cell, 0.02, z), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3((minX - 0.5) * cell, 0.02, z), new Vector3((maxX + 0.5) * cell, 0.02, z), THEME.border, 0.02, 0)
   }
 
   for (const p of pts) {
@@ -260,16 +280,16 @@ export function buildUlam(parent: THREE.Group): void {
     if (isPrime) addHalo(parent, x, z, THEME.gold, 0.52, 0.3)
   }
   // 对角引导（质数斜线聚集）
-  const d1a = new THREE.Vector3((minX - 0.5) * cell, 0.03, (minY - 0.5) * cell)
-  const d1b = new THREE.Vector3((maxX + 0.5) * cell, 0.03, (maxY + 0.5) * cell)
-  const d2a = new THREE.Vector3((minX - 0.5) * cell, 0.03, (maxY + 0.5) * cell)
-  const d2b = new THREE.Vector3((maxX + 0.5) * cell, 0.03, (minY - 0.5) * cell)
+  const d1a = new Vector3((minX - 0.5) * cell, 0.03, (minY - 0.5) * cell)
+  const d1b = new Vector3((maxX + 0.5) * cell, 0.03, (maxY + 0.5) * cell)
+  const d2a = new Vector3((minX - 0.5) * cell, 0.03, (maxY + 0.5) * cell)
+  const d2b = new Vector3((maxX + 0.5) * cell, 0.03, (minY - 0.5) * cell)
   addBar(parent, d1a, d1b, THEME.goldDim, 0.025, 0.3)
   addBar(parent, d2a, d2b, THEME.goldDim, 0.025, 0.3)
 }
 
 /** #13 麒麟四幻图 —— 4×4 幻阵（每行/列/对角 = 34），按位置类着色 */
-export function buildQilin(parent: THREE.Group): void {
+export function buildQilin(parent: Group): void {
   const grid = [
     [4, 9, 5, 16],
     [14, 7, 11, 2],
@@ -283,8 +303,8 @@ export function buildQilin(parent: THREE.Group): void {
   // 网格
   for (let i = 0; i <= 4; i++) {
     const o = (i - 2) * cell
-    addBar(parent, new THREE.Vector3(o, 0.02, -span / 2 - 0.3), new THREE.Vector3(o, 0.02, span / 2 + 0.3), THEME.border, 0.02, 0)
-    addBar(parent, new THREE.Vector3(-span / 2 - 0.3, 0.02, o), new THREE.Vector3(span / 2 + 0.3, 0.02, o), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(o, 0.02, -span / 2 - 0.3), new Vector3(o, 0.02, span / 2 + 0.3), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(-span / 2 - 0.3, 0.02, o), new Vector3(span / 2 + 0.3, 0.02, o), THEME.border, 0.02, 0)
   }
 
   const posColor: Record<string, number> = {
@@ -320,19 +340,19 @@ export function buildQilin(parent: THREE.Group): void {
   const lineColor = THEME.goldDim
   for (let i = 0; i < 4; i++) {
     const z = (i - 1.5) * cell
-    addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.03, z), new THREE.Vector3(span / 2 + 0.55, 0.03, z), lineColor, 0.02, 0.2)
+    addBar(parent, new Vector3(-span / 2 - 0.55, 0.03, z), new Vector3(span / 2 + 0.55, 0.03, z), lineColor, 0.02, 0.2)
     addFlatLabel(parent, '34', span / 2 + 0.62, z, { color: '#8a7535', size: 48 })
     const x = (i - 1.5) * cell
-    addBar(parent, new THREE.Vector3(x, 0.03, -span / 2 - 0.55), new THREE.Vector3(x, 0.03, span / 2 + 0.55), lineColor, 0.02, 0.2)
+    addBar(parent, new Vector3(x, 0.03, -span / 2 - 0.55), new Vector3(x, 0.03, span / 2 + 0.55), lineColor, 0.02, 0.2)
     addFlatLabel(parent, '34', x, span / 2 + 0.62, { color: '#8a7535', size: 48 })
   }
   // 两对角线
-  addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.03, -span / 2 - 0.55), new THREE.Vector3(span / 2 + 0.55, 0.03, span / 2 + 0.55), THEME.vermillionDim, 0.025, 0.25)
-  addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.03, span / 2 + 0.55), new THREE.Vector3(span / 2 + 0.55, 0.03, -span / 2 - 0.55), THEME.vermillionDim, 0.025, 0.25)
+  addBar(parent, new Vector3(-span / 2 - 0.55, 0.03, -span / 2 - 0.55), new Vector3(span / 2 + 0.55, 0.03, span / 2 + 0.55), THEME.vermillionDim, 0.025, 0.25)
+  addBar(parent, new Vector3(-span / 2 - 0.55, 0.03, span / 2 + 0.55), new Vector3(span / 2 + 0.55, 0.03, -span / 2 - 0.55), THEME.vermillionDim, 0.025, 0.25)
 }
 
 /** #14 4×4 矩阵选蓝 —— 顺序矩阵 + 位置类着色 + 最终 3 候选 */
-export function buildMatrixBlue(parent: THREE.Group): void {
+export function buildMatrixBlue(parent: Group): void {
   const grid = [
     [1, 2, 3, 4],
     [5, 6, 7, 8],
@@ -346,8 +366,8 @@ export function buildMatrixBlue(parent: THREE.Group): void {
 
   for (let i = 0; i <= 4; i++) {
     const o = (i - 2) * cell
-    addBar(parent, new THREE.Vector3(o, 0.02, -span / 2 - 0.3), new THREE.Vector3(o, 0.02, span / 2 + 0.3), THEME.border, 0.02, 0)
-    addBar(parent, new THREE.Vector3(-span / 2 - 0.3, 0.02, o), new THREE.Vector3(span / 2 + 0.3, 0.02, o), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(o, 0.02, -span / 2 - 0.3), new Vector3(o, 0.02, span / 2 + 0.3), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(-span / 2 - 0.3, 0.02, o), new Vector3(span / 2 + 0.3, 0.02, o), THEME.border, 0.02, 0)
   }
 
   for (let row = 0; row < 4; row++) {
@@ -377,9 +397,9 @@ export function buildMatrixBlue(parent: THREE.Group): void {
     const col = (n - 1) % 4
     const x = (col - 1.5) * cell
     const z = (row - 1.5) * cell
-    const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.05, 0.05, 1.6, 10, 1, true),
-      new THREE.MeshBasicMaterial({ color: THEME.gold, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }),
+    const beam = new Mesh(
+      new CylinderGeometry(0.05, 0.05, 1.6, 10, 1, true),
+      new MeshBasicMaterial({ color: THEME.gold, transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }),
     )
     beam.position.set(x, 0.9, z)
     parent.add(beam)
@@ -387,7 +407,7 @@ export function buildMatrixBlue(parent: THREE.Group): void {
 }
 
 /** #15 攒九图（杨辉幻圆）—— 中心 9，4 环 + 四轴，环/轴和值恒 138 */
-export function buildYanghui(parent: THREE.Group): void {
+export function buildYanghui(parent: Group): void {
   const rings = YANGHUI_RINGS
   const radii = [1.25, 2.05, 2.85, 3.65]
   const center = 9
@@ -428,7 +448,7 @@ export function buildYanghui(parent: THREE.Group): void {
     const angle = (d / 4) * Math.PI * 2
     const x = Math.cos(angle)
     const z = Math.sin(angle)
-    addBar(parent, new THREE.Vector3(-x * 4.4, 0.03, -z * 4.4), new THREE.Vector3(x * 4.4, 0.03, z * 4.4), THEME.goldDim, 0.02, 0.2)
+    addBar(parent, new Vector3(-x * 4.4, 0.03, -z * 4.4), new Vector3(x * 4.4, 0.03, z * 4.4), THEME.goldDim, 0.02, 0.2)
     // 轴线两端：轴名 + 和值（分开放置避免重叠）
     addFlatLabel(parent, '轴138', x * 4.55, z * 4.55, { color: '#8a7535', size: 40 })
     addFlatLabel(parent, YANGHUI_AXES[d], x * 4.55, z * 4.55 + 0.5, { color: '#5ddb92', size: 42 })
@@ -436,7 +456,7 @@ export function buildYanghui(parent: THREE.Group): void {
 }
 
 /** #16 九宫归位 —— 洛书九宫，33 红分 9 宫，示例 6 红分散 */
-export function buildNinePalaces(parent: THREE.Group): void {
+export function buildNinePalaces(parent: Group): void {
   const cell = 2.0
   const ext = 1.5 * cell
   const example = [3, 7, 14, 19, 27, 32] // 落在宫 1,2,4,5,8,9
@@ -445,8 +465,8 @@ export function buildNinePalaces(parent: THREE.Group): void {
   // 九宫框（4 条竖 + 4 条横，围出 3×3）
   for (let i = 0; i <= 3; i++) {
     const o = (i - 1.5) * cell
-    addBar(parent, new THREE.Vector3(o, 0.03, -ext), new THREE.Vector3(o, 0.03, ext), THEME.border, 0.03, 0)
-    addBar(parent, new THREE.Vector3(-ext, 0.03, o), new THREE.Vector3(ext, 0.03, o), THEME.border, 0.03, 0)
+    addBar(parent, new Vector3(o, 0.03, -ext), new Vector3(o, 0.03, ext), THEME.border, 0.03, 0)
+    addBar(parent, new Vector3(-ext, 0.03, o), new Vector3(ext, 0.03, o), THEME.border, 0.03, 0)
   }
 
   for (const slot of LUOSHU_GRID) {
@@ -481,7 +501,7 @@ export function buildNinePalaces(parent: THREE.Group): void {
 }
 
 /** #17 四种幻圆图 —— 中心 1/17/33/9 四张幻圆，示例对位码高亮 */
-export function buildFourCircles(parent: THREE.Group): void {
+export function buildFourCircles(parent: Group): void {
   // 四个子图（中心，对位和值）
   const circles: { center: number; pairSum: number; rings: number[][]; note?: string }[] = [
     {
@@ -532,7 +552,7 @@ export function buildFourCircles(parent: THREE.Group): void {
     const ox = (c % 2 === 0 ? -1 : 1) * (spacing / 2)
     const oz = (c < 2 ? -1 : 1) * (spacing / 2)
 
-    const sub = new THREE.Group()
+    const sub = new Group()
     sub.position.set(ox, 0, oz)
     parent.add(sub)
 
@@ -571,8 +591,8 @@ export function buildFourCircles(parent: THREE.Group): void {
     const exR = radii[1]
     const a1 = 0
     const a2 = 4
-    const p1 = new THREE.Vector3(Math.cos((a1 / 8) * Math.PI * 2) * exR, 0.05, Math.sin((a1 / 8) * Math.PI * 2) * exR)
-    const p2 = new THREE.Vector3(Math.cos((a2 / 8) * Math.PI * 2) * exR, 0.05, Math.sin((a2 / 8) * Math.PI * 2) * exR)
+    const p1 = new Vector3(Math.cos((a1 / 8) * Math.PI * 2) * exR, 0.05, Math.sin((a1 / 8) * Math.PI * 2) * exR)
+    const p2 = new Vector3(Math.cos((a2 / 8) * Math.PI * 2) * exR, 0.05, Math.sin((a2 / 8) * Math.PI * 2) * exR)
     addBar(sub, p1, p2, THEME.vermillion, 0.028, 0.55)
     const n1 = spec.rings[1][a1]
     const n2 = spec.rings[1][a2]
@@ -589,24 +609,24 @@ export function buildFourCircles(parent: THREE.Group): void {
 // ────────────────────────── 螺旋类方法（#23 黄金分割 / #25 斐波那契） ──────────────────────────
 
 /** 沿曲线点列铺设管体（螺旋/弧线用，比 Line 更稳定可见） */
-export function addCurve(parent: THREE.Group, pts: THREE.Vector3[], color: number, opts: { radius?: number; emissive?: number } = {}): THREE.Mesh {
-  const curve = new THREE.CatmullRomCurve3(pts)
-  const geo = new THREE.TubeGeometry(curve, Math.min(Math.max(pts.length, 16), 480), opts.radius ?? 0.05, 10, false)
-  const mat = new THREE.MeshStandardMaterial({
+export function addCurve(parent: Group, pts: Vector3[], color: number, opts: { radius?: number; emissive?: number } = {}): Mesh {
+  const curve = new CatmullRomCurve3(pts)
+  const geo = new TubeGeometry(curve, Math.min(Math.max(pts.length, 16), 480), opts.radius ?? 0.05, 10, false)
+  const mat = new MeshStandardMaterial({
     color,
     metalness: 0.35,
     roughness: 0.4,
     emissive: color,
     emissiveIntensity: opts.emissive ?? 0.45,
   })
-  const mesh = new THREE.Mesh(geo, mat)
+  const mesh = new Mesh(geo, mat)
   mesh.castShadow = true
   parent.add(mesh)
   return mesh
 }
 
 /** #23 0.618 黄金分割选号法 —— 黄金对数螺线，按 0.382/0.618 切红球三区 */
-export function buildGoldenSpiral(parent: THREE.Group): void {
+export function buildGoldenSpiral(parent: Group): void {
   addPlatform(parent, 5.3)
   const PHI = 1.618
   const b = Math.log(PHI) / (Math.PI / 2) // ≈0.30635
@@ -614,11 +634,11 @@ export function buildGoldenSpiral(parent: THREE.Group): void {
   const rMax = 4.7
   const a = rMax / Math.exp(b * T)
   const N = 520
-  const raw: THREE.Vector3[] = []
+  const raw: Vector3[] = []
   for (let i = 0; i <= N; i++) {
     const t = (i / N) * T
     const r = a * Math.exp(b * t)
-    raw.push(new THREE.Vector3(Math.cos(t) * r, 0.02, Math.sin(t) * r))
+    raw.push(new Vector3(Math.cos(t) * r, 0.02, Math.sin(t) * r))
   }
 
   // 弧长归一化，按 0.382 / 0.618 切三段
@@ -645,24 +665,24 @@ export function buildGoldenSpiral(parent: THREE.Group): void {
 }
 
 /** #25 斐波那契数列选号法 —— 斐波那契四分之一圆弧螺旋（2/3/5/8/13/21/34） */
-export function buildFibonacci(parent: THREE.Group): void {
+export function buildFibonacci(parent: Group): void {
   addPlatform(parent, 5.3)
   const sizes = [2, 3, 5, 8, 13, 21, 34]
   // 各弧中心与起始角（度），手工推导保证首尾相切连续
   const centers: [number, number][] = [[0, 0], [0, -1], [2, -1], [2, 2], [-3, 2], [-3, -6], [10, -6]]
   const starts = [0, 90, 180, 270, 360, 450, 540]
 
-  const all: THREE.Vector3[] = []
-  const junctions: { p: THREE.Vector3; k: number }[] = []
-  const rawArcs: THREE.Vector3[][] = []
+  const all: Vector3[] = []
+  const junctions: { p: Vector3; k: number }[] = []
+  const rawArcs: Vector3[][] = []
   for (let k = 0; k < sizes.length; k++) {
     const r = sizes[k]
     const [cx, cz] = centers[k]
     const a0 = (starts[k] * Math.PI) / 180
-    const pts: THREE.Vector3[] = []
+    const pts: Vector3[] = []
     for (let s = 0; s <= 26; s++) {
       const a = a0 + (s / 26) * (Math.PI / 2)
-      pts.push(new THREE.Vector3(cx + Math.cos(a) * r, 0.02, cz + Math.sin(a) * r))
+      pts.push(new Vector3(cx + Math.cos(a) * r, 0.02, cz + Math.sin(a) * r))
     }
     rawArcs.push(pts)
     all.push(...pts)
@@ -675,7 +695,7 @@ export function buildFibonacci(parent: THREE.Group): void {
   const cx0 = (minX + maxX) / 2, cz0 = (minZ + maxZ) / 2
   const span = Math.max(maxX - minX, maxZ - minZ)
   const scale = 9.0 / span
-  const T = (p: THREE.Vector3) => new THREE.Vector3((p.x - cx0) * scale, 0.02, (p.z - cz0) * scale)
+  const T = (p: Vector3) => new Vector3((p.x - cx0) * scale, 0.02, (p.z - cz0) * scale)
 
   const zoneColor = (k: number) => (k < 3 ? THEME.jade : k < 5 ? THEME.gold : THEME.vermillion)
   for (let k = 0; k < rawArcs.length; k++) {
@@ -702,7 +722,7 @@ export function buildFibonacci(parent: THREE.Group): void {
 // ────────────────────────── 剩余图阵（#6 五行七列 / #7 首尾和 34 / #18 龙头遗传） ──────────────────────────
 
 /** #6 五行七列图（大乐透前区）—— 35 号按五行分 5 行，7 列对应除 7 余数 */
-export function buildWuxingQilie(parent: THREE.Group): void {
+export function buildWuxingQilie(parent: Group): void {
   // 五行行：水 01-07、火 08-14、木 15-21、金 22-28、土 29-35
   const rows: { name: string; from: number; color: number; label: string }[] = [
     { name: '水', from: 1, color: THEME.blue, label: '#a8c4ec' },
@@ -722,11 +742,11 @@ export function buildWuxingQilie(parent: THREE.Group): void {
   // 网格（5 行 7 列）
   for (let c = 0; c <= 7; c++) {
     const x = (c - 3.5) * cell
-    addBar(parent, new THREE.Vector3(x, 0.02, -span / 2 - 0.55), new THREE.Vector3(x, 0.02, span / 2 + 0.55), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(x, 0.02, -span / 2 - 0.55), new Vector3(x, 0.02, span / 2 + 0.55), THEME.border, 0.02, 0)
   }
   for (let r = 0; r <= 5; r++) {
     const z = (r - 2.5) * rowGap
-    addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.02, z), new THREE.Vector3(span / 2 + 0.55, 0.02, z), THEME.border, 0.02, 0)
+    addBar(parent, new Vector3(-span / 2 - 0.55, 0.02, z), new Vector3(span / 2 + 0.55, 0.02, z), THEME.border, 0.02, 0)
   }
 
   for (let r = 0; r < rows.length; r++) {
@@ -752,7 +772,7 @@ export function buildWuxingQilie(parent: THREE.Group): void {
     }
     // 整行杀标记线
     if (r === killedRow) {
-      addBar(parent, new THREE.Vector3(-span / 2 - 0.8, 0.03, z), new THREE.Vector3(span / 2 + 0.8, 0.03, z), THEME.vermillionDim, 0.03, 0.4)
+      addBar(parent, new Vector3(-span / 2 - 0.8, 0.03, z), new Vector3(span / 2 + 0.8, 0.03, z), THEME.vermillionDim, 0.03, 0.4)
     }
   }
 
@@ -766,7 +786,7 @@ export function buildWuxingQilie(parent: THREE.Group): void {
 }
 
 /** #7 首尾和 34（中轴线法）—— 红球 01-33 以 17 为对称轴，01+33=…=16+18=34 */
-export function buildAxis34(parent: THREE.Group): void {
+export function buildAxis34(parent: Group): void {
   addPlatform(parent, 7.0)
   // 配对：1↔33 … 16↔18，中间 17 为轴心
   const pairs: [number, number][] = []
@@ -784,7 +804,7 @@ export function buildAxis34(parent: THREE.Group): void {
   const exampleMids = [11, 16, 22, 27]
 
   // 中央对称轴线（17 为轴心）
-  addBar(parent, new THREE.Vector3(0, 0.02, -midZ - 1.1), new THREE.Vector3(0, 0.02, midZ + 1.1), THEME.gold, 0.03, 0.4)
+  addBar(parent, new Vector3(0, 0.02, -midZ - 1.1), new Vector3(0, 0.02, midZ + 1.1), THEME.gold, 0.03, 0.4)
   addFlatLabel(parent, '对称轴 17', 0, midZ + 1.4, { color: '#e6c979', size: 42 })
 
   for (let i = 0; i < rows; i++) {
@@ -811,7 +831,7 @@ export function buildAxis34(parent: THREE.Group): void {
       r: isTail ? 0.42 : isMidH ? 0.36 : 0.28,
     })
     // 配对和值线（两端）
-    addBar(parent, new THREE.Vector3(-colGap, 0.025, z), new THREE.Vector3(colGap, 0.025, z), THEME.border, 0.012, 0)
+    addBar(parent, new Vector3(-colGap, 0.025, z), new Vector3(colGap, 0.025, z), THEME.border, 0.012, 0)
   }
 
   // 示例连线：龙头 06 → 凤尾 28
@@ -820,16 +840,16 @@ export function buildAxis34(parent: THREE.Group): void {
   const headZ = midZ - headRow * rowGap
   const tailZ = midZ - tailRow * rowGap
   addCurve(parent, [
-    new THREE.Vector3(-colGap, 0.04, headZ),
-    new THREE.Vector3(0, 0.04, (headZ + tailZ) / 2),
-    new THREE.Vector3(colGap, 0.04, tailZ),
+    new Vector3(-colGap, 0.04, headZ),
+    new Vector3(0, 0.04, (headZ + tailZ) / 2),
+    new Vector3(colGap, 0.04, tailZ),
   ], THEME.gold, { radius: 0.045, emissive: 0.6 })
 
   addFlatLabel(parent, '示例：龙头 06 → 凤尾 34-06=28 · 中间 11/16/22/27', 0, -6.2, { color: '#9492a0', size: 36 })
 }
 
 /** #18 龙头遗传图（走势惯性统计）—— 近 50 期龙头区间传承规律 */
-export function buildDragonInheritance(parent: THREE.Group): void {
+export function buildDragonInheritance(parent: Group): void {
   addPlatform(parent, 5.6)
   // 三区间：极小区 01-03、中小区 04-07、偏大区 08-11（80%+ 龙头落在 01-09）
   const zones: { name: string; nums: number[]; color: number; label: string; rule: string }[] = [
@@ -871,8 +891,8 @@ export function buildDragonInheritance(parent: THREE.Group): void {
   const fromX = x0 + (lastHead - 4) * cell // 06 在全区第 3 位（nums 4..7 里）
   const toX = x0 + (5 - 4) * cell // 指向 05
   addCurve(parent, [
-    new THREE.Vector3(fromX, 0.05, rowGap * 0.5),
-    new THREE.Vector3(toX, 0.05, -rowGap * 0.5),
+    new Vector3(fromX, 0.05, rowGap * 0.5),
+    new Vector3(toX, 0.05, -rowGap * 0.5),
   ], THEME.gold, { radius: 0.045, emissive: 0.6 })
 
   addFlatLabel(parent, '示例：上期龙头 06（中小区）→ 下期重点 04-08 · 盯 05/06/07', 0, -4.7, { color: '#9492a0', size: 38 })

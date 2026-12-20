@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { RiCloseLine, RiFileCopyLine, RiDownload2Line, RiShareForwardFill, RiRefreshLine } from '@remixicon/vue'
-import html2canvas from 'html2canvas'
 import NumberBall from '@/components/NumberBall.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix } from '@/composables/useLottery'
@@ -185,6 +184,8 @@ async function handleSaveImage() {
   if (!resultCardRef.value) return
 
   try {
+    // 延迟加载 html2canvas：仅导出图片时按需拉取，避免 199 kB 进入首屏
+    const { default: html2canvas } = await import('html2canvas')
     const canvas = await html2canvas(resultCardRef.value, {
       backgroundColor: '#FEF3C7',
       scale: 2,

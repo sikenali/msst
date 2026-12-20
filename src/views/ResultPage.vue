@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import html2canvas from 'html2canvas'
 import {
   RiDownload2Line,
   RiRefreshLine,
@@ -433,6 +432,8 @@ async function handleSaveImage() {
   if (!resultCardRef.value) return
 
   try {
+    // 延迟加载 html2canvas：仅导出图片时按需拉取，避免 199 kB 进入首屏
+    const { default: html2canvas } = await import('html2canvas')
     const canvas = await html2canvas(resultCardRef.value, {
       backgroundColor: '#FEF3C7',
       scale: 2,
