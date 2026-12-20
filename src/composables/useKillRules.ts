@@ -60,8 +60,6 @@ export function useKillRules() {
     const rules = getKillRules().value
     const killed = new Set<number>()
     
-    console.log('applyKillRules called, rules:', rules)
-    console.log('applyKillRules called, historyData length:', historyData.length)
 
     if (rules['cold5']) {
       const coldCounts: Record<number, number> = {}

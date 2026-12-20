@@ -7,6 +7,9 @@ interface DrawRecord {
   date: string
 }
 
+// 500.com 历史开奖数据接口基础地址（可用 VITE_LOTTERY_HISTORY_BASE 覆盖，如自建代理）
+const HISTORY_API_BASE = import.meta.env.VITE_LOTTERY_HISTORY_BASE || 'https://datachart.500.com'
+
 const cacheKey = (type: 'ssq' | 'dlt', count: number) => `msst_${type}_${count}`
 
 // Parse the HTML table data from 500.com
@@ -48,7 +51,7 @@ function parseHistoryHtml(html: string, type: 'ssq' | 'dlt'): DrawRecord[] {
 }
 
 async function fetchAndParse(type: 'ssq' | 'dlt', start: string, end: string): Promise<DrawRecord[]> {
-  const url = `https://datachart.500.com/${type}/history/newinc/history.php?start=${start}&end=${end}`
+  const url = `${HISTORY_API_BASE}/${type}/history/newinc/history.php?start=${start}&end=${end}`
   const res = await fetch(url)
   const html = await res.text()
   return parseHistoryHtml(html, type)

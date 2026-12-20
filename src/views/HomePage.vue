@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
 import Toast from '@/components/Toast.vue'
@@ -19,6 +19,9 @@ import BoldModal from '@/components/BoldModal.vue'
 import FilterModal from '@/components/FilterModal.vue'
 import MatrixModal from '@/components/MatrixModal.vue'
 import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
+import ResultCard from '@/components/ResultCard.vue'
+import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
+import TrendPanel from '@/components/TrendPanel.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -140,6 +143,51 @@ const showRulesModal = ref(false)
 const isSpinning = ref(false)
 const counterAutofocus = ref(false)
 
+// 生成结果弹框状态
+const showResultModal = ref(false)
+const resultModalKey = ref(0)
+const resultModalData = ref({
+  notes: 5,
+  mode: 'single' as 'single' | 'multiple' | 'dantuo',
+})
+
+// 历史趋势 / 每日一荐 / 图阵秘术 弹框与跳转状态
+const showTrendPanel = ref(false)
+const showDailyRecommend = ref(false)
+
+function openDiagrams() {
+  router.push({ path: '/diagrams', query: { m: '11' } })
+}
+
+function setLotteryType(type: unknown) {
+  if (type === 'ssq' || type === 'dlt') {
+    lotteryType.value = type
+  }
+}
+
+function handleTrendClose() {
+  showTrendPanel.value = false
+}
+
+function handleDailyClose() {
+  showDailyRecommend.value = false
+}
+
+function openResultModal(notesCount: number, finalMode: 'single' | 'multiple' | 'dantuo') {
+  resultModalData.value = { notes: notesCount, mode: finalMode }
+  resultModalKey.value++ // key 变化强制重建弹框，确保立即生成
+  showResultModal.value = true
+}
+
+function handleResultClose() {
+  showResultModal.value = false
+}
+
+function handleResultRegenerate() {
+  // 换一批：key 递增强制重建弹框，触发内部重新生成
+  resultModalKey.value++
+}
+
 // Mobile tab state
 const mobileTabActive = ref(0)
 const mobileModalOpen = ref(false)
@@ -234,7 +282,6 @@ watch(autoGenerate, async (shouldAutoGenerate) => {
     const notesCount = Number(route.query.notes) || multiplierCount.value
     const currentMode = (route.query.mode as string) || 'single'
 
-    console.log('🔄 重新生成 - 注数:', notesCount, '模式:', currentMode)
     isSpinning.value = true
 
     let baseDuration = 0
@@ -263,15 +310,8 @@ watch(autoGenerate, async (shouldAutoGenerate) => {
     await new Promise(resolve => setTimeout(resolve, waitTime))
     isSpinning.value = false
 
-    router.push({
-      path: '/result',
-      query: {
-        type: lotteryType.value,
-        notes: notesCount,
-        mode: currentMode,
-        share: '1',
-      },
-    })
+    // 生成结果直接弹框展示，不再跳转独立 /result 页
+    openResultModal(notesCount, currentMode as 'single' | 'multiple' | 'dantuo')
   }
 }, { immediate: true })
 
@@ -291,13 +331,6 @@ async function handleGenerate() {
   const finalNotes = Math.max(1, multiplierCount.value)
   const finalMode = mode.value
 
-  console.log('🎲 生成参数:', {
-    彩种: lotteryType.value,
-    模式: finalMode,
-    注数: finalNotes,
-    红球: userRedNumbers.value,
-    蓝球: userBlueNumbers.value
-  })
 
   isSpinning.value = true
   // 根据注数动态计算等待时间（与BaguaDiagram旋转时间一致）
@@ -328,16 +361,8 @@ async function handleGenerate() {
   await new Promise(resolve => setTimeout(resolve, waitTime))
   isSpinning.value = false
 
-  router.push({
-    path: '/result',
-    query: {
-      type: lotteryType.value,
-      notes: finalNotes,
-      mode: finalMode,
-      rc: redCount.value,
-      bc: blueCount.value,
-    },
-  })
+  // 生成结果直接弹框展示，不再跳转独立 /result 页
+  openResultModal(finalNotes, finalMode)
 }
 
 const buttonText = computed(() => lotteryType.value === 'ssq' ? '生财' : '有道')
@@ -467,7 +492,7 @@ function getTabContent(index: number) {
                 v-model="userRedNumbers"
                 :lottery-type="lotteryType"
                 :total-numbers="lotteryType === 'ssq' ? 33 : 35"
-                :max-count="lotteryType === 'ssq' ? 6 : 5"
+                :max-count="redCount"
                 @select="setRedNumbers"
               />
             </div>
@@ -477,7 +502,7 @@ function getTabContent(index: number) {
                 v-model="userBlueNumbers"
                 :lottery-type="lotteryType"
                 :total-numbers="lotteryType === 'ssq' ? 16 : 12"
-                :max-count="lotteryType === 'ssq' ? 1 : 2"
+                :max-count="blueCount"
                 @select="setBlueNumbers"
               />
             </div>
@@ -564,7 +589,7 @@ function getTabContent(index: number) {
               v-model="userRedNumbers"
               :lottery-type="lotteryType"
               :total-numbers="lotteryType === 'ssq' ? 33 : 35"
-              :max-count="lotteryType === 'ssq' ? 6 : 5"
+              :max-count="redCount"
               @select="setRedNumbers"
             />
           </template>
@@ -574,7 +599,7 @@ function getTabContent(index: number) {
               v-model="userBlueNumbers"
               :lottery-type="lotteryType"
               :total-numbers="lotteryType === 'ssq' ? 16 : 12"
-              :max-count="lotteryType === 'ssq' ? 1 : 2"
+              :max-count="blueCount"
               @select="setBlueNumbers"
             />
           </template>
@@ -667,6 +692,27 @@ function getTabContent(index: number) {
     <!-- 规则入口 -->
     <div class="rule-entry-section">
       <div class="rule-icon-row">
+        <!-- 历史趋势 -->
+        <button class="rule-icon" @click="showTrendPanel = true">
+          <span class="rule-icon-emoji" style="color:#3B82F6">
+            <RiHistoryLine class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">历史趋势</span>
+        </button>
+        <!-- 每日一荐 -->
+        <button class="rule-icon" @click="showDailyRecommend = true">
+          <span class="rule-icon-emoji" style="color:#F59E0B">
+            <RiStarLine class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">每日一荐</span>
+        </button>
+        <!-- 图阵秘术（3D 图阵） -->
+        <button class="rule-icon" @click="openDiagrams">
+          <span class="rule-icon-emoji" style="color:#8B5CF6">
+            <RiGridFill class="rule-icon-svg" />
+          </span>
+          <span class="rule-icon-label">图阵秘术</span>
+        </button>
         <button v-for="r in rulesIcons" :key="r.type" class="rule-icon" @click="handleOpenModal(r.type)">
           <span class="rule-icon-emoji" :style="{ color: r.color }">
             <component :is="r.icon" class="rule-icon-svg" />
@@ -676,15 +722,44 @@ function getTabContent(index: number) {
       </div>
     </div>
 
-    <!-- 底部版权 -->
+    <!-- 历史趋势弹窗 -->
+    <DrawHistoryPanel :visible="showTrendPanel" @close="handleTrendClose" />
+    <!-- 每日一荐弹窗 -->
+    <TrendPanel :visible="showDailyRecommend" @close="handleDailyClose" />
+
+    <!-- 底部：左 logo+名称 / 中 彩种切换 / 右 版权 -->
     <footer class="home-footer">
       <div class="footer-inner">
-        <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
+        <div class="footer-left">
+          <div class="footer-logo-icon">
+            <RiMoneyCnyCircleFill class="footer-logo-svg" />
+          </div>
+          <span class="footer-brand">妙手神透</span>
+        </div>
+        <div class="footer-center">
+          <TabSwitcher :model-value="lotteryType" @update:model-value="setLotteryType" />
+        </div>
+        <div class="footer-right">
+          <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
+        </div>
       </div>
     </footer>
 
     <!-- Toast 提示组件 -->
     <Toast />
+
+    <!-- 生成结果弹框 -->
+    <ResultCard
+      :key="resultModalKey"
+      :visible="showResultModal"
+      :lottery-type="lotteryType"
+      :notes="resultModalData.notes"
+      :mode="resultModalData.mode"
+      :target-red-count="redCount"
+      :target-blue-count="blueCount"
+      @close="handleResultClose"
+      @regenerate="handleResultRegenerate"
+    />
   </div>
 </template>
 
@@ -693,7 +768,7 @@ function getTabContent(index: number) {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 50%, rgba(254,243,199,1) 100%);
+  background: transparent;
   position: relative;
 }
 
@@ -1200,22 +1275,76 @@ function getTabContent(index: number) {
 .home-footer {
   width: 100%;
   background: transparent;
-  padding: 6px 0;
+  padding: 8px 0;
   position: relative;
   z-index: 10;
 }
 
 .footer-inner {
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1158px;
   margin: 0 auto;
-  max-width: 640px;
+  padding: 0 48px;
   background: transparent;
+}
+
+/* 左：logo + 名称 */
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.footer-logo-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.footer-logo-svg {
+  width: 13px;
+  height: 17px;
+  color: #FFFFFF;
+}
+
+.footer-brand {
+  font-size: 15px;
+  font-weight: 800;
+  color: #92400E;
+  font-family: 'SourceHanSans-ExtraBold';
+  white-space: nowrap;
+}
+
+/* 中：彩种切换 tab-container */
+.footer-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 右：版权 */
+.footer-right {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 .footer-text {
   font-size: 12px;
   line-height: 1.4;
-  text-align: center;
+  text-align: right;
   color: rgba(146, 64, 14, 0.5);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
@@ -1269,12 +1398,18 @@ function getTabContent(index: number) {
   }
 
   .footer-inner {
-    max-width: 640px;
+    max-width: 100%;
     margin: 0 auto;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .footer-brand {
+    font-size: 13px;
   }
 
   .footer-text {
-    font-size: 12px;
+    font-size: 11px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

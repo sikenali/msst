@@ -19,6 +19,12 @@ import Toast, { showToast } from '@/components/Toast.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import { useUserSelections } from '@/composables/useUserSelections'
+import {
+  MODE_LABELS,
+  calculateNextDrawDate,
+  generateTicketCode,
+  formatTicketTime,
+} from '@/composables/useResultMath'
 
 const showKillRulesModal = ref(false)
 
@@ -106,11 +112,7 @@ const metaMode = ref('')
 const ticketTime = ref('')
 const ticketCode = ref('')
 
-const modeLabels = {
-  single: '单式',
-  multiple: '复式',
-  dantuo: '胆拖',
-}
+const modeLabels = MODE_LABELS
 
 const showRulesModal = ref(false)
 const isFloatExpanded = ref(false)
@@ -244,20 +246,6 @@ function closeRules() {
   showRulesModal.value = false
 }
 
-// 生成防伪随机票号
-function generateTicketCode() {
-  const numPart = () => String(Math.floor(Math.random() * 1000000)).padStart(6, '0')
-  const nums = `${numPart()}-${numPart()}-${numPart()}-${numPart()}`
-  
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789+/'
-  let suffix = ''
-  for (let i = 0; i < 6; i++) {
-    suffix += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  
-  return `票号：${nums} ${suffix}`
-}
-
 // 响应式计算
 const lotteryName = computed(() => lotteryType.value === 'ssq' ? '双色球' : '大乐透')
 
@@ -273,14 +261,11 @@ const cardScale = computed(() => {
 
 function refreshData() {
   const currentMode = mode.value as 'single' | 'multiple' | 'dantuo'
-  console.log('🔄 refreshData - mode:', currentMode, 'notes:', notes.value, 'type:', lotteryType.value, 'rc:', routeTargetRedCount.value, 'bc:', routeTargetBlueCount.value)
 
   if (lotteryType.value === 'ssq') {
     numbers.value = generateSSQ(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
-    console.log('🎱 Generated SSQ numbers:', numbers.value.length, 'items, first note red count:', numbers.value[0]?.red?.length)
   } else {
     numbers.value = generateDLT(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
-    console.log('🎱 Generated DLT numbers:', numbers.value.length, 'items, first note front count:', numbers.value[0]?.front?.length)
   }
 
   issueNumber.value = getIssueNumber(lotteryType.value)
@@ -294,46 +279,7 @@ function refreshData() {
   drawDate.value = calculateNextDrawDate(lotteryType.value)
 
   // 设置出票时间为系统当前时间
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  const hours = String(now.getHours()).padStart(2, '0')
-  const minutes = String(now.getMinutes()).padStart(2, '0')
-  const seconds = String(now.getSeconds()).padStart(2, '0')
-  ticketTime.value = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
-}
-
-// 计算下一期开奖日期
-function calculateNextDrawDate(type: 'ssq' | 'dlt'): string {
-  const now = new Date()
-  const currentDay = now.getDay() // 0=周日, 1=周一, ..., 6=周六
-  const currentHour = now.getHours()
-  
-  // 开奖日：双色球(0,2,4=周日,周二,周四), 大乐透(1,3,6=周一,周三,周六)
-  const drawDays = type === 'ssq' ? [0, 2, 4] : [1, 3, 6]
-  
-  // 找到下一个开奖日
-  let daysUntilDraw = 7
-  for (const drawDay of drawDays) {
-    let diff = (drawDay - currentDay + 7) % 7
-    if (diff === 0 && currentHour >= 21) {
-      // 今天就是开奖日且已过21点，找下一个
-      diff = 7
-    }
-    if (diff < daysUntilDraw) {
-      daysUntilDraw = diff
-    }
-  }
-  
-  const nextDraw = new Date(now)
-  nextDraw.setDate(now.getDate() + daysUntilDraw)
-  
-  const year = nextDraw.getFullYear()
-  const month = String(nextDraw.getMonth() + 1).padStart(2, '0')
-  const day = String(nextDraw.getDate()).padStart(2, '0')
-  
-  return `${year}-${month}-${day}`
+  ticketTime.value = formatTicketTime()
 }
 
 // 组合注数：单式用用户注数，复式/胆拖用引擎组合层 noteCount（选号 → 自动组合 → 实时显示）
@@ -360,16 +306,12 @@ const betValueClass = computed(() => {
 
 onMounted(() => {
   const shareId = route.query.shareId as string
-  console.log('📋 ResultPage onMounted, shareId:', shareId)
-  console.log('📋 Route query mode:', route.query.mode, 'type:', route.query.type)
-  console.log('📋 Initial mode.value:', mode.value)
 
   // 分享模式：优先从 shareId 读取完整数据
   if (shareId) {
     shareModeInitialized = true
     try {
       const storedData = localStorage.getItem(shareId)
-      console.log('📦 localStorage data:', storedData ? 'exists' : 'not found')
       if (storedData) {
         const data = JSON.parse(storedData)
         lotteryType.value = data.type || 'ssq'
@@ -390,7 +332,6 @@ onMounted(() => {
         isFloatExpanded.value = false
         // 分享数据未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
         applyDisplayNoteCount(numbers.value, lotteryType.value)
-        console.log('✅ Shared data loaded, numbers:', numbers.value.length, 'items')
         return // 直接返回，不再执行后续逻辑
       }
     } catch (e) {
@@ -443,20 +384,17 @@ onMounted(() => {
     setMode('single')
   }
 
-  console.log('🎯 onMounted 设置后的全局状态 - notes:', userNotes.value, 'mode:', userMode.value)
 
   // 注意：不清空固定号码（红佛女/蓝若寺），保留用户选择
   // 只清除非固定配置（生日、星座、生辰、幸运数）
   clearAll()
 
-  console.log('🚀 调用 refreshData - notes:', notes.value, 'mode:', mode.value)
   refreshData()
 })
 
 // 监听路由参数变化，添加防抖处理（分享模式下不触发刷新）
 let refreshDebounceTimer: ReturnType<typeof setTimeout> | null = null
 watch([() => route.query.type, () => route.query.notes, () => route.query.mode], ([newType, newNotes, newMode]) => {
-  console.log('👀 Route query watch triggered:', { newType, newNotes, newMode })
   // 分享模式下不响应路由变化，保护共享数据不被覆盖
   if (route.query.shareId) return
 
@@ -472,7 +410,6 @@ watch([() => route.query.type, () => route.query.notes, () => route.query.mode],
     setMode(newMode)
   }
   
-  console.log('🔄 Updated mode.value to:', mode.value)
 
   // 防抖处理：300ms 内只执行一次
   if (refreshDebounceTimer) {
@@ -1009,7 +946,7 @@ function handleBack() {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 50%, rgba(254,243,199,1) 100%);
+  background: transparent;
   position: relative;
 }
 

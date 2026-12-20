@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { RiMoneyCnyCircleFill, RiBarChartLine, RiInformationLine, RiSparklingLine } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSunLine, RiMoonLine, RiInformationLine } from '@remixicon/vue'
 import TabSwitcher from '@/components/TabSwitcher.vue'
-import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
-import DailyPicksModal from '@/components/DailyPicksModal.vue'
+import { useTheme } from '@/composables/useTheme'
 
 interface Props {
   modelValue?: 'ssq' | 'dlt'
@@ -23,12 +21,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<Emits>()
 
-const showTrend = ref(false)
-const showPicks = ref(false)
-
-function toggleTrend() {
-  showTrend.value = !showTrend.value
-}
+const { themeMode, toggle } = useTheme()
 
 function handleLogoClick() {
   emit('logo-click')
@@ -65,15 +58,11 @@ function handleUpdateModelValue(value: unknown) {
 
         <!-- 右侧按钮组 -->
         <div class="header-actions">
-          <!-- 趋势按钮 -->
-          <button v-if="showInfoBtn" class="trend-btn" @click="toggleTrend">
-            <RiBarChartLine class="trend-icon-svg" />
-            <span class="header-tooltip">往期</span>
-          </button>
-          <!-- 每日一荐按钮 -->
-          <button class="pick-btn" @click="showPicks = true">
-            <RiSparklingLine class="pick-icon-svg" />
-            <span class="header-tooltip">每日一荐</span>
+          <!-- 主题切换按钮（深/浅） -->
+          <button class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
+            <RiMoonLine v-if="themeMode === 'light'" class="history-icon-svg" />
+            <RiSunLine v-else class="history-icon-svg" />
+            <span class="header-tooltip">{{ themeMode === 'light' ? '深色' : '浅色' }}</span>
           </button>
           <!-- 关于按钮 -->
           <button class="history-btn" @click="handleHistory">
@@ -84,10 +73,6 @@ function handleUpdateModelValue(value: unknown) {
       </div>
     </div>
     </header>
-    <!-- 开奖历史弹窗 -->
-    <DrawHistoryPanel :visible="showTrend" @close="showTrend = false" />
-    <!-- 每日一荐弹窗 -->
-    <DailyPicksModal :visible="showPicks" :default-tab="modelValue" @close="showPicks = false" />
 </template>
 
 <style scoped>
@@ -202,22 +187,10 @@ function handleUpdateModelValue(value: unknown) {
   color: white;
 }
 
-.trend-icon-svg {
-  width: 18px;
-  height: 18px;
-  color: #EF4444;
-}
-
 .history-icon-svg {
   width: 18px;
   height: 18px;
   color: #3B82F6;
-}
-
-.pick-icon-svg {
-  width: 18px;
-  height: 18px;
-  color: #F59E0B;
 }
 
 .header-actions {
@@ -228,9 +201,7 @@ function handleUpdateModelValue(value: unknown) {
   z-index: 1;
 }
 
-.history-btn,
-.trend-btn,
-.pick-btn {
+.history-btn {
   position: relative;
   width: 32px;
   height: 32px;
@@ -281,16 +252,12 @@ function handleUpdateModelValue(value: unknown) {
   border-bottom-color: rgba(0, 0, 0, 0.75);
 }
 
-.history-btn:hover .header-tooltip,
-.trend-btn:hover .header-tooltip,
-.pick-btn:hover .header-tooltip {
+.history-btn:hover .header-tooltip {
   opacity: 1;
   visibility: visible;
 }
 
-.history-btn:hover,
-.trend-btn:hover,
-.pick-btn:hover {
+.history-btn:hover {
   transform: scale(1.15);
   background: linear-gradient(135deg, rgba(254,243,199,0.9) 0%, rgba(255,251,235,0.95) 50%, rgba(254,243,199,0.9) 100%) !important;
   box-shadow: 0 4px 16px rgba(217, 119, 6, 0.25), 0 2px 8px rgba(217, 119, 6, 0.15) !important;
@@ -368,25 +335,13 @@ function handleUpdateModelValue(value: unknown) {
     transform-origin: center center;
   }
 
-  .trend-btn,
-  .history-btn,
-  .pick-btn {
+  .history-btn {
     width: 32px;
     height: 32px;
     flex-shrink: 0;
   }
 
-  .trend-icon-svg {
-    width: 16px;
-    height: 16px;
-  }
-
   .history-icon-svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  .pick-icon-svg {
     width: 16px;
     height: 16px;
   }
@@ -456,24 +411,12 @@ function handleUpdateModelValue(value: unknown) {
     font-size: 18px;
   }
 
-  .trend-btn,
-  .history-btn,
-  .pick-btn {
+  .history-btn {
     width: 32px;
     height: 32px;
   }
 
-  .trend-icon-svg {
-    width: 18px;
-    height: 18px;
-  }
-
   .history-icon-svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  .pick-icon-svg {
     width: 18px;
     height: 18px;
   }

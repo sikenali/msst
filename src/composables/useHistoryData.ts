@@ -82,15 +82,12 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
     const url = type === 'ssq' ? SSQ_API_URL : DLT_API_URL
     const cacheKey = type === 'ssq' ? SSQ_CACHE_KEY : DLT_CACHE_KEY
 
-    console.log(`fetchHistoryData: ${type}, url: ${url}`)
     
     const cached = localStorage.getItem(cacheKey)
     if (cached) {
       const { data, timestamp } = JSON.parse(cached)
       const age = Date.now() - timestamp
-      console.log(`fetchHistoryData: ${type} cache found, age: ${Math.floor(age / 60000)} minutes`)
       if (age < 3600000 && data.length > 0) {
-        console.log(`fetchHistoryData: ${type} using cached data, length: ${data.length}`)
         if (type === 'ssq') {
           ssqHistoryData.value = data
         } else {
@@ -103,13 +100,10 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
         return
       }
     } else {
-      console.log(`fetchHistoryData: ${type} no cache found`)
     }
 
-    console.log(`fetchHistoryData: ${type} fetching from server...`)
     const response = await fetchWithTimeout(url, 10000)
     
-    console.log(`fetchHistoryData: ${type} response status: ${response.status}`)
     
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`)
@@ -117,7 +111,6 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
     
     const result = await response.json()
     
-    console.log(`fetchHistoryData: ${type} result:`, result)
     
     if (result.success && result.data && result.data.length > 0) {
       const now = Date.now()
