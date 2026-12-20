@@ -2,6 +2,7 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
 import { useHistoryData, fetchHistoryData, isLoading } from '@/composables/useHistoryData'
+import { computeOmissions } from '@/rules/omission'
 
 const { ssqHistoryData, dltHistoryData, lastUpdated, dltLastUpdated } = useHistoryData()
 
@@ -37,10 +38,23 @@ function updateIndicator() {
 
 const visibleCount = computed(() => showAll.value ? 30 : 10)
 
+// history[0] = 最近一期；网格顶部行 = 最新开奖，不做反转
 const displayData = computed(() => {
   const data = historyType.value === 'ssq' ? ssqHistoryData.value : dltHistoryData.value
   return data.slice(0, 30)
 })
+
+// 号码区范围：ssq 前区 33 / 后区 16；dlt 前区 35 / 后区 12
+const frontRange = computed(() => historyType.value === 'ssq' ? 33 : 35)
+const backRange = computed(() => historyType.value === 'ssq' ? 16 : 12)
+
+// 前区 / 后区遗漏分别独立计算（一个号码可同属前后区，如 ssq 7）
+const frontOmissions = computed(() =>
+  computeOmissions(displayData.value.map(d => redBalls(d)), frontRange.value),
+)
+const backOmissions = computed(() =>
+  computeOmissions(displayData.value.map(d => blueBalls(d)), backRange.value),
+)
 
 watch(() => props.visible, (val) => {
   if (val) {
@@ -105,17 +119,29 @@ function handleOverlayClick(e: MouseEvent) {
         </div>
 
         <div class="dhp-body">
-          <div v-for="item in displayData.slice(0, visibleCount)" :key="item.issue" class="dhp-row">
-            <span class="dhp-issue">{{ item.issue }}</span>
-            <span class="dhp-balls">
-              <span class="dhp-reds">
-                <span v-for="n in redBalls(item)" :key="n" class="dhp-ball dhp-ball--red">{{ pad(n) }}</span>
-              </span>
-              <span class="dhp-sep"></span>
-              <span class="dhp-blues">
-                <span v-for="n in blueBalls(item)" :key="n" class="dhp-ball dhp-ball--blue">{{ pad(n) }}</span>
-              </span>
-            </span>
+          <div class="dhp-scroll">
+            <table class="dhp-grid">
+              <thead>
+                <tr class="dhp-grid-row dhp-grid-header">
+                  <th class="dhp-cell dhp-cell--head dhp-cell--head-issue">期号</th>
+                  <th v-for="n in frontRange" :key="'f' + n" class="dhp-cell dhp-cell--head dhp-cell--head-front">{{ pad(n) }}</th>
+                  <th v-for="n in backRange" :key="'b' + n" class="dhp-cell dhp-cell--head dhp-cell--head-back">{{ pad(n) }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in displayData.slice(0, visibleCount)" :key="item.issue" class="dhp-grid-row">
+                  <td class="dhp-cell dhp-cell--issue">{{ item.issue }}</td>
+                  <td v-for="n in frontRange" :key="'f' + n" class="dhp-cell dhp-cell--front">
+                    <span v-if="redBalls(item).includes(n)" class="dhp-cell--hit dhp-hit--front">{{ pad(n) }}</span>
+                    <span v-else class="dhp-omit">{{ frontOmissions.get(n) }}</span>
+                  </td>
+                  <td v-for="n in backRange" :key="'b' + n" class="dhp-cell dhp-cell--back">
+                    <span v-if="blueBalls(item).includes(n)" class="dhp-cell--hit dhp-hit--back">{{ pad(n) }}</span>
+                    <span v-else class="dhp-omit">{{ backOmissions.get(n) }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
           <div v-if="isLoading && displayData.length === 0" class="dhp-empty">加载中...</div>
           <div v-else-if="displayData.length === 0" class="dhp-empty">暂无开奖数据</div>
@@ -306,48 +332,102 @@ function handleOverlayClick(e: MouseEvent) {
   border-radius: 2px;
 }
 
-.dhp-body {
-  flex: 1; overflow-y: auto; padding: 12px 16px 16px 16px;
+.dhp-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
-.dhp-row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  transition: all 0.2s;
-  border: 1px solid transparent;
+.dhp-scroll::-webkit-scrollbar {
+  height: 6px;
 }
-.dhp-row:nth-child(odd) {
-  background: rgba(255, 251, 235, 0.4);
-  border-color: rgba(253, 230, 138, 0.25);
-}
-.dhp-row:hover {
-  background: rgba(255, 251, 235, 0.7);
-  border-color: rgba(253, 230, 138, 0.5);
-  transform: translateX(2px);
-}
-.dhp-row + .dhp-row {
-  margin-top: 6px;
+.dhp-scroll::-webkit-scrollbar-thumb {
+  background: #FCD34D;
+  border-radius: 3px;
 }
 
-.dhp-issue {
-  font-size: 12px; font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+.dhp-grid {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-family: 'SourceHanSans-Regular';
+}
+
+.dhp-grid-row {
+  border-bottom: 1px solid rgba(253, 230, 138, 0.25);
+}
+.dhp-grid-row:nth-child(even) {
+  background: rgba(255, 251, 235, 0.35);
+}
+
+.dhp-grid-header th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: rgba(255, 251, 235, 0.95);
+  backdrop-filter: blur(8px);
+}
+
+.dhp-cell {
+  text-align: center;
+  padding: 5px 2px;
+  font-size: 11px;
+  color: #B45309;
+  white-space: nowrap;
+}
+
+.dhp-cell--head {
+  font-family: 'SourceHanSans-SemiBold';
+  font-weight: 600;
   color: #92400E;
-  flex-shrink: 0; width: 56px;
+  border-bottom: 1px solid rgba(253, 230, 138, 0.6);
 }
 
-.dhp-balls {
-  display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+.dhp-cell--head-front { color: #B91C1C; }
+.dhp-cell--head-back { color: #1D4ED8; }
+
+.dhp-cell--issue {
+  font-family: 'SourceHanSans-Bold';
+  font-weight: 700;
+  color: #92400E;
+  text-align: left;
+  padding-left: 6px;
+  min-width: 64px;
 }
-.dhp-reds, .dhp-blues {
-  display: flex; align-items: center; gap: 4px;
+
+.dhp-cell--front { border-right: 1px dashed rgba(253, 230, 138, 0.4); }
+.dhp-cell--back { background: rgba(239, 246, 255, 0.4); }
+
+.dhp-omit {
+  display: inline-block;
+  min-width: 20px;
+  color: #D97706;
+  font-family: 'SourceHanSans-Regular';
 }
-.dhp-sep {
-  width: 1px; height: 20px;
-  background: rgba(253, 230, 138, 0.5);
-  flex-shrink: 0;
-  margin: 0 2px;
+
+.dhp-cell--hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'SourceHanSans-Bold';
+  line-height: 1;
+  transition: transform 0.15s;
+}
+.dhp-cell--hit:hover { transform: scale(1.12); }
+
+.dhp-hit--front {
+  background: linear-gradient(135deg, #F87171, #DC2626);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+}
+.dhp-hit--back {
+  background: linear-gradient(135deg, #60A5FA, #2563EB);
+  color: #fff;
+  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
 }
 
 .dhp-more {
@@ -369,47 +449,28 @@ function handleOverlayClick(e: MouseEvent) {
 }
 .dhp-more-arrow { font-size: 12px; }
 
-.dhp-ball {
-  width: 36px; height: 30px;
-  border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
-  border: 1px solid;
-  transition: all 0.15s;
-  line-height: 1;
-}
-.dhp-ball:hover { transform: scale(1.08); }
-
-.dhp-ball--red {
-  background-color: rgba(239, 68, 68, 0.094);
-  border-color: rgba(239, 68, 68, 0.25);
-  color: rgb(239, 68, 68);
-}
-.dhp-ball--blue {
-  background-color: rgba(59, 130, 246, 0.094);
-  border-color: rgba(59, 130, 246, 0.25);
-  color: rgb(59, 130, 246);
-}
-
 .dhp-empty {
   text-align: center; padding: 30px 0;
   font-size: 14px; color: #B45309;
   font-family: 'SourceHanSans-Regular';
 }
 
-.dhp-dlt .dhp-indicator { background: #3B82F6; }
-.dhp-dlt .dhp-ball--blue {
-  background-color: rgba(139, 92, 246, 0.094);
-  border-color: rgba(139, 92, 246, 0.25);
-  color: rgb(139, 92, 246);
+/* 大乐透主题：后区高亮转紫 */
+.dhp-dlt .dhp-hit--back {
+  background: linear-gradient(135deg, #A78BFA, #7C3AED);
+  box-shadow: 0 1px 3px rgba(124, 58, 237, 0.35);
 }
+.dhp-dlt .dhp-cell--head-back { color: #6D28D9; }
+.dhp-dlt .dhp-cell--back { background: rgba(245, 243, 255, 0.5); }
+.dhp-dlt .dhp-indicator { background: #3B82F6; }
+.dhp-dlt .dhp-cell--head-front { color: #B91C1C; }
 
 @media screen and (max-width: 480px) {
   .dhp-overlay { padding: 12px; }
   .dhp-content { width: 100%; max-height: 85vh; }
-  .dhp-ball { width: 30px; height: 26px; font-size: 11px; }
-  .dhp-issue { font-size: 11px; width: 48px; }
-  .dhp-row { padding: 6px 10px; gap: 6px; }
+  .dhp-grid { min-width: 640px; }
+  .dhp-cell { font-size: 10px; padding: 4px 1px; }
+  .dhp-cell--hit { width: 20px; height: 20px; }
+  .dhp-cell--issue { font-size: 10px; min-width: 56px; }
 }
 </style>

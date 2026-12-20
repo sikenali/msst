@@ -17,7 +17,7 @@ import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
-import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix } from '@/composables/useLottery'
+import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import { useUserSelections } from '@/composables/useUserSelections'
 
 const showKillRulesModal = ref(false)
@@ -336,12 +336,12 @@ function calculateNextDrawDate(type: 'ssq' | 'dlt'): string {
   return `${year}-${month}-${day}`
 }
 
+// 组合注数：单式用用户注数，复式/胆拖用引擎组合层 noteCount（选号 → 自动组合 → 实时显示）
+const comboNoteCount = computed(() => (mode.value === 'single' ? notes.value : engineNoteCount.value))
+const overLimit = computed(() => engineOverLimit.value)
+
 // 计算公益金额（官方规则：双色球/大乐透公益金提取比例为36%，每注2元）
-// 复式/胆拖时使用实际组合注数计算，单式时使用 notes
-const charityAmount = computed(() => {
-  const actualNotes = mode.value === 'single' ? notes.value : calculateComboNotes(numbers.value)
-  return (actualNotes * 2 * 0.36).toFixed(2)
-})
+const charityAmount = computed(() => (comboNoteCount.value * 2 * 0.36).toFixed(2))
 
 // 投注类型显示文本
 const betTypeText = computed(() => {
@@ -388,6 +388,8 @@ onMounted(() => {
           return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
         })()
         isFloatExpanded.value = false
+        // 分享数据未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
+        applyDisplayNoteCount(numbers.value, lotteryType.value)
         console.log('✅ Shared data loaded, numbers:', numbers.value.length, 'items')
         return // 直接返回，不再执行后续逻辑
       }
@@ -413,6 +415,8 @@ onMounted(() => {
       const now = new Date()
       ticketTime.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
       isFloatExpanded.value = false
+      // 旧 URL 参数未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
+      applyDisplayNoteCount(numbers.value, lotteryType.value)
       return
     } catch (e) {
       console.warn('旧版参数解析失败', e)
@@ -544,78 +548,9 @@ async function handleSaveImage() {
   }
 }
 
-// 根据彩种动态计算组合注数（复式/胆拖）
-function calculateComboNotes(notes: any[]): number {
-  if (mode.value === 'single') return notes.length
-
-  let total = 0
-  for (const note of notes) {
-    if (lotteryType.value === 'ssq') {
-      // 双色球胆拖：C(拖码数量, 6-胆码数量) × 蓝球数量
-      if (note.type === 'dantuo' && note.redBanker && note.redDrag) {
-        const bankerCount = note.redBanker.length
-        const dragCount = note.redDrag.length
-        const needCount = 6 - bankerCount
-        if (needCount > 0 && dragCount >= needCount) {
-          const dragComb = combination(dragCount, needCount)
-          const blueCount = note.blue ? note.blue.length : 1
-          total += dragComb * blueCount
-        } else {
-          total += 1
-        }
-      }
-      // 双色球复式：红球组合数 × 蓝球数量
-      else if (note.red && note.red.length > 6) {
-        const redComb = combination(note.red.length, 6)
-        const blueCount = note.blue ? note.blue.length : 1
-        total += redComb * blueCount
-      } else {
-        total += 1
-      }
-    } else {
-      // 大乐透胆拖：C(拖码数量, 5-胆码数量) × 后区数量
-      if (note.type === 'dantuo' && note.frontBanker && note.frontDrag) {
-        const bankerCount = note.frontBanker.length
-        const dragCount = note.frontDrag.length
-        const needCount = 5 - bankerCount
-        if (needCount > 0 && dragCount >= needCount) {
-          const dragComb = combination(dragCount, needCount)
-          const backCount = note.back ? note.back.length : 1
-          total += dragComb * backCount
-        } else {
-          total += 1
-        }
-      }
-      // 大乐透复式：前区组合数 × 后区数量
-      else if (note.front && note.front.length > 5) {
-        const frontComb = combination(note.front.length, 5)
-        const backCount = note.back ? note.back.length : 1
-        total += frontComb * backCount
-      } else {
-        total += 1
-      }
-    }
-  }
-  return total || notes.length
-}
-
-// 计算组合数 C(n, k)
-function combination(n: number, k: number): number {
-  if (k > n) return 0
-  if (k === 0 || k === n) return 1
-  if (k > n / 2) k = n - k
-  
-  let result = 1
-  for (let i = 0; i < k; i++) {
-    result = result * (n - i) / (i + 1)
-  }
-  return Math.round(result)
-}
-
-// 计算总金额
+// 计算总金额（单式：注数×2；复式/胆拖：引擎组合注数×2）
 function calculateTotalAmount(): number {
-  const comboNotes = calculateComboNotes(numbers.value)
-  return comboNotes * 2
+  return comboNoteCount.value * 2
 }
 
 function handleBack() {
@@ -715,17 +650,21 @@ function handleBack() {
                     <span class="bet-value" :class="betValueClass">1 倍</span>
                   </div>
                 </div>
-                <!-- 复式/胆拖显示组合注数 -->
+                <!-- 复式/胆拖显示组合注数（引擎组合层 noteCount 为真源） -->
                 <div class="bet-row bet-combo-row" v-if="mode !== 'single'">
                   <span class="bet-label">
                     <template v-if="mode === 'dantuo'">胆拖组数：</template>
                     <template v-else>组合注数：</template>
                   </span>
-                  <span class="bet-combo-count">{{ notes }} 组</span>
+                  <span class="bet-combo-count">{{ mode === 'dantuo' ? notes : comboNoteCount }} {{ mode === 'dantuo' ? '组' : '注' }}</span>
                   <template v-if="mode === 'dantuo'">
                     <span class="bet-label bet-combo-separator">组合注数：</span>
-                    <span class="bet-combo-count bet-combo-total">{{ calculateComboNotes(numbers) }} 注</span>
+                    <span class="bet-combo-count bet-combo-total">{{ comboNoteCount }} 注</span>
                   </template>
+                </div>
+                <!-- 注数超限提示 -->
+                <div class="bet-row bet-overlimit-row" v-if="overLimit">
+                  <span class="bet-label bet-overlimit-text">注数过多，请减少选号（≤200）</span>
                 </div>
                 <div class="spacer-h8"></div>
                 <div class="amount-row">
@@ -1619,6 +1558,17 @@ function handleBack() {
 
 .bet-combo-separator {
   margin-left: 8px;
+}
+
+/* 注数超限提示 */
+.bet-overlimit-row {
+  margin-top: 6px;
+}
+
+.bet-overlimit-text {
+  color: #DC2626;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* 胆拖模式提示 */
