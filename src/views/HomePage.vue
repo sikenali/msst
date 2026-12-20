@@ -109,6 +109,15 @@ function calculateDLTNotes(red: number, blue: number): number {
   return Math.round(redCombs * blueCombs)
 }
 
+// 复式/胆拖注数超限提示（选号侧实时）：注数 > 200 时提示减少选号
+const homeOverLimit = computed(() => {
+  if (mode.value === 'single') return false
+  const count = lotteryType.value === 'ssq'
+    ? calculateSSQNotes(redCount.value, blueCount.value)
+    : calculateDLTNotes(redCount.value, blueCount.value)
+  return count > 200
+})
+
 function factorial(n: number): number {
   if (n <= 1) return 1
   let result = 1
@@ -516,6 +525,7 @@ function getTabContent(index: number) {
                   <NoteCounter v-model="multiplierCount" :theme="lotteryType" compact />
                 </div>
               </div>
+              <span v-if="homeOverLimit" class="overlimit-hint">注数过多，请减少选号（≤200）</span>
             </div>
             <div class="inline-section" id="section-mode">
               <div class="inline-section__title" style="color:#3B82F6">运式</div>
@@ -995,6 +1005,15 @@ function getTabContent(index: number) {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+}
+.overlimit-hint {
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: #DC2626;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 4px;
 }
 .counter-item__title {
   font-size: 11px;

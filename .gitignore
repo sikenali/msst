@@ -49,3 +49,7 @@ coverage
 
 # 项目文档：默认不推送（已跟踪的 workflow 文档不受影响，未来新文档需 -f）
 docs/
+
+# Core dumps
+core
+core.*

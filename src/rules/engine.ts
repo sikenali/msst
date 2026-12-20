@@ -6,6 +6,8 @@ import { allFilters, validateCombination, filterCombinations } from './filters/i
 import { allMatrixRules } from './matrix/index'
 import { getMainNums, getBackNums } from './base'
 import { getHistoryForRule } from './config'
+import { expandNotes, MAX_NOTES } from './combinatorics'
+import type { BetMode, BetInput, LotteryNote } from './combinatorics'
 
 export interface EngineConfig {
   type: LotteryType
@@ -16,6 +18,8 @@ export interface EngineConfig {
   enabledMatrixRuleNames?: string[]
   blueKillRuleNames?: string[]      // 蓝球/后区杀号
   blueSelectRuleNames?: string[]    // 蓝球/后区选号
+  mode?: BetMode                    // 投注模式：single/multiple/dantuo，默认 single
+  maxNotes?: number                 // 注数上限，默认 MAX_NOTES
 }
 
 export interface EngineResult {
@@ -29,6 +33,9 @@ export interface EngineResult {
   backKilled: Set<number>          // 后区/蓝球杀号结果
   backCandidates: number[]         // 后区/蓝球候选
   finalBack: number[][]            // 最终后区/蓝球组合
+  notes: LotteryNote[]             // 展开后的单注列表（按投注模式）
+  noteCount: number                // 实际注数（受 maxNotes 截断）
+  overLimit: boolean               // 是否超过 maxNotes 上限
 }
 
 export class RuleEngine {
@@ -78,9 +85,14 @@ export class RuleEngine {
     let candidates: number[] = []
     const selectRules = this.getSelectRules()
     if (selectRules.length > 0) {
-      const h = getHistoryForRule(history, selectRules[0].name)
-      const result = selectRules[0].apply(h, range, this.config.type)
-      candidates = result.output.filter((n: number) => !killed.has(n))
+      // 仅显式多选时合并；默认（未配置 enabledSelectRuleNames → 返回全部规则）仍取第一条，保持既有行为
+      if (this.config.enabledSelectRuleNames && selectRules.length > 1) {
+        candidates = this.mergeRuleOutputs(selectRules, history, range, killed)
+      } else {
+        const h = getHistoryForRule(history, selectRules[0].name)
+        const result = selectRules[0].apply(h, range, this.config.type)
+        candidates = result.output.filter((n: number) => !killed.has(n))
+      }
     } else {
       candidates = Array.from({ length: range }, (_, i) => i + 1)
         .filter(n => !killed.has(n))
@@ -124,9 +136,13 @@ export class RuleEngine {
     if (this.config.blueSelectRuleNames) {
       const blueSelectors = allSelectRules.filter(r => this.config.blueSelectRuleNames!.includes(r.name))
       if (blueSelectors.length > 0) {
-        const bh = getHistoryForRule(history, blueSelectors[0].name)
-        const br = blueSelectors[0].apply(bh, backRange, this.config.type)
-        backCandidates = br.output.filter((n: number) => !backKilled.has(n))
+        if (blueSelectors.length > 1) {
+          backCandidates = this.mergeRuleOutputs(blueSelectors, history, backRange, backKilled)
+        } else {
+          const bh = getHistoryForRule(history, blueSelectors[0].name)
+          const br = blueSelectors[0].apply(bh, backRange, this.config.type)
+          backCandidates = br.output.filter((n: number) => !backKilled.has(n))
+        }
       }
     }
     if (backCandidates.length < backPick) {
@@ -150,11 +166,47 @@ export class RuleEngine {
       }
     }
 
+    // ===== 引擎组合层：按投注模式展开单注列表 =====
+    const front = candidates   // 前区/红球候选池（升序去重）
+    const back = backCandidates // 后区/蓝球候选池
+    const mode = this.config.mode ?? 'single'
+    let input: BetInput
+    if (mode === 'single') {
+      input = { mode: 'single', front: front.slice(0, pickCount), back: back.slice(0, backPick) }
+    } else if (mode === 'multiple') {
+      input = { mode: 'multiple', front, back }
+    } else {
+      const banker = boldCross.length > 0 ? boldCross : ([...boldNumbers.values()][0] ?? [])
+      input = { mode: 'dantuo', banker, front: front.filter(n => !banker.includes(n)), back }
+    }
+    const maxNotes = this.config.maxNotes ?? MAX_NOTES
+    const { notes: expandedNotes, noteCount, overLimit } = expandNotes(input, this.config.type, maxNotes)
+
     return {
       killed, candidates, boldNumbers, boldCross,
       filtered: finalCombos, matrices, validation,
       backKilled, backCandidates, finalBack,
+      notes: expandedNotes, noteCount, overLimit,
     }
+  }
+
+  /**
+   * 按启用顺序合并多条选号规则输出：去重且保持顺序（首条最高优先级），并过滤已杀号。
+   */
+  private mergeRuleOutputs(rules: SelectRule[], history: number[][], range: number, killed: Set<number>): number[] {
+    const seen = new Set<number>()
+    const merged: number[] = []
+    for (const rule of rules) {
+      const h = getHistoryForRule(history, rule.name)
+      const result = rule.apply(h, range, this.config.type)
+      for (const n of result.output) {
+        if (!seen.has(n) && !killed.has(n)) {
+          seen.add(n)
+          merged.push(n)
+        }
+      }
+    }
+    return merged
   }
 
   private generateCombinations(pool: number[], pick: number): number[][] {
