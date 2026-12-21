@@ -26,7 +26,7 @@ import {
 
 const props = defineProps<{ id: string }>()
 
-/** JADE & INK 主题色板（内联常量，禁止 import @/three/theme.ts） */
+/** JADE & INK 主题色板（内联常量，禁止回引已删除的 three 主题模块） */
 const C = {
   bg: '#0a0c15',
   surface: '#111422',
