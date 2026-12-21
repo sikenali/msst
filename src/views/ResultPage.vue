@@ -522,7 +522,6 @@ function handleBack() {
 
     <!-- 顶部导航栏 -->
     <PageHeader
-      v-model="lotteryType"
       @logo-click="router.push('/')"
       @history="handleHistory"
     />
