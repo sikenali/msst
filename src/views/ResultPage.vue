@@ -15,7 +15,7 @@ import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
-import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit } from '@/composables/useLottery'
+import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import {
   MODE_LABELS,
   calculateNextDrawDate,
@@ -31,6 +31,17 @@ interface Props {
   mode: 'single' | 'multiple' | 'dantuo'
   targetRedCount?: number
   targetBlueCount?: number
+  // 分享态：/result?shareId=<id> 深链时由路由包装从 localStorage 读出的完整结果
+  sharedResult?: {
+    numbers: any[]
+    issueNumber: string
+    issuePrefix: string
+    issueSuffix: string
+    metaTime: string
+    ticketCode: string
+    drawDate: string
+    ticketTime: string
+  }
 }
 
 const props = defineProps<Props>()
@@ -275,13 +286,27 @@ const betValueClass = computed(() => {
 })
 
 // 弹框打开 / 生成参数变化时重新生成（visible watch 模式）
+// 分享态（sharedResult 存在）：种子化存储结果，不重新生成
 watch(
-  () => [props.visible, props.lotteryType, props.notes, props.mode, props.targetRedCount, props.targetBlueCount] as const,
+  () => [props.visible, props.lotteryType, props.notes, props.mode, props.targetRedCount, props.targetBlueCount, props.sharedResult] as const,
   ([visible]) => {
-    if (visible) {
-      isFloatExpanded.value = false
-      refreshData()
+    if (!visible) return
+    isFloatExpanded.value = false
+    const shared = props.sharedResult
+    if (shared) {
+      numbers.value = shared.numbers || []
+      issueNumber.value = shared.issueNumber || getIssueNumber(lotteryType.value)
+      issuePrefix.value = shared.issuePrefix || currentIssuePrefix.value
+      issueSuffix.value = shared.issueSuffix || currentIssueSuffix.value
+      metaTime.value = shared.metaTime || formatTime()
+      metaMode.value = `注数：${notes.value}注 | 模式：${modeLabels[mode.value as keyof typeof modeLabels]}`
+      ticketCode.value = shared.ticketCode || generateTicketCode()
+      drawDate.value = shared.drawDate || calculateNextDrawDate(lotteryType.value)
+      ticketTime.value = shared.ticketTime || formatTicketTime()
+      applyDisplayNoteCount(numbers.value, lotteryType.value)
+      return
     }
+    refreshData()
   },
   { immediate: true }
 )

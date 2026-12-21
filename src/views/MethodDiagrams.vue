@@ -177,7 +177,7 @@ const methods: MethodDef[] = [
 
 const activeIndex = ref(0)
 
-// 支持 ?m=11..17 深链定位方法
+// 支持 ?m=<方法编号> 深链定位（编号见 methods[].no，如 6/7/11..18/23/25）
 const route = useRoute()
 const m = Number(route.query.m)
 if (Number.isFinite(m)) {

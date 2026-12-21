@@ -11,22 +11,6 @@ const h = vi.hoisted(() => ({
   applyDisplayNoteCount: vi.fn(),
 }))
 
-vi.mock('@/composables/useUserSelections', async () => {
-  const { ref } = await import('vue')
-  const userNotes = ref(5)
-  const userMode = ref<'single' | 'multiple' | 'dantuo'>('single')
-  return {
-    useUserSelections: () => ({
-      userNotes,
-      setNotes: (v: number) => { userNotes.value = v },
-      userMode,
-      setMode: (v: 'single' | 'multiple' | 'dantuo') => { userMode.value = v },
-      clearAll: () => {},
-      clearAllIncludingRedBlue: () => {},
-    }),
-  }
-})
-
 vi.mock('@/composables/useLottery', async () => {
   const { ref } = await import('vue')
   return {
