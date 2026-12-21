@@ -12,6 +12,14 @@ vi.mock('vue-router', () => ({
 
 // 仅保留与「运数→网格上限、运式切换」相关的组件真实渲染，
 // 其余重组件（八卦图/历史/结果弹框等）用占位 stub 隔离，避免网络/three.js 副作用。
+// ResultPage 用带 props 的桩，捕获生成结果弹框的入参。
+const ResultPageStub = {
+  name: 'ResultPage',
+  props: ['visible', 'lotteryType', 'notes', 'mode', 'targetRedCount', 'targetBlueCount'],
+  emits: ['close', 'regenerate'],
+  template: '<div class="rp-stub" />',
+}
+
 const stubs = {
   Toast: true,
   TabSwitcher: true,
@@ -24,7 +32,7 @@ const stubs = {
   FilterModal: true,
   MatrixModal: true,
   WuxingQilieModal: true,
-  ResultCard: true,
+  ResultPage: ResultPageStub,
   DrawHistoryPanel: true,
   TrendPanel: true,
   CopperCoinIcon: true,
@@ -70,5 +78,46 @@ describe('HomePage 运数与网格选号联动', () => {
     // 桌面运式区三个按钮：单式/复式/胆拖
     const modeButtons = wrapper.findAll('.mode-selector-btn')
     expect(modeButtons[1].classes()).toContain('active')
+  })
+})
+
+describe('HomePage 生成结果弹框（ResultPage）', () => {
+  it('点击生成后 ResultPage 接收 visible=true 与当前参数', async () => {
+    vi.useFakeTimers()
+    try {
+      const wrapper = mountHomePage()
+      // 运式重置为单式（全局 userMode 可能被前序用例改动）
+      await wrapper.findAll('.mode-selector-btn')[0].trigger('click')
+      await wrapper.find('.generate-btn').trigger('click')
+      await vi.advanceTimersByTimeAsync(4000)
+      await nextTick()
+      const rp = wrapper.findComponent(ResultPageStub)
+      expect(rp.exists()).toBe(true)
+      expect(rp.props('visible')).toBe(true)
+      expect(rp.props('lotteryType')).toBe('ssq')
+      expect(rp.props('notes')).toBe(5)
+      expect(rp.props('mode')).toBe('single')
+      expect(rp.props('targetRedCount')).toBe(6)
+      expect(rp.props('targetBlueCount')).toBe(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('ResultPage close → visible 变为 false', async () => {
+    vi.useFakeTimers()
+    try {
+      const wrapper = mountHomePage()
+      await wrapper.find('.generate-btn').trigger('click')
+      await vi.advanceTimersByTimeAsync(4000)
+      await nextTick()
+      const rp = wrapper.findComponent(ResultPageStub)
+      expect(rp.props('visible')).toBe(true)
+      rp.vm.$emit('close')
+      await nextTick()
+      expect(wrapper.findComponent(ResultPageStub).props('visible')).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

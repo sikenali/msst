@@ -274,7 +274,7 @@ const betValueClass = computed(() => {
   return lotteryType.value === 'dlt' ? 'bet-value--dlt' : ''
 })
 
-// 弹框打开 / 生成参数变化时重新生成（参考 ResultCard 的 visible watch 模式）
+// 弹框打开 / 生成参数变化时重新生成（visible watch 模式）
 watch(
   () => [props.visible, props.lotteryType, props.notes, props.mode, props.targetRedCount, props.targetBlueCount] as const,
   ([visible]) => {
