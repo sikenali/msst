@@ -1,4 +1,4 @@
-// 结果票面共享的纯计算函数（ResultPage 与 ResultCard 弹框共用，避免重复）
+// 结果票面共享的纯计算函数（ResultPage 受控弹框使用）
 // 仅包含无副作用计算，不依赖组件状态
 
 export type LotteryType = 'ssq' | 'dlt'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed, onBeforeUnmount } from 'vue'
+import { ref, watch, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
@@ -19,7 +19,7 @@ import BoldModal from '@/components/BoldModal.vue'
 import FilterModal from '@/components/FilterModal.vue'
 import MatrixModal from '@/components/MatrixModal.vue'
 import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
-import ResultCard from '@/components/ResultCard.vue'
+import ResultPage from '@/views/ResultPage.vue'
 import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
 import TrendPanel from '@/components/TrendPanel.vue'
 
@@ -145,7 +145,6 @@ const counterAutofocus = ref(false)
 
 // 生成结果弹框状态
 const showResultModal = ref(false)
-const resultModalKey = ref(0)
 const resultModalData = ref({
   notes: 5,
   mode: 'single' as 'single' | 'multiple' | 'dantuo',
@@ -175,7 +174,6 @@ function handleDailyClose() {
 
 function openResultModal(notesCount: number, finalMode: 'single' | 'multiple' | 'dantuo') {
   resultModalData.value = { notes: notesCount, mode: finalMode }
-  resultModalKey.value++ // key 变化强制重建弹框，确保立即生成
   showResultModal.value = true
 }
 
@@ -184,8 +182,11 @@ function handleResultClose() {
 }
 
 function handleResultRegenerate() {
-  // 换一批：key 递增强制重建弹框，触发内部重新生成
-  resultModalKey.value++
+  // 换一批：重开弹框，触发 ResultPage 的 visible watch 重新生成
+  showResultModal.value = false
+  nextTick(() => {
+    showResultModal.value = true
+  })
 }
 
 // Mobile tab state
@@ -431,7 +432,6 @@ function getTabContent(index: number) {
 
     <!-- 顶部导航栏 -->
     <PageHeader
-      v-model="lotteryType"
       @logo-click="reload"
       @history="handleHistory"
     />
@@ -749,8 +749,7 @@ function getTabContent(index: number) {
     <Toast />
 
     <!-- 生成结果弹框 -->
-    <ResultCard
-      :key="resultModalKey"
+    <ResultPage
       :visible="showResultModal"
       :lottery-type="lotteryType"
       :notes="resultModalData.notes"

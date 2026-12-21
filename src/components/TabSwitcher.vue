@@ -1,34 +1,50 @@
 <script setup lang="ts">
 const modelValue = defineModel<'ssq' | 'dlt'>({ default: 'ssq' })
-const emit = defineEmits<{
-  'update:modelValue': [value: 'ssq' | 'dlt']
-}>()
+
+const tabs = [
+  { type: 'ssq', label: '双色球', short: '双色' },
+  { type: 'dlt', label: '大乐透', short: '大乐' },
+] as const
 
 function switchTab(type: 'ssq' | 'dlt') {
+  // defineModel 赋值时已自动 emit('update:modelValue', type)
   modelValue.value = type
-  emit('update:modelValue', type)
 }
 </script>
 
 <template>
   <!-- 选项卡容器 -->
   <div class="tab-container">
-    <!-- 双色球选项卡 -->
+    <!-- 图标 + 短标签按钮，hover 显示全名 -->
     <button
+      v-for="tab in tabs"
+      :key="tab.type"
       class="tab-btn"
-      :class="modelValue === 'ssq' ? 'tab-btn--active-ssq' : ''"
-      @click="switchTab('ssq')"
+      :class="modelValue === tab.type ? 'tab-btn--active-' + tab.type : ''"
+      :title="tab.label"
+      :aria-label="tab.label"
+      :aria-pressed="modelValue === tab.type"
+      @click="switchTab(tab.type)"
     >
-      双色球
-    </button>
-
-    <!-- 大乐透选项卡 -->
-    <button
-      class="tab-btn"
-      :class="modelValue === 'dlt' ? 'tab-btn--active-dlt' : ''"
-      @click="switchTab('dlt')"
-    >
-      大乐透
+      <span class="tab-icon" :class="'tab-icon--' + tab.type" aria-hidden="true">
+        <svg
+          v-if="tab.type === 'ssq'"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          fill="none"
+        >
+          <circle cx="10" cy="13" r="6" fill="#EF4444" />
+          <circle cx="17" cy="9" r="4.5" fill="#3B82F6" />
+        </svg>
+        <svg v-else viewBox="0 0 24 24" width="24" height="24" fill="none">
+          <circle cx="9" cy="8.5" r="5" fill="#EF4444" />
+          <circle cx="16" cy="12.5" r="5" fill="#3B82F6" />
+          <circle cx="10" cy="17" r="4.5" fill="#F59E0B" />
+        </svg>
+      </span>
+      <span class="tab-label">{{ tab.short }}</span>
+      <span class="tab-tooltip" aria-hidden="true">{{ tab.label }}</span>
     </button>
   </div>
 </template>
@@ -51,10 +67,11 @@ function switchTab(type: 'ssq' | 'dlt') {
   border-radius: 8px;
   font-size: 14px;
   line-height: 1.2;
-  padding: 8px 24px;
+  padding: 8px 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   border: none;
   cursor: pointer;
   box-sizing: border-box;
@@ -97,6 +114,57 @@ function switchTab(type: 'ssq' | 'dlt') {
   box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.1);
 }
 
+/* 图标 */
+.tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tab-icon svg {
+  display: block;
+}
+
+/* hover 显示全名 tooltip */
+.tab-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  font-family: 'SourceHanSans-Medium';
+  z-index: 2;
+}
+
+.tab-tooltip::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.75);
+}
+
+.tab-btn:hover .tab-tooltip,
+.tab-btn:focus-visible .tab-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
 /* 移动端适配 - 缩小选项卡 */
 @media screen and (max-width: 480px) {
   .tab-container {
@@ -107,7 +175,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   .tab-btn {
     height: 38px;
     font-size: 13px;
-    padding: 8px 16px;
+    padding: 8px 12px;
   }
 }
 
@@ -121,7 +189,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   .tab-btn {
     height: 34px;
     font-size: 12px;
-    padding: 6px 12px;
+    padding: 6px 10px;
   }
 }
 
@@ -136,6 +204,15 @@ function switchTab(type: 'ssq' | 'dlt') {
     height: 42px;
     font-size: 14px;
     padding: 10px 24px;
+  }
+}
+
+/* 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .tab-btn,
+  .tab-btn::before,
+  .tab-tooltip {
+    transition: none;
   }
 }
 </style>
