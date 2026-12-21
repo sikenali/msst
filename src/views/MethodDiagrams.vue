@@ -27,7 +27,7 @@ const methods: MethodDef[] = [
       { label: '合数', color: '#3ba873' },
       { label: '内/中/外层圈层', color: '#2d8a5e' },
     ],
-    note: 'SVG 动画 · 质数鎏金呼吸闪烁 · 高亮球为质数',
+    note: '整图慢速旋转 · 质数朱砂高亮',
   },
   {
     no: '12',
@@ -39,7 +39,7 @@ const methods: MethodDef[] = [
       { label: '合数（暗淡）', color: '#111422' },
       { label: '对角聚集引导线', color: '#8a7535' },
     ],
-    note: 'SVG 动画 · 鎏金球为 11 个质数 · 对角引导线流光',
+    note: '整图脉动 · 鎏金球为 11 个质数',
   },
   {
     no: '13',
@@ -52,7 +52,7 @@ const methods: MethodDef[] = [
       { label: '角号 01/04/13/16', color: '#d94f4f' },
       { label: '行/列/对角和 = 34', color: '#8a7535' },
     ],
-    note: 'SVG 动画 · 幻阵格位循环点亮 · 每行/列/对角恒 34',
+    note: '整图缩放淡入 · 每行/列/对角恒 34',
   },
   {
     no: '14',
@@ -65,7 +65,7 @@ const methods: MethodDef[] = [
       { label: '中心号 06/07/10/11', color: '#3ba873' },
       { label: '最终候选（示例 06/10/14）', color: '#c9a84c' },
     ],
-    note: 'SVG 动画 · 鎏金闪烁 = 最终候选',
+    note: '整图脉动 · 鎏金闪烁 = 最终候选',
   },
   {
     no: '15',
@@ -78,7 +78,7 @@ const methods: MethodDef[] = [
       { label: '合数', color: '#3ba873' },
       { label: '环/轴和值 = 138', color: '#8a7535' },
     ],
-    note: 'SVG 动画 · 四环 + 四轴辉光流转 · 和值恒 138',
+    note: '整图反向慢速旋转 · 和值恒 138',
   },
   {
     no: '16',
@@ -90,7 +90,7 @@ const methods: MethodDef[] = [
       { label: '未出号', color: '#3ba873' },
       { label: '洛书九宫方位', color: '#9492a0' },
     ],
-    note: 'SVG 动画 · 示例 6 红依次点亮 · 命中 6 宫',
+    note: '整图缩放淡入 · 命中 6 宫',
   },
   {
     no: '17',
@@ -103,7 +103,7 @@ const methods: MethodDef[] = [
       { label: '环线', color: '#2d8a5e' },
       { label: '对位和：35 / 34 / 34 / 138', color: '#9492a0' },
     ],
-    note: 'SVG 动画 · 红线脉冲 = 隔圆心对位关系',
+    note: '整图径向脉动 · 对位和恒定',
   },
   {
     no: '23',
@@ -116,7 +116,7 @@ const methods: MethodDef[] = [
       { label: '三区 21-33（≈40%）', color: '#d94f4f' },
       { label: '0.382 / 0.618 黄金分割点', color: '#e6c979' },
     ],
-    note: 'SVG 动画 · 螺线按 φ 等比生长',
+    note: '整图呼吸 · 螺线按 φ 等比生长',
   },
   {
     no: '25',
@@ -129,7 +129,7 @@ const methods: MethodDef[] = [
       { label: '冷门段 21/34', color: '#d94f4f' },
       { label: '数列号（球径∝数值）', color: '#e8e6e3' },
     ],
-    note: 'SVG 动画 · 圆弧随斐波那契节奏逐段生长',
+    note: '整图呼吸 · 圆弧随斐波那契逐段生长',
   },
   {
     no: '6',
@@ -144,7 +144,7 @@ const methods: MethodDef[] = [
       { label: '土行 29-35（空行断龙整行杀）', color: '#111422' },
       { label: '热列摘冷号（鎏金）', color: '#e6c979' },
     ],
-    note: 'SVG 动画 · 土行整行杀 + 热列冷号高亮脉动',
+    note: '整图脉动 · 土行整行杀 + 热列冷号高亮',
   },
   {
     no: '7',
@@ -157,7 +157,7 @@ const methods: MethodDef[] = [
       { label: '中间 4 红 11/16/22/27（青玉）', color: '#3ba873' },
       { label: '其余配对（暗淡）', color: '#111422' },
     ],
-    note: 'SVG 动画 · 对称配对呼应闪烁 · 每对红球和恒 34',
+    note: '整图揭示淡入 · 每对红球和恒 34',
   },
   {
     no: '18',
@@ -171,7 +171,7 @@ const methods: MethodDef[] = [
       { label: '上期龙头 06（朱砂）', color: '#d94f4f' },
       { label: '下期重点 04-08（高亮）', color: '#e6c979' },
     ],
-    note: 'SVG 动画 · 区间惯性传承箭头流动',
+    note: '整图脉动 · 区间惯性传承箭头',
   },
 ]
 
