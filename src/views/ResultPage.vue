@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref, watch, computed } from 'vue'
 import {
+  RiCloseLine,
   RiDownload2Line,
   RiRefreshLine,
   RiShareForwardFill,
@@ -9,21 +9,35 @@ import {
   RiSparkling2Fill,
   RiFileCopyLine,
 } from '@remixicon/vue'
-import PageHeader from '@/components/PageHeader.vue'
 import RulesCard from '@/components/RulesCard.vue'
 import NumberBall from '@/components/NumberBall.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
 import KillRulesModal from '@/components/KillRulesModal.vue'
-import { generateSSQ, generateDLT, formatTime, getIssueNumber, setIssueNumber, currentIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
-import { useUserSelections } from '@/composables/useUserSelections'
+import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit } from '@/composables/useLottery'
 import {
   MODE_LABELS,
   calculateNextDrawDate,
   generateTicketCode,
   formatTicketTime,
 } from '@/composables/useResultMath'
+
+// 受控弹框：数据源全部来自 props，由父组件（HomePage / ResultPageRoute）驱动
+interface Props {
+  visible: boolean
+  lotteryType: 'ssq' | 'dlt'
+  notes: number
+  mode: 'single' | 'multiple' | 'dantuo'
+  targetRedCount?: number
+  targetBlueCount?: number
+}
+
+const props = defineProps<Props>()
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'regenerate'): void
+}>()
 
 const showKillRulesModal = ref(false)
 
@@ -39,18 +53,10 @@ const ssqLogo = '/ssq.png'
 const dltLogo = '/dlt.png'
 const sloganImg = '/msst.png'
 
-const router = useRouter()
-const route = useRoute()
-
-// 从路由参数中读取目标数量（红佛女/蓝若寺计数器值）
-const routeTargetRedCount = computed(() => {
-  const rc = Number(route.query.rc)
-  return Number.isFinite(rc) && rc > 0 ? rc : undefined
-})
-const routeTargetBlueCount = computed(() => {
-  const bc = Number(route.query.bc)
-  return Number.isFinite(bc) && bc > 0 ? bc : undefined
-})
+// 彩种/注数/模式：prop 派生，全文件统一读取入口
+const lotteryType = computed(() => props.lotteryType)
+const notes = computed(() => props.notes)
+const mode = computed(() => props.mode)
 
 // 九字真言字符
 const mantraChars = ['临', '兵', '斗', '者', '皆', '列', '阵', '前', '行']
@@ -72,34 +78,6 @@ const ssqRain = generateRain(20, 'ssq')
 const dltRain = generateRain(20, 'dlt')
 const currentRain = computed(() => lotteryType.value === 'ssq' ? ssqRain : dltRain)
 
-const lotteryType = ref<'ssq' | 'dlt'>((route.query.type as 'ssq' | 'dlt') || 'ssq')
-
-// 使用 useUserSelections 获取响应式的注数和模式
-const { userNotes, setNotes, userMode, setMode, clearAll, clearAllIncludingRedBlue } = useUserSelections()
-
-// 使用 computed 动态获取当前彩种的注数和模式
-const notes = computed({
-  get: () => userNotes.value,
-  set: (val: number) => {
-    userNotes.value = val
-  }
-})
-
-const mode = computed({
-  get: () => userMode.value,
-  set: (val: 'single' | 'multiple' | 'dantuo') => {
-    userMode.value = val
-  }
-})
-
-// 初始化注数和模式（从路由参数）
-if (route.query.notes) {
-  setNotes(Number(route.query.notes) || 5)
-}
-if (route.query.mode) {
-  setMode(route.query.mode as 'single' | 'multiple' | 'dantuo')
-}
-
 const resultCardRef = ref<HTMLElement | null>(null)
 const numbers = ref<any[]>([])
 const issueNumber = ref('')
@@ -115,13 +93,6 @@ const modeLabels = MODE_LABELS
 
 const showRulesModal = ref(false)
 const isFloatExpanded = ref(false)
-// 分享模式：使用 computed 确保响应式
-const isShareMode = computed(() =>
-  route.query.share === '1' || route.query.autoGenerate === '1' || !!route.query.shareId
-)
-
-// 分享模式下，在 onMounted 中初始化数据，避免重复调用
-let shareModeInitialized = false
 
 const floatIcons = computed(() => [
   { type: 'save', label: '普渡众生', icon: RiDownload2Line, color: '#F59E0B' },
@@ -137,7 +108,7 @@ function handleFloatIconClick(type: string) {
   if (type === 'save') {
     handleSaveImage()
   } else if (type === 'regenerate') {
-    handleBack()
+    emit('regenerate')
   } else if (type === 'share') {
     handleShare()
   }
@@ -262,9 +233,9 @@ function refreshData() {
   const currentMode = mode.value as 'single' | 'multiple' | 'dantuo'
 
   if (lotteryType.value === 'ssq') {
-    numbers.value = generateSSQ(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
+    numbers.value = generateSSQ(notes.value, currentMode, props.targetRedCount, props.targetBlueCount)
   } else {
-    numbers.value = generateDLT(notes.value, currentMode, routeTargetRedCount.value, routeTargetBlueCount.value)
+    numbers.value = generateDLT(notes.value, currentMode, props.targetRedCount, props.targetBlueCount)
   }
 
   issueNumber.value = getIssueNumber(lotteryType.value)
@@ -303,130 +274,17 @@ const betValueClass = computed(() => {
   return lotteryType.value === 'dlt' ? 'bet-value--dlt' : ''
 })
 
-onMounted(() => {
-  const shareId = route.query.shareId as string
-
-  // 分享模式：优先从 shareId 读取完整数据
-  if (shareId) {
-    shareModeInitialized = true
-    try {
-      const storedData = localStorage.getItem(shareId)
-      if (storedData) {
-        const data = JSON.parse(storedData)
-        lotteryType.value = data.type || 'ssq'
-        notes.value = data.notes || 5
-        mode.value = data.mode || 'single'
-        numbers.value = data.numbers || []
-        issueNumber.value = data.issueNumber || getIssueNumber(lotteryType.value)
-        issuePrefix.value = data.issuePrefix || currentIssuePrefix.value
-        issueSuffix.value = data.issueSuffix || currentIssueSuffix.value
-        metaTime.value = data.metaTime || formatTime()
-        metaMode.value = `注数：${notes.value}注 | 模式：${modeLabels[mode.value as keyof typeof modeLabels]}`
-        ticketCode.value = data.ticketCode || generateTicketCode()
-        drawDate.value = data.drawDate || calculateNextDrawDate(lotteryType.value)
-        ticketTime.value = data.ticketTime || (() => {
-          const now = new Date()
-          return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
-        })()
-        isFloatExpanded.value = false
-        // 分享数据未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
-        applyDisplayNoteCount(numbers.value, lotteryType.value)
-        return // 直接返回，不再执行后续逻辑
-      }
-    } catch (e) {
-      console.warn('❌ 分享数据解析失败', e)
-    }
-  }
-
-  // 兼容旧版 URL 参数（numbers 直接编码在 URL 中）
-  if (route.query.numbers) {
-    try {
-      numbers.value = JSON.parse(decodeURIComponent(route.query.numbers as string))
-      lotteryType.value = (route.query.type as 'ssq' | 'dlt') || 'ssq'
-      setNotes(Number(route.query.notes) || 5)
-      setMode((route.query.mode as 'single' | 'multiple' | 'dantuo') || 'single')
-      issueNumber.value = getIssueNumber(lotteryType.value)
-      issuePrefix.value = currentIssuePrefix.value
-      issueSuffix.value = currentIssueSuffix.value
-      metaTime.value = formatTime()
-      metaMode.value = `注数：${notes.value}注 | 模式：${modeLabels[mode.value as keyof typeof modeLabels]}`
-      ticketCode.value = generateTicketCode()
-      drawDate.value = calculateNextDrawDate(lotteryType.value)
-      const now = new Date()
-      ticketTime.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
+// 弹框打开 / 生成参数变化时重新生成（参考 ResultCard 的 visible watch 模式）
+watch(
+  () => [props.visible, props.lotteryType, props.notes, props.mode, props.targetRedCount, props.targetBlueCount] as const,
+  ([visible]) => {
+    if (visible) {
       isFloatExpanded.value = false
-      // 旧 URL 参数未经过 generateSSQ/generateDLT，需按加载的 numbers 重算展示注数
-      applyDisplayNoteCount(numbers.value, lotteryType.value)
-      return
-    } catch (e) {
-      console.warn('旧版参数解析失败', e)
+      refreshData()
     }
-  }
-
-  // 默认：正常刷新数据
-  lotteryType.value = (route.query.type as 'ssq' | 'dlt') || 'ssq'
-
-  // 从路由参数初始化注数和模式（确保优先级：路由参数 > 默认值）
-  const routeNotes = Number(route.query.notes)
-  const routeMode = route.query.mode as 'single' | 'multiple' | 'dantuo'
-
-  // 先设置注数和模式，确保 refreshData 能获取到正确的值
-  if (!Number.isNaN(routeNotes) && routeNotes > 0) {
-    setNotes(routeNotes)
-  } else {
-    setNotes(5)
-  }
-
-  if (routeMode === 'single' || routeMode === 'multiple' || routeMode === 'dantuo') {
-    setMode(routeMode)
-  } else {
-    setMode('single')
-  }
-
-
-  // 注意：不清空固定号码（红佛女/蓝若寺），保留用户选择
-  // 只清除非固定配置（生日、星座、生辰、幸运数）
-  clearAll()
-
-  refreshData()
-})
-
-// 监听路由参数变化，添加防抖处理（分享模式下不触发刷新）
-let refreshDebounceTimer: ReturnType<typeof setTimeout> | null = null
-watch([() => route.query.type, () => route.query.notes, () => route.query.mode], ([newType, newNotes, newMode]) => {
-  // 分享模式下不响应路由变化，保护共享数据不被覆盖
-  if (route.query.shareId) return
-
-  if (newType === 'ssq' || newType === 'dlt') {
-    lotteryType.value = newType
-  }
-  
-  // 更新全局状态
-  if (newNotes) {
-    setNotes(Number(newNotes) || 5)
-  }
-  if (newMode === 'single' || newMode === 'multiple' || newMode === 'dantuo') {
-    setMode(newMode)
-  }
-  
-
-  // 防抖处理：300ms 内只执行一次
-  if (refreshDebounceTimer) {
-    clearTimeout(refreshDebounceTimer)
-  }
-  refreshDebounceTimer = setTimeout(() => {
-    refreshData()
-    refreshDebounceTimer = null
-  }, 300)
-}, { immediate: false })
-
-// 监听选项卡切换：分享模式下禁止跳转，保护共享数据
-watch(lotteryType, (newType) => {
-  if (route.query.shareId) return // 分享模式下不跳转
-  if (newType !== route.query.type) {
-    router.push({ path: '/', query: { type: newType } })
-  }
-})
+  },
+  { immediate: true }
+)
 
 async function handleSaveImage() {
   if (!resultCardRef.value) return
@@ -490,17 +348,27 @@ async function handleSaveImage() {
 function calculateTotalAmount(): number {
   return comboNoteCount.value * 2
 }
-
-function handleBack() {
-  // 返回主页时清除所有数据（包括号码），确保用户重新选择
-  clearAllIncludingRedBlue()
-
-  router.push({ path: '/', query: { type: lotteryType.value, autoGenerate: '1' } })
-}
 </script>
 
 <template>
-  <div class="result-page">
+  <div
+    class="result-overlay"
+    v-if="visible"
+    @click="emit('close')"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="`生成结果 · ${lotteryName}`"
+  >
+    <div class="result-panel" @click.stop>
+      <!-- 标题栏 -->
+      <div class="result-title-bar">
+        <h2 class="result-dialog-title">生成结果 · {{ lotteryName }}</h2>
+        <button class="result-close" @click="emit('close')" aria-label="关闭">
+          <RiCloseLine class="result-close-icon" />
+        </button>
+      </div>
+
+      <div class="result-page">
     <!-- 背景动画层 -->
     <div class="rain-bg">
       <div
@@ -519,12 +387,6 @@ function handleBack() {
         <CopperCoinIcon v-else class="rain-icon dlt-rain" />
       </div>
     </div>
-
-    <!-- 顶部导航栏 -->
-    <PageHeader
-      @logo-click="router.push('/')"
-      @history="handleHistory"
-    />
 
     <!-- 主内容区 -->
     <main class="result-main">
@@ -938,16 +800,120 @@ function handleBack() {
 
     <!-- Toast 提示组件 -->
     <Toast />
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* 弹框遮罩 */
+.result-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 24px;
+  animation: result-fade-in 0.2s ease;
+}
+
+/* 弹框面板 */
+.result-panel {
+  position: relative;
+  width: 100%;
+  max-width: 768px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-radius: 18px;
+  background: rgba(255, 251, 235, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.1);
+  animation: result-panel-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes result-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes result-panel-in {
+  from { opacity: 0; transform: scale(0.92) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* 标题栏（吸顶） */
+.result-title-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255, 251, 235, 0.9);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(253, 230, 138, 0.6);
+}
+
+.result-dialog-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #92400E;
+  font-family: 'SourceHanSans-Bold';
+  margin: 0;
+}
+
+.result-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.result-close:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.result-close-icon {
+  width: 18px;
+  height: 18px;
+  color: #92400E;
+}
+
+/* 内容区（原 .result-page 页面容器，改为弹框内容容器） */
 .result-page {
-  min-height: 100vh;
+  width: 100%;
   display: flex;
   flex-direction: column;
   background: transparent;
   position: relative;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-overlay,
+  .result-panel,
+  .result-close {
+    animation: none;
+    transition: none;
+  }
+
+  .rain-drop {
+    animation: none;
+    top: 20%;
+  }
 }
 
 /* 背景雨动画 */
@@ -2233,6 +2199,17 @@ function handleBack() {
 
 /* 移动端适配 */
 @media screen and (max-width: 767px) {
+  /* 弹框移动端适配 */
+  .result-overlay {
+    padding: 12px;
+  }
+
+  .result-panel {
+    max-width: 100%;
+    max-height: calc(100vh - 24px);
+    border-radius: 14px;
+  }
+
   /* 浮动按钮移动端适配 - 居中显示 */
   .result-float-widget {
     position: relative;
