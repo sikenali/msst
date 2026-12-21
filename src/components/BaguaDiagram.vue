@@ -270,4 +270,16 @@ const trigrams = [
     height: 180px;
   }
 }
+
+/* 减弱动效：关闭旋转/辉光脉冲 */
+@media (prefers-reduced-motion: reduce) {
+  .bagua-spinning .bagua-inner,
+  .bagua-glow {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bagua-inner {
+    transform: none;
+  }
+}
 </style>
