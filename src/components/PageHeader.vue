@@ -1,21 +1,17 @@
 <script setup lang="ts">
 import { RiMoneyCnyCircleFill, RiSunLine, RiMoonLine, RiInformationLine } from '@remixicon/vue'
-import TabSwitcher from '@/components/TabSwitcher.vue'
 import { useTheme } from '@/composables/useTheme'
 
 interface Props {
-  modelValue?: 'ssq' | 'dlt'
   showInfoBtn?: boolean
 }
 
 interface Emits {
-  (e: 'update:modelValue', value: 'ssq' | 'dlt'): void
   (e: 'logo-click'): void
   (e: 'history'): void
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  modelValue: 'ssq',
+withDefaults(defineProps<Props>(), {
   showInfoBtn: true
 })
 
@@ -30,18 +26,12 @@ function handleLogoClick() {
 function handleHistory() {
   emit('history')
 }
-
-function handleUpdateModelValue(value: unknown) {
-  if (value === 'ssq' || value === 'dlt') {
-    emit('update:modelValue', value)
-  }
-}
 </script>
 
 <template>
   <header class="home-header">
     <div class="header-inner">
-      <div class="header-content" :class="'theme-' + modelValue">
+      <div class="header-content">
         <!-- Logo区域 -->
         <div class="logo-area" style="cursor: pointer;" @click="handleLogoClick">
           <div class="logo-icon">
@@ -49,11 +39,6 @@ function handleUpdateModelValue(value: unknown) {
           </div>
           <div class="logo-spacer"></div>
           <h1 class="logo-text">妙手神透</h1>
-        </div>
-
-        <!-- 选项卡容器: 水平居中 -->
-        <div class="tab-wrapper">
-          <TabSwitcher :model-value="modelValue" @update:model-value="handleUpdateModelValue" />
         </div>
 
         <!-- 右侧按钮组 -->
@@ -150,41 +135,6 @@ function handleUpdateModelValue(value: unknown) {
   color: #92400E;
   font-family: 'SourceHanSans-ExtraBold';
   margin: 0;
-}
-
-.tab-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  left: 0;
-  right: 0;
-  pointer-events: none;
-}
-
-.tab-wrapper > * {
-  pointer-events: auto;
-}
-
-/* TabSwitcher 胶囊高亮样式 */
-.tab-wrapper :deep(.tab-container .tab-item.active) {
-  border-radius: 9999px;
-  padding: 6px 20px;
-  font-weight: 700;
-  transition: all 0.3s ease;
-  transform: scale(1.05);
-}
-
-/* 双色球主题 Tab */
-.theme-ssq .tab-wrapper :deep(.tab-item.active) {
-  background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
-  color: white;
-}
-
-/* 大乐透主题 Tab */
-.theme-dlt .tab-wrapper :deep(.tab-item.active) {
-  background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
-  color: white;
 }
 
 .history-icon-svg {
@@ -316,25 +266,6 @@ function handleUpdateModelValue(value: unknown) {
     text-overflow: ellipsis;
   }
 
-  .tab-wrapper {
-    position: relative;
-    left: auto;
-    right: auto;
-    transform: none;
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: visible;
-    pointer-events: auto;
-  }
-
-  .tab-wrapper > :deep(.tab-container) {
-    transform: scale(0.8);
-    transform-origin: center center;
-  }
-
   .history-btn {
     width: 32px;
     height: 32px;
@@ -360,17 +291,6 @@ function handleUpdateModelValue(value: unknown) {
   .header-content {
     padding: 12px 0;
     justify-content: space-between;
-  }
-
-  .tab-wrapper {
-    position: absolute;
-    left: 0;
-    right: 0;
-    pointer-events: none;
-  }
-
-  .tab-wrapper > :deep(*) {
-    pointer-events: auto;
   }
 }
 
