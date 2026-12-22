@@ -1,12 +1,13 @@
 application:
   subdomain: msst
   routes:
+    - /api/=exec://3001,/lzcapp/pkg/content/scripts/start.sh
     - /=file:///lzcapp/pkg/content/frontend
   environment:
-    FRONTEND_PORT: "3000"
+    PORT: "3001"
     TZ: Asia/Shanghai
     NODE_ENV: production
   health_check:
-    test_url: http://127.0.0.1:3000/
-    start_period: 30s
+    test_url: http://127.0.0.1:3001/api/health
+    start_period: 40s
     timeout: 10s
