@@ -1,0 +1,113 @@
+/* ============================================================
+   液态玻璃交互 —— 全站按钮统一打磨
+   五层玻璃规律 + 统一反馈态 + 可访问性/性能降级
+   依赖 v-lg 指令（src/directives/liquidGlass.ts）写入 --lg-x/--lg-y
+   ============================================================ */
+
+[data-lg] {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    filter 0.18s ease;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 跟手光斑：位置由 CSS 变量控制，rAF 节流写入 */
+[data-lg]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    circle 140px at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0) 70%
+  );
+  transition: opacity 0.25s ease;
+}
+
+/* before 变体：用于 wq-tab / km-tab（active 下划线占用了 ::after） */
+[data-lg='before']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(
+    circle 140px at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0) 70%
+  );
+  transition: opacity 0.25s ease;
+}
+[data-lg='before']::after {
+  display: none;
+}
+
+/* hover 抬升 + 光斑淡入 */
+[data-lg]:hover {
+  transform: translateY(-1px);
+}
+[data-lg]:hover::after,
+[data-lg='before']:hover::before {
+  opacity: 1;
+}
+
+/* 按下收缩 */
+[data-lg]:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* 键盘焦点可见（多数按钮原本 outline:none，这里统一补上） */
+[data-lg]:focus-visible {
+  outline: 2px solid var(--jade, #2d8a5e);
+  outline-offset: 2px;
+}
+
+/* disabled 置灰 */
+[data-lg]:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* spotless（切换格子/开关滑块）：不挂光斑，保留按压 + 焦点环 */
+.lg--spotless::after,
+.lg--spotless::before,
+.lg--static::after,
+.lg--static::before {
+  display: none;
+}
+
+/* 不支持 backdrop-filter 的环境：玻璃底退回实色，保持可读 */
+@supports not (backdrop-filter: blur(1px)) {
+  [data-lg].lg--glass {
+    background: rgba(30, 45, 80, 0.94);
+  }
+}
+
+/* 减少动态效果：关闭过渡与光斑，避免眩晕 */
+@media (prefers-reduced-motion: reduce) {
+  [data-lg],
+  [data-lg]::after,
+  [data-lg='before']::before {
+    transition: none;
+  }
+  [data-lg]::after,
+  [data-lg='before']::before {
+    opacity: 0 !important;
+  }
+  [data-lg]:hover,
+  [data-lg]:active {
+    transform: none;
+  }
+}
