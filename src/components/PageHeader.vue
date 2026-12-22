@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RiMoneyCnyCircleFill, RiSunLine, RiMoonLine, RiInformationLine } from '@remixicon/vue'
 import { useTheme } from '@/composables/useTheme'
+import TabSwitcher from './TabSwitcher.vue'
 
 interface Props {
   showInfoBtn?: boolean
@@ -16,6 +17,9 @@ withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<Emits>()
+
+// 彩种切换（顶栏）：父级 v-model:lottery-type
+const lotteryType = defineModel<'ssq' | 'dlt'>('lotteryType', { default: 'ssq' })
 
 const { themeMode, toggle } = useTheme()
 
@@ -43,6 +47,8 @@ function handleHistory() {
 
         <!-- 右侧按钮组 -->
         <div class="header-actions">
+          <!-- 彩种切换（icon，hover 显示全名） -->
+          <TabSwitcher v-model="lotteryType" variant="icon" class="header-lottery" />
           <!-- 主题切换按钮（深/浅） -->
           <button v-lg class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
             <RiMoonLine v-if="themeMode === 'light'" class="history-icon-svg" />

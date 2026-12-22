@@ -5,7 +5,6 @@ import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine,
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
 import Toast from '@/components/Toast.vue'
-import TabSwitcher from '@/components/TabSwitcher.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import BaguaDiagram from '@/components/BaguaDiagram.vue'
 import NoteCounter from '@/components/NoteCounter.vue'
@@ -434,6 +433,8 @@ function getTabContent(index: number) {
     <PageHeader
       @logo-click="reload"
       @history="handleHistory"
+      :lottery-type="lotteryType"
+      @update:lottery-type="setLotteryType"
     />
 
     <!-- 规则弹窗 -->
@@ -739,7 +740,7 @@ function getTabContent(index: number) {
           <span class="footer-brand">妙手神透</span>
         </div>
         <div class="footer-center">
-          <TabSwitcher :model-value="lotteryType" @update:model-value="setLotteryType" />
+          <!-- 彩种切换已移至顶栏（PageHeader） -->
         </div>
         <div class="footer-right">
           <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>

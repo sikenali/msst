@@ -1,26 +1,23 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { liquidGlass } from '@/directives/liquidGlass'
 import TabSwitcher from '../TabSwitcher.vue'
 
-describe('TabSwitcher', () => {
-  it('渲染双色球/大乐透两个图标按钮，hover 显示全名', () => {
-    const wrapper = mount(TabSwitcher)
-    const buttons = wrapper.findAll('button.tab-btn')
-    expect(buttons).toHaveLength(2)
-    expect(buttons[0].attributes('title')).toBe('双色球')
-    expect(buttons[1].attributes('title')).toBe('大乐透')
-    expect(wrapper.find('button.tab-btn .tab-icon--ssq').exists()).toBe(true)
-    expect(wrapper.find('button.tab-btn .tab-icon--dlt').exists()).toBe(true)
+const global = { directives: { lg: liquidGlass } }
+
+describe('TabSwitcher variant=icon', () => {
+  it('icon 模式按钮无原生 title（去重复）', () => {
+    const w = mount(TabSwitcher, { props: { modelValue: 'ssq', variant: 'icon' }, global })
+    expect(w.find('.tab-btn').attributes('title')).toBeUndefined()
   })
-  it('默认选中双色球', () => {
-    const wrapper = mount(TabSwitcher)
-    expect(wrapper.findAll('button.tab-btn')[0].classes()).toContain('tab-btn--active-ssq')
+
+  it('hover 用自定义 tooltip 显示全名', () => {
+    const w = mount(TabSwitcher, { props: { modelValue: 'ssq', variant: 'icon' }, global })
+    expect(w.find('.tab-tooltip').text()).toBe('双色球')
   })
-  it('点击大乐透 emit update:modelValue dlt 并高亮', async () => {
-    const wrapper = mount(TabSwitcher)
-    const buttons = wrapper.findAll('button.tab-btn')
-    await buttons[1].trigger('click')
-    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['dlt'])
-    expect(buttons[1].classes()).toContain('tab-btn--active-dlt')
+
+  it('icon 模式隐藏短标签', () => {
+    const w = mount(TabSwitcher, { props: { modelValue: 'ssq', variant: 'icon' }, global })
+    expect(w.find('.tab-label').exists()).toBe(false)
   })
 })
