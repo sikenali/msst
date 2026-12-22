@@ -388,7 +388,7 @@ function calculateTotalAmount(): number {
       <!-- 标题栏 -->
       <div class="result-title-bar">
         <h2 class="result-dialog-title">生成结果 · {{ lotteryName }}</h2>
-        <button class="result-close" @click="emit('close')" aria-label="关闭">
+        <button v-lg class="result-close" @click="emit('close')" aria-label="关闭">
           <RiCloseLine class="result-close-icon" />
         </button>
       </div>
@@ -493,7 +493,7 @@ function calculateTotalAmount(): number {
                 <div class="spacer-h8"></div>
                 <div class="amount-row">
                   <span class="amount-text" :class="lotteryType === 'dlt' ? 'amount-text--dlt' : ''">合计 {{ calculateTotalAmount() }} 元</span>
-                  <button class="copy-btn" @click="handleCopyNumbers">
+                  <button v-lg class="copy-btn" @click="handleCopyNumbers">
                     <RiFileCopyLine class="copy-icon" />
                     <span class="copy-btn-tooltip">一键复制</span>
                   </button>
@@ -736,6 +736,7 @@ function calculateTotalAmount(): number {
           <div
             v-for="(icon, index) in floatIcons"
             :key="icon.type"
+            v-lg
             class="result-icon-item-h"
             :class="{ show: isFloatExpanded }"
             :style="{ transitionDelay: isFloatExpanded ? `${(index + 1) * 0.08}s` : '0s' }"
@@ -752,6 +753,7 @@ function calculateTotalAmount(): number {
           </div>
         </div>
         <button
+          v-lg
           class="result-main-btn"
           @click="toggleFloat"
           :aria-label="isFloatExpanded ? '收起操作菜单' : '展开操作菜单'"
@@ -1862,8 +1864,8 @@ function calculateTotalAmount(): number {
   height: 58px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(16px) saturate(200%);
-  -webkit-backdrop-filter: blur(16px) saturate(200%);
+  backdrop-filter: blur(8px) saturate(200%);
+  -webkit-backdrop-filter: blur(8px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.5);
   color: #92400E;
   display: flex;
@@ -1871,7 +1873,6 @@ function calculateTotalAmount(): number {
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
-  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   padding: 0;
   outline: none;
   flex-shrink: 0;
@@ -1971,8 +1972,8 @@ function calculateTotalAmount(): number {
   height: 48px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   color: #92400E;

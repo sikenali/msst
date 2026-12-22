@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import ResultPage from '@/views/ResultPage.vue'
+import { liquidGlass } from '@/directives/liquidGlass'
 
 // 可变的共享状态：引擎组合注数（模拟 useLottery 暴露的引擎结果）
 const h = vi.hoisted(() => ({
@@ -38,6 +39,7 @@ function mountResultPage(overrides = {}) {
       ...overrides,
     },
     global: {
+      directives: { lg: liquidGlass },
       stubs: {
         PageHeader: true,
         RulesCard: true,
@@ -191,5 +193,15 @@ describe('ResultPage 注数/金额展示（引擎 noteCount 为准）', () => {
     expect(wrapper.text()).toContain('合计 10 元') // 5 注 × 2 元
     expect(wrapper.text()).not.toContain('注数过多')
     expect(wrapper.text()).not.toContain('组合注数') // 单式不显示组合注数行
+  })
+})
+
+describe('ResultPage 液态玻璃按钮', () => {
+  it('核心按钮挂载 v-lg', () => {
+    const w = mountResultPage()
+    expect(w.find('.result-main-btn').attributes('data-lg')).toBe('')
+    expect(w.find('.copy-btn').attributes('data-lg')).toBe('')
+    expect(w.find('.result-close').attributes('data-lg')).toBe('')
+    expect(w.findAll('.result-icon-item-h')[0].attributes('data-lg')).toBe('')
   })
 })
