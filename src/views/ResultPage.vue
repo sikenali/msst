@@ -833,9 +833,9 @@ function calculateTotalAmount(): number {
   width: 100%;
   max-width: 768px;
   max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: 18px;
-  background: rgba(255, 251, 235, 0.82);
+  background: var(--glass-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--glass-border);

@@ -30,6 +30,7 @@ const stubs = {
   ResultPage: ResultPageStub,
   DrawHistoryPanel: true,
   TrendPanel: true,
+  TuZhenPanel: true,
   CopperCoinIcon: true,
 }
 

@@ -14,6 +14,7 @@ import BackZoneGrid from '@/components/BackZoneGrid.vue'
 import ResultPage from '@/views/ResultPage.vue'
 import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
 import TrendPanel from '@/components/TrendPanel.vue'
+import TuZhenPanel from '@/components/TuZhenPanel.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -133,13 +134,10 @@ const resultModalData = ref({
   mode: 'single' as 'single' | 'multiple' | 'dantuo',
 })
 
-// 历史趋势 / 每日一荐 / 图阵秘术 弹框与跳转状态
+// 历史趋势 / 每日一荐 / 图阵秘术 弹框状态
 const showTrendPanel = ref(false)
 const showDailyRecommend = ref(false)
-
-function openDiagrams() {
-  router.push({ path: '/diagrams', query: { m: '11' } })
-}
+const showTuZhen = ref(false)
 
 function setLotteryType(type: unknown) {
   if (type === 'ssq' || type === 'dlt') {
@@ -153,6 +151,10 @@ function handleTrendClose() {
 
 function handleDailyClose() {
   showDailyRecommend.value = false
+}
+
+function handleTuZhenClose() {
+  showTuZhen.value = false
 }
 
 function openResultModal(notesCount: number, finalMode: 'single' | 'multiple' | 'dantuo') {
@@ -629,7 +631,7 @@ function getTabContent(index: number) {
           <span class="rule-icon-label">每日一荐</span>
         </button>
         <!-- 图阵秘术（3D 图阵） -->
-        <button v-lg class="rule-icon" @click="openDiagrams">
+        <button v-lg class="rule-icon" @click="showTuZhen = true">
           <span class="rule-icon-emoji" style="color:#8B5CF6">
             <RiGridFill class="rule-icon-svg" />
           </span>
@@ -642,6 +644,8 @@ function getTabContent(index: number) {
     <DrawHistoryPanel :visible="showTrendPanel" @close="handleTrendClose" />
     <!-- 每日一荐弹窗 -->
     <TrendPanel :visible="showDailyRecommend" @close="handleDailyClose" />
+    <!-- 图阵秘术弹窗 -->
+    <TuZhenPanel :visible="showTuZhen" initial-method="11" @close="handleTuZhenClose" />
 
     <!-- 底部：左 logo+名称 / 中 彩种切换 / 右 版权 -->
     <footer class="home-footer">
@@ -1509,6 +1513,45 @@ function getTabContent(index: number) {
 
   .mobile-modal-body.mode {
     max-height: 40vh;
+  }
+}
+
+/* R7：移动端底部三功能图标区——sticky 贴底、safe-area、≥44px 目标、不溢出 */
+@media screen and (max-width: 767px) {
+  .rule-entry-section {
+    position: sticky;
+    bottom: 0;
+    z-index: 110;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--glass-bg-soft);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-top: 1px solid var(--glass-divider);
+  }
+
+  .rule-icon-row {
+    max-width: 480px;
+    margin: 0 auto;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rule-icon-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rule-icon {
+    min-height: 52px;
+    justify-content: center;
+    padding: 8px 4px;
+    flex: 0 0 auto;
+    min-width: 92px;
+  }
+
+  .rule-icon-label {
+    font-size: 12px;
   }
 }
 </style>

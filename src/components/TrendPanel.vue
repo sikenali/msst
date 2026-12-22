@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
 import { getHistoryData } from '@/composables/useTrendData'
+import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 interface Props {
   visible: boolean
@@ -98,81 +99,96 @@ function pad(n: number): string {
           </div>
         </div>
 
-        <!-- 彩种切换 -->
-        <div class="lottery-tabs">
-          <button
-            v-for="t in [{key:'ssq' as LotteryType, label:'双色球'}, {key:'dlt' as LotteryType, label:'大乐透'}]"
-            :key="t.key"
-            v-lg
-            class="lottery-tab"
-            :class="{ active: activeLottery === t.key }"
-            @click="activeLottery = t.key"
-          >{{ t.label }}</button>
-        </div>
+        <FeaturePanelLayout class="trend-layout">
+          <template #left>
+            <div class="trend-type">
+              <span class="trend-type-title">彩种</span>
+              <button
+                v-for="t in [{key:'ssq' as LotteryType, label:'双色球'}, {key:'dlt' as LotteryType, label:'大乐透'}]"
+                :key="t.key"
+                v-lg
+                class="lottery-tab"
+                :class="{ active: activeLottery === t.key }"
+                @click="activeLottery = t.key"
+              >{{ t.label }}</button>
+            </div>
+          </template>
 
-        <!-- 期数切换 -->
-        <div class="period-tabs">
-          <button
-            v-for="tab in tabs"
-            :key="tab.key"
-            v-lg
-            class="period-tab"
-            :class="{ active: activeTab === tab.key }"
-            @click="activeTab = tab.key"
-          >{{ tab.label }}</button>
-        </div>
+          <template #graphic>
+            <div class="trend-graphic">
+              <!-- 推荐号码 -->
+              <div class="recommendation">
+                <div class="rec-label">今日推荐</div>
+                <div class="rec-balls">
+                  <span
+                    v-for="n in recommendation.red"
+                    :key="'r' + n"
+                    class="rec-ball rec-ball--red"
+                  >{{ pad(n) }}</span>
+                  <span
+                    v-for="n in recommendation.blue"
+                    :key="'b' + n"
+                    class="rec-ball rec-ball--blue"
+                  >{{ pad(n) }}</span>
+                </div>
+                <div class="rec-source">基于近 {{ activeTab }} 期走势分析</div>
+              </div>
 
-        <!-- 推荐号码 -->
-        <div class="recommendation">
-          <div class="rec-label">今日推荐</div>
-          <div class="rec-balls">
-            <span
-              v-for="n in recommendation.red"
-              :key="'r' + n"
-              class="rec-ball rec-ball--red"
-            >{{ pad(n) }}</span>
-            <span
-              v-for="n in recommendation.blue"
-              :key="'b' + n"
-              class="rec-ball rec-ball--blue"
-            >{{ pad(n) }}</span>
-          </div>
-          <div class="rec-source">基于近 {{ activeTab }} 期走势分析</div>
-        </div>
+              <!-- 走势表格 -->
+              <div class="trend-analysis">
+                <div class="analysis-title">
+                  走势分析 · 近 {{ activeTab }} 期
+                  <span v-if="refreshTime" class="refresh-time">更新: {{ refreshTime }}</span>
+                </div>
 
-        <!-- 走势表格 -->
-        <div class="trend-analysis">
-          <div class="analysis-title">
-            走势分析 · 近 {{ activeTab }} 期
-            <span v-if="refreshTime" class="refresh-time">更新: {{ refreshTime }}</span>
-          </div>
+                <div v-if="loading" class="loading-state">加载中...</div>
+                <div v-else-if="!records.length" class="empty-state">暂无数据</div>
 
-          <div v-if="loading" class="loading-state">加载中...</div>
-          <div v-else-if="!records.length" class="empty-state">暂无数据</div>
+                <table v-else class="trend-table">
+                  <thead>
+                    <tr>
+                      <th>期号</th>
+                      <th v-for="i in (activeLottery === 'ssq' ? 6 : 5)" :key="'h1'+i">#{{i}}</th>
+                      <th v-if="activeLottery === 'ssq'" class="blue-h">蓝</th>
+                      <th v-else v-for="i in 2" :key="'h2'+i">#{{i}}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(r, ri) in records" :key="r.issue" :class="{ 'row-first': ri === 0 }">
+                      <td class="issue-cell">{{ r.issue.slice(-5) }}</td>
+                      <td v-for="n in r.reds" :key="'r'+n" class="num-cell num-red">{{ pad(n) }}</td>
+                      <template v-if="activeLottery === 'ssq'">
+                        <td v-for="n in r.blues" :key="'b'+n" class="num-cell num-blue">{{ pad(n) }}</td>
+                      </template>
+                      <template v-else>
+                        <td v-for="n in r.blues" :key="'bl'+n" class="num-cell num-blue">{{ pad(n) }}</td>
+                      </template>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </template>
 
-          <table v-else class="trend-table">
-            <thead>
-              <tr>
-                <th>期号</th>
-                <th v-for="i in (activeLottery === 'ssq' ? 6 : 5)" :key="'h1'+i">#{{i}}</th>
-                <th v-if="activeLottery === 'ssq'" class="blue-h">蓝</th>
-                <th v-else v-for="i in 2" :key="'h2'+i">#{{i}}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(r, ri) in records" :key="r.issue" :class="{ 'row-first': ri === 0 }">
-                <td class="issue-cell">{{ r.issue.slice(-5) }}</td>
-                <td v-for="n in r.reds" :key="'r'+n" class="num-cell num-red">{{ pad(n) }}</td>
-                <template v-if="activeLottery === 'ssq'">
-                  <td v-for="n in r.blues" :key="'b'+n" class="num-cell num-blue">{{ pad(n) }}</td>
-                </template>
-                <template v-else>
-                  <td v-for="n in r.blues" :key="'bl'+n" class="num-cell num-blue">{{ pad(n) }}</td>
-                </template>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+          <template #desc>
+            <div class="trend-rule-desc">
+              生成规则：统计近 {{ activeTab }} 期各号码出现频率，取红球/前区热号（双色球 6 枚、大乐透 5 枚）与蓝球/后区最高频号组成推荐。号码概率每期均等，推荐仅供结构参考。
+            </div>
+          </template>
+
+          <template #footer>
+            <div class="period-tabs">
+              <button
+                v-for="tab in tabs"
+                :key="tab.key"
+                v-lg
+                class="period-tab"
+                :class="{ active: activeTab === tab.key }"
+                @click="activeTab = tab.key"
+              >{{ tab.label }}</button>
+            </div>
+          </template>
+        </FeaturePanelLayout>
       </div>
     </div>
   </Transition>
@@ -192,16 +208,26 @@ function pad(n: number): string {
 
 .trend-content {
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px) saturate(200%);
-  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid var(--glass-border);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
   overflow: hidden;
-  max-height: 85vh;
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
+}
+
+.trend-layout {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0 0 16px 16px;
+  border: none;
+  border-top: 1px solid var(--glass-divider);
+  background: transparent;
 }
 
 .trend-header {
@@ -259,22 +285,31 @@ function pad(n: number): string {
   to { transform: rotate(360deg); }
 }
 
-.lottery-tabs {
+/* 左列：彩种切换（纵向） */
+.trend-type {
   display: flex;
-  gap: 4px;
-  padding: 8px 20px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trend-type-title {
+  font-size: 11px;
+  color: var(--glass-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .lottery-tab {
-  flex: 1;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-divider);
+  border-radius: 10px;
   background: transparent;
   color: var(--glass-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  text-align: left;
   font-family: 'SourceHanSans-Medium';
   transition: all 0.2s;
 }
@@ -282,40 +317,25 @@ function pad(n: number): string {
 .lottery-tab.active {
   background: linear-gradient(135deg, rgba(239, 68, 68, 1) 0%, rgba(245, 158, 11, 1) 100%);
   color: white;
+  border-color: transparent;
 }
 
-.period-tabs {
-  display: flex;
-  gap: 6px;
-  padding: 4px 20px 12px;
+.lottery-tab:hover:not(.active) {
+  background: rgba(255, 251, 235, 0.3);
 }
 
-.period-tab {
-  padding: 6px 16px;
-  border: 1px solid #FDE68A;
-  border-radius: 9999px;
-  background: transparent;
-  color: #D97706;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: 'SourceHanSans-Medium';
-  transition: all 0.2s;
-}
-
-.period-tab.active {
-  background: #F59E0B;
-  color: white;
-  border-color: #F59E0B;
+.trend-graphic {
+  width: 100%;
+  min-height: 0;
 }
 
 .recommendation {
-  margin: 0 20px 16px;
-  padding: 16px;
+  padding: 14px 16px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(254, 243, 199, 0.5) 0%, rgba(255, 251, 235, 0.8) 100%);
+  background: var(--glass-bg-soft);
   border: 1px solid var(--glass-divider);
   text-align: center;
+  margin-bottom: 12px;
 }
 
 .rec-label {
@@ -362,9 +382,8 @@ function pad(n: number): string {
 }
 
 .trend-analysis {
-  flex: 1;
   overflow-y: auto;
-  padding: 0 20px 16px;
+  max-height: 40vh;
 }
 
 .analysis-title {
@@ -405,7 +424,7 @@ function pad(n: number): string {
   text-align: center;
   position: sticky;
   top: 0;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--glass-bg-soft);
 }
 
 .trend-table td {
@@ -453,7 +472,36 @@ function pad(n: number): string {
   justify-content: center;
 }
 
-/* 过渡动画 */
+.trend-rule-desc {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+/* 底部：期数切换 */
+.period-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.period-tab {
+  padding: 7px 18px;
+  border: 1px solid var(--glass-divider);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--glass-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'SourceHanSans-Medium';
+  transition: all 0.2s;
+}
+
+.period-tab.active {
+  background: #F59E0B;
+  color: white;
+  border-color: #F59E0B;
+}
+
 .trend-modal-enter-active,
 .trend-modal-leave-active {
   transition: opacity 0.3s ease;
@@ -466,14 +514,12 @@ function pad(n: number): string {
 
 @media screen and (max-width: 480px) {
   .trend-overlay {
-    padding: 0;
-    align-items: flex-end;
+    padding: 12px;
   }
 
   .trend-content {
     max-width: 100%;
     max-height: 90vh;
-    border-radius: 16px 16px 0 0;
   }
 
   .rec-ball {

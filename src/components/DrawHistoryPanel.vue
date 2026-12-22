@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
 import { useHistoryData, fetchHistoryData, isLoading } from '@/composables/useHistoryData'
 import { computeOmissions } from '@/rules/omission'
+import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 const { ssqHistoryData, dltHistoryData, lastUpdated, dltLastUpdated } = useHistoryData()
 
@@ -18,22 +19,9 @@ const emit = defineEmits<{
 
 const historyType = ref<'ssq' | 'dlt'>('ssq')
 const showAll = ref(false)
-const tabsEl = ref<HTMLElement>()
-const indicatorStyle = ref({ left: '20%', width: '60%' })
 
 function switchTab(type: 'ssq' | 'dlt') {
   historyType.value = type
-  nextTick(updateIndicator)
-}
-function updateIndicator() {
-  if (!tabsEl.value) return
-  const active = tabsEl.value.querySelector('.dhp-tab.active') as HTMLElement
-  if (!active) return
-  const parent = tabsEl.value
-  indicatorStyle.value = {
-    left: `${active.offsetLeft + active.offsetWidth * 0.2}px`,
-    width: `${active.offsetWidth * 0.6}px`,
-  }
 }
 
 const visibleCount = computed(() => showAll.value ? 30 : 10)
@@ -58,7 +46,6 @@ const backOmissions = computed(() =>
 
 watch(() => props.visible, (val) => {
   if (val) {
-    nextTick(updateIndicator)
     Promise.all([fetchHistoryData('ssq'), fetchHistoryData('dlt')])
   }
 })
@@ -104,54 +91,70 @@ function handleOverlayClick(e: MouseEvent) {
         </div>
         <div class="dhp-divider"></div>
 
-        <div ref="tabsEl" class="dhp-tabs">
-          <button
-            v-lg
-            class="dhp-tab"
-            :class="{ active: historyType === 'ssq' }"
-            @click="switchTab('ssq')"
-          >双色球 ({{ ssqHistoryData.length }})</button>
-          <button
-            v-lg
-            class="dhp-tab"
-            :class="{ active: historyType === 'dlt' }"
-            @click="switchTab('dlt')"
-          >大乐透 ({{ dltHistoryData.length }})</button>
-          <span class="dhp-indicator" :style="indicatorStyle"></span>
-        </div>
+        <FeaturePanelLayout class="dhp-layout">
+          <template #left>
+            <div class="dhp-type">
+              <span class="dhp-type-title">彩种</span>
+              <button
+                v-lg
+                class="dhp-tab"
+                :class="{ active: historyType === 'ssq' }"
+                @click="switchTab('ssq')"
+              >双色球 <em class="dhp-tab-count">({{ ssqHistoryData.length }})</em></button>
+              <button
+                v-lg
+                class="dhp-tab"
+                :class="{ active: historyType === 'dlt' }"
+                @click="switchTab('dlt')"
+              >大乐透 <em class="dhp-tab-count">({{ dltHistoryData.length }})</em></button>
+            </div>
+          </template>
 
-        <div class="dhp-body">
-          <div class="dhp-scroll">
-            <table class="dhp-grid">
-              <thead>
-                <tr class="dhp-grid-row dhp-grid-header">
-                  <th class="dhp-cell dhp-cell--head dhp-cell--head-issue">期号</th>
-                  <th v-for="n in frontRange" :key="'f' + n" class="dhp-cell dhp-cell--head dhp-cell--head-front">{{ pad(n) }}</th>
-                  <th v-for="n in backRange" :key="'b' + n" class="dhp-cell dhp-cell--head dhp-cell--head-back">{{ pad(n) }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in displayData.slice(0, visibleCount)" :key="item.issue" class="dhp-grid-row">
-                  <td class="dhp-cell dhp-cell--issue">{{ item.issue }}</td>
-                  <td v-for="n in frontRange" :key="'f' + n" class="dhp-cell dhp-cell--front">
-                    <span v-if="redBalls(item).includes(n)" class="dhp-cell--hit dhp-hit--front">{{ pad(n) }}</span>
-                    <span v-else class="dhp-omit">{{ frontOmissions.get(n) }}</span>
-                  </td>
-                  <td v-for="n in backRange" :key="'b' + n" class="dhp-cell dhp-cell--back">
-                    <span v-if="blueBalls(item).includes(n)" class="dhp-cell--hit dhp-hit--back">{{ pad(n) }}</span>
-                    <span v-else class="dhp-omit">{{ backOmissions.get(n) }}</span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <div v-if="isLoading && displayData.length === 0" class="dhp-empty">加载中...</div>
-          <div v-else-if="displayData.length === 0" class="dhp-empty">暂无开奖数据</div>
-          <button v-if="displayData.length > 10" v-lg class="dhp-more" @click="showAll = !showAll">
-            {{ showAll ? '收起' : '展开全部' }}
-            <span class="dhp-more-arrow">{{ showAll ? '↑' : '↓' }}</span>
-          </button>
-        </div>
+          <template #graphic>
+            <div class="dhp-graphic">
+              <div v-if="isLoading && displayData.length === 0" class="dhp-empty">加载中...</div>
+              <div v-else-if="displayData.length === 0" class="dhp-empty">暂无开奖数据</div>
+              <div v-else class="dhp-scroll">
+                <table class="dhp-grid">
+                  <thead>
+                    <tr class="dhp-grid-row dhp-grid-header">
+                      <th class="dhp-cell dhp-cell--head dhp-cell--head-issue">期号</th>
+                      <th v-for="n in frontRange" :key="'f' + n" class="dhp-cell dhp-cell--head dhp-cell--head-front">{{ pad(n) }}</th>
+                      <th v-for="n in backRange" :key="'b' + n" class="dhp-cell dhp-cell--head dhp-cell--head-back">{{ pad(n) }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="item in displayData.slice(0, visibleCount)" :key="item.issue" class="dhp-grid-row">
+                      <td class="dhp-cell dhp-cell--issue">{{ item.issue }}</td>
+                      <td v-for="n in frontRange" :key="'f' + n" class="dhp-cell dhp-cell--front">
+                        <span v-if="redBalls(item).includes(n)" class="dhp-cell--hit dhp-hit--front">{{ pad(n) }}</span>
+                        <span v-else class="dhp-omit">{{ frontOmissions.get(n) }}</span>
+                      </td>
+                      <td v-for="n in backRange" :key="'b' + n" class="dhp-cell dhp-cell--back">
+                        <span v-if="blueBalls(item).includes(n)" class="dhp-cell--hit dhp-hit--back">{{ pad(n) }}</span>
+                        <span v-else class="dhp-omit">{{ backOmissions.get(n) }}</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </template>
+
+          <template #desc>
+            <div class="dhp-rule-desc">
+              走势规则：横列为历史期次（最新一期在顶），纵列为号码；命中号码以高亮球呈现，其余显示该号当前遗漏值（号码最近未出期数）。遗漏越大越冷，可据此剔除冷号、捕捉回补。
+            </div>
+          </template>
+
+          <template #footer>
+            <button v-if="displayData.length > 10" v-lg class="dhp-more" @click="showAll = !showAll">
+              {{ showAll ? '收起' : '展开全部' }}
+              <span class="dhp-more-arrow">{{ showAll ? '↑' : '↓' }}</span>
+            </button>
+            <span v-else class="dhp-footer-hint">当前仅显示最近 {{ displayData.length }} 期</span>
+          </template>
+        </FeaturePanelLayout>
       </div>
     </div>
   </Transition>
@@ -178,9 +181,11 @@ function handleOverlayClick(e: MouseEvent) {
   padding: 24px;
 }
 
+/* R5：历史趋势更宽更高 */
 .dhp-content {
-  width: 580px;
-  max-height: 85vh;
+  width: 900px;
+  max-width: 96vw;
+  max-height: 90vh;
   overflow: hidden;
   border-radius: 18px;
   background: var(--glass-bg);
@@ -190,6 +195,15 @@ function handleOverlayClick(e: MouseEvent) {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
+}
+
+.dhp-layout {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0 0 18px 18px;
+  border: none;
+  border-top: 1px solid var(--glass-divider);
+  background: transparent;
 }
 
 .dhp-header {
@@ -283,60 +297,61 @@ function handleOverlayClick(e: MouseEvent) {
   background: var(--glass-divider);
 }
 
-.dhp-tabs {
+/* 左列：彩种切换（纵向） */
+.dhp-type {
   display: flex;
-  gap: 0;
-  margin: 2px 16px 0 16px;
-  border-bottom: 1px solid rgba(253, 230, 138, 0.5);
-  position: relative;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dhp-type-title {
+  font-size: 11px;
+  color: var(--glass-text-muted);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .dhp-tab {
-  flex: 1;
-  padding: 8px 0;
-  border: none;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-divider);
+  border-radius: 10px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
   color: var(--glass-text-muted);
   background: transparent;
   font-family: 'SourceHanSans-SemiBold';
-  transition: color 0.25s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-  position: relative;
-  z-index: 1;
+  transition: color 0.25s, background 0.2s, border-color 0.2s;
+  text-align: left;
 }
 
 .dhp-tab.active {
   color: var(--glass-text);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.5);
 }
 
-.dhp-indicator {
-  position: absolute;
-  bottom: -1px;
-  height: 2px;
-  background: #F59E0B;
-  border-radius: 1px;
-  transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1), width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 0;
+.dhp-dlt .dhp-tab.active {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.5);
 }
 
-.dhp-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 16px 16px 16px;
+.dhp-tab-count {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.7;
 }
 
-.dhp-body::-webkit-scrollbar {
-  width: 4px;
-}
-.dhp-body::-webkit-scrollbar-thumb {
-  background: #FCD34D;
-  border-radius: 2px;
+.dhp-graphic {
+  width: 100%;
+  min-height: 0;
 }
 
 .dhp-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  max-height: 100%;
 }
 
 .dhp-scroll::-webkit-scrollbar {
@@ -432,12 +447,15 @@ function handleOverlayClick(e: MouseEvent) {
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
 }
 
+.dhp-rule-desc {
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
 .dhp-more {
-  width: 100%;
-  padding: 10px 0;
-  margin-top: 12px;
+  padding: 8px 24px;
   border: 1px dashed rgba(253, 230, 138, 0.5);
-  border-radius: 8px;
+  border-radius: 9999px;
   background: rgba(255, 251, 235, 0.3);
   cursor: pointer;
   font-size: 13px; font-weight: 600;
@@ -450,6 +468,11 @@ function handleOverlayClick(e: MouseEvent) {
   border-color: rgba(253, 230, 138, 0.7);
 }
 .dhp-more-arrow { font-size: 12px; }
+
+.dhp-footer-hint {
+  font-size: 12px;
+  color: var(--glass-text-muted);
+}
 
 .dhp-empty {
   text-align: center; padding: 30px 0;
@@ -464,12 +487,11 @@ function handleOverlayClick(e: MouseEvent) {
 }
 .dhp-dlt .dhp-cell--head-back { color: #6D28D9; }
 .dhp-dlt .dhp-cell--back { background: rgba(245, 243, 255, 0.5); }
-.dhp-dlt .dhp-indicator { background: #3B82F6; }
 .dhp-dlt .dhp-cell--head-front { color: #B91C1C; }
 
 @media screen and (max-width: 480px) {
   .dhp-overlay { padding: 12px; }
-  .dhp-content { width: 100%; max-height: 85vh; }
+  .dhp-content { width: 100%; max-height: 90vh; }
   .dhp-grid { min-width: 640px; }
   .dhp-cell { font-size: 10px; padding: 4px 1px; }
   .dhp-cell--hit { width: 20px; height: 20px; }
