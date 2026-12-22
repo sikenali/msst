@@ -10,10 +10,24 @@
       "includeFiles": "data/**/*.json"
     }
   },
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/((?!assets/).*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/api/ssq", "destination": "/api/lottery?type=ssq" },
     { "source": "/api/dlt", "destination": "/api/lottery?type=dlt" },
     { "source": "/api/picks", "destination": "/api/lottery?type=picks" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/|favicon\\.svg).*)", "destination": "/index.html" }
   ]
 }
