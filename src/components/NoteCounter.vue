@@ -201,11 +201,11 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   flex: 0 0 36px;
   min-width: 36px;
   width: 36px;
-  background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 .note-counter.compact .counter-icon {
   width: 16px;

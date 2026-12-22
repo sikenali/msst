@@ -1808,6 +1808,7 @@ const dltSteps: StepDef[] = [
   cursor: pointer;
   transition: all 0.15s;
   margin-top: 8px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), inset 0 -1px 1px rgba(255, 255, 255, 0.12), 0 4px 12px rgba(16, 185, 129, 0.25);
 }
 
 .matrix-gen-btn:hover {

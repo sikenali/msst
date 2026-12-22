@@ -31,9 +31,9 @@
   z-index: 2;
   opacity: 0;
   background: radial-gradient(
-    circle 140px at var(--lg-x, 50%) var(--lg-y, 0%),
-    rgba(255, 255, 255, 0.3),
-    rgba(255, 255, 255, 0) 70%
+    circle 150px at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255, 255, 255, 0.33),
+    rgba(255, 255, 255, 0) 72%
   );
   transition: opacity 0.25s ease;
 }
@@ -48,9 +48,9 @@
   z-index: 2;
   opacity: 0;
   background: radial-gradient(
-    circle 140px at var(--lg-x, 50%) var(--lg-y, 0%),
-    rgba(255, 255, 255, 0.3),
-    rgba(255, 255, 255, 0) 70%
+    circle 150px at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255, 255, 255, 0.33),
+    rgba(255, 255, 255, 0) 72%
   );
   transition: opacity 0.25s ease;
 }

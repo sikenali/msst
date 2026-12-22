@@ -320,7 +320,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
   background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
   border-color: #DC2626;
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(220, 38, 38, 0.3);
 }
 
 /* 蓝球 */
@@ -328,7 +328,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
   background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
   border-color: #2563EB;
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.3);
 }
 
 /* 操作按钮 */
@@ -363,8 +363,9 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 }
 
 .picker-btn--cancel {
-  background: #F3F4F6;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78));
   color: #6B7280;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .picker-btn--cancel:hover {
@@ -377,12 +378,12 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 .picker-btn--confirm.ball--red {
   background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
-  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(220, 38, 38, 0.25);
 }
 
 .picker-btn--confirm.ball--blue {
   background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
 .picker-btn--confirm:disabled {

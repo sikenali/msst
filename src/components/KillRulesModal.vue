@@ -287,9 +287,9 @@ watch(() => props.lotteryType, (t) => {
 .km-actions { display: flex; gap: 12px; }
 .km-btn { flex: 1; height: 38px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'SourceHanSans-SemiBold'; transition: all 0.2s; }
 .km-btn:active { transform: scale(0.96); }
-.km-btn--cancel { background: #F3F4F6; color: #6B7280; }
+.km-btn--cancel { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)); color: #6B7280; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06); }
 .km-btn--cancel:hover { background: #E5E7EB; }
-.km-btn--apply { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: #FFF; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+.km-btn--apply { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: #FFF; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(239, 68, 68, 0.25); }
 
 .km-dlt .km-tab.active::after { background: #3B82F6; }
 .km-dlt .km-toggle input:checked + .km-toggle-slider { background: #3B82F6; }

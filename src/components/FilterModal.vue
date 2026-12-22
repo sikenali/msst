@@ -139,10 +139,10 @@ watch(() => props.visible, (v) => { if (v) initRules() })
 .fm-actions { display: flex; gap: 12px; margin-top: 16px; }
 .fm-btn { flex: 1; height: 38px; border-radius: 8px; border: none; font-size: 14px; font-weight: 600; cursor: pointer; font-family: 'SourceHanSans-SemiBold'; transition: all 0.2s; }
 .fm-btn:active { transform: scale(0.96); }
-.fm-btn--cancel { background: #F3F4F6; color: #6B7280; }
+.fm-btn--cancel { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)); color: #6B7280; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06); }
 .fm-btn--cancel:hover { background: #E5E7EB; }
-.fm-btn--apply { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); color: #FFF; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+.fm-btn--apply { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); color: #FFF; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25); }
 .fm-dlt .fm-toggle input:checked + .fm-toggle-slider { background: #3B82F6; }
-.fm-dlt .fm-btn--apply { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+.fm-dlt .fm-btn--apply { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25); }
 @media screen and (max-width: 480px) { .fm-overlay { padding: 12px; } .fm-content { width: 100%; max-height: 85vh; } }
 </style>
