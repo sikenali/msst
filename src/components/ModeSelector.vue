@@ -37,6 +37,7 @@ const modes = [
       <button
         v-for="m in modes"
         :key="m.value"
+        v-lg
         class="icon-item"
         :class="{ active: modelValue === m.value }"
         :style="modelValue === m.value ? { background: activeGradient, borderColor: 'transparent', color: '#fff' } : {}"
@@ -70,8 +71,8 @@ const modes = [
   padding: 8px 12px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   color: #92400E;

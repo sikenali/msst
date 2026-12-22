@@ -19,6 +19,7 @@ function switchTab(type: 'ssq' | 'dlt') {
     <button
       v-for="tab in tabs"
       :key="tab.type"
+      v-lg
       class="tab-btn"
       :class="modelValue === tab.type ? 'tab-btn--active-' + tab.type : ''"
       :title="tab.label"

@@ -44,13 +44,13 @@ function handleHistory() {
         <!-- 右侧按钮组 -->
         <div class="header-actions">
           <!-- 主题切换按钮（深/浅） -->
-          <button class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
+          <button v-lg class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
             <RiMoonLine v-if="themeMode === 'light'" class="history-icon-svg" />
             <RiSunLine v-else class="history-icon-svg" />
             <span class="header-tooltip">{{ themeMode === 'light' ? '深色' : '浅色' }}</span>
           </button>
           <!-- 关于按钮 -->
-          <button class="history-btn" @click="handleHistory">
+          <button v-lg class="history-btn" @click="handleHistory">
             <RiInformationLine class="history-icon-svg" />
             <span class="header-tooltip">关于</span>
           </button>
@@ -157,8 +157,8 @@ function handleHistory() {
   height: 32px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
   display: flex;
@@ -208,7 +208,6 @@ function handleHistory() {
 }
 
 .history-btn:hover {
-  transform: scale(1.15);
   background: linear-gradient(135deg, rgba(254,243,199,0.9) 0%, rgba(255,251,235,0.95) 50%, rgba(254,243,199,0.9) 100%) !important;
   box-shadow: 0 4px 16px rgba(217, 119, 6, 0.25), 0 2px 8px rgba(217, 119, 6, 0.15) !important;
   border-color: rgba(253, 230, 138, 0.8) !important;

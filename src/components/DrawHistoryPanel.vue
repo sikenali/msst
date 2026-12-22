@@ -94,10 +94,10 @@ function handleOverlayClick(e: MouseEvent) {
           <h3 class="dhp-title">开奖历史</h3>
           <div class="dhp-header-actions">
             <span v-if="updateTime" class="dhp-update-time">更新: {{ updateTime }}</span>
-            <button class="dhp-refresh" :class="{ loading: isLoading }" @click="handleRefresh" title="刷新数据">
+            <button v-lg class="dhp-refresh" :class="{ loading: isLoading }" @click="handleRefresh" title="刷新数据">
               <RiRefreshLine class="dhp-refresh-icon" />
             </button>
-            <button class="dhp-close" @click="emit('close')">
+            <button v-lg class="dhp-close" @click="emit('close')">
               <RiCloseLine class="dhp-close-icon" />
             </button>
           </div>
@@ -106,11 +106,13 @@ function handleOverlayClick(e: MouseEvent) {
 
         <div ref="tabsEl" class="dhp-tabs">
           <button
+            v-lg
             class="dhp-tab"
             :class="{ active: historyType === 'ssq' }"
             @click="switchTab('ssq')"
           >双色球 ({{ ssqHistoryData.length }})</button>
           <button
+            v-lg
             class="dhp-tab"
             :class="{ active: historyType === 'dlt' }"
             @click="switchTab('dlt')"
@@ -145,7 +147,7 @@ function handleOverlayClick(e: MouseEvent) {
           </div>
           <div v-if="isLoading && displayData.length === 0" class="dhp-empty">加载中...</div>
           <div v-else-if="displayData.length === 0" class="dhp-empty">暂无开奖数据</div>
-          <button v-if="displayData.length > 10" class="dhp-more" @click="showAll = !showAll">
+          <button v-if="displayData.length > 10" v-lg class="dhp-more" @click="showAll = !showAll">
             {{ showAll ? '收起' : '展开全部' }}
             <span class="dhp-more-arrow">{{ showAll ? '↑' : '↓' }}</span>
           </button>

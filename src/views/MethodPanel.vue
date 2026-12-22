@@ -120,12 +120,14 @@ function resetView() {
         <div class="top-actions">
           <div class="type-switch" aria-label="彩种切换">
             <button
+              v-lg
               :class="['type-btn', { active: lotteryType === 'ssq' }]"
               @click="lotteryType = 'ssq'"
             >
               双色球
             </button>
             <button
+              v-lg
               :class="['type-btn', { active: lotteryType === 'dlt' }]"
               @click="lotteryType = 'dlt'"
             >
@@ -144,6 +146,7 @@ function resetView() {
       <button
         v-for="category in categories"
         :key="category"
+        v-lg
         :class="['tab', { active: activeCategory === category }]"
         @click="toggleCategory(category)"
       >
@@ -159,6 +162,7 @@ function resetView() {
           <button
             v-for="method in group.methods"
             :key="method.id"
+            v-lg
             :class="[
               'method-item',
               { active: method.id === selectedMethod.id, enabled: method.id === activeMethodId },
@@ -184,7 +188,7 @@ function resetView() {
           <div ref="canvasHost" class="canvas-host" />
           <div v-if="error" class="error-box">{{ error }}</div>
           <div class="hint">拖拽旋转 · 滚轮缩放 · 选号方法图阵 · {{ selectedMethod.note }}</div>
-          <button class="reset-btn" @click="resetView">重置视角</button>
+          <button v-lg class="reset-btn" @click="resetView">重置视角</button>
         </div>
 
         <!-- 中：规则文字 + 图例；下：互斥开关 -->
@@ -214,6 +218,7 @@ function resetView() {
 
           <div class="toggle-row">
             <button
+              v-lg.spotless
               :class="['toggle-switch', { on: isSelectedActive }]"
               role="switch"
               :aria-checked="isSelectedActive"

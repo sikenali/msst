@@ -213,6 +213,7 @@ function selectMethod(i: number) {
       <button
         v-for="(m, i) in methods"
         :key="m.no"
+        v-lg
         :class="['tab', { active: activeIndex === i }]"
         @click="selectMethod(i)"
       >

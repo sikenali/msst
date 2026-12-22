@@ -225,10 +225,12 @@ function toggleStarGroup(index: number) {
         <div class="top-actions">
           <div class="type-switch">
             <button
+              v-lg
               :class="['type-btn', { active: lotteryType === 'ssq' }]"
               @click="lotteryType = 'ssq'"
             >双色球</button>
             <button
+              v-lg
               :class="['type-btn', { active: lotteryType === 'dlt' }]"
               @click="lotteryType = 'dlt'"
             >大乐透</button>
@@ -252,6 +254,7 @@ function toggleStarGroup(index: number) {
           <button
             v-for="mod in modules"
             :key="mod.id"
+            v-lg
             :class="['sidebar-item', { active: activeModule === mod.id }]"
             @click="activeModule = mod.id"
             :title="mod.label"
@@ -478,6 +481,7 @@ function toggleStarGroup(index: number) {
                 <button
                   v-for="n in (lotteryType === 'ssq' ? 33 : 35)"
                   :key="n"
+                  v-lg.spotless
                   :class="['num-cell', { bolded: boldedNumbers.includes(n), prime: [2,3,5,7,11,13,17,19,23,29,31].includes(n) }]"
                   @click="toggleBoldNumber(n)"
                   :aria-label="`号码 ${n}${boldedNumbers.includes(n) ? '（已标记为胆码）' : ''}`"
@@ -598,6 +602,7 @@ function toggleStarGroup(index: number) {
               <button
                 v-for="(mode, i) in matrixModes"
                 :key="mode.name"
+                v-lg
                 :class="['matrix-btn', { active: activeMatrix === i }]"
                 @click="activeMatrix = i"
               >{{ mode.name }}</button>
@@ -620,7 +625,7 @@ function toggleStarGroup(index: number) {
                 <input type="range" v-model.number="matrixInputCount" :min="lotteryType === 'ssq' ? 6 : 5" :max="lotteryType === 'ssq' ? 16 : 14" class="range-input">
                 <span class="slider-val">{{ matrixInputCount }}</span>
               </div>
-              <button class="matrix-gen-btn">
+              <button v-lg class="matrix-gen-btn">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                 生成矩阵
               </button>

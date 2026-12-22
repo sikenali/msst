@@ -27,6 +27,7 @@ function handleIconClick(type: string) {
     <button
       v-for="icon in icons"
       :key="icon.type"
+      v-lg
       class="icon-item"
       @click="handleIconClick(icon.type)"
       :aria-label="icon.label"
@@ -58,8 +59,8 @@ function handleIconClick(type: string) {
   height: 52px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   color: #92400E;
@@ -67,12 +68,10 @@ function handleIconClick(type: string) {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .icon-item:hover {
   background: rgba(255, 255, 255, 0.6);
-  transform: scale(1.08);
 }
 
 .icon-item:hover .icon-item-tooltip {

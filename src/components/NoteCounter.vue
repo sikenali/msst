@@ -97,7 +97,7 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
 <template>
   <div class="note-counter" :class="{ compact }" :style="{ '--counter-border': counterBorder, '--counter-bg': counterBg }">
     <div class="counter-input">
-      <button class="counter-btn" @click="decrement" :disabled="count <= 1">
+      <button v-lg class="counter-btn" @click="decrement" :disabled="count <= 1">
         <RiSubtractLine class="counter-icon" />
       </button>
 
@@ -115,7 +115,7 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
         spellcheck="false"
       />
 
-      <button class="counter-btn" @click="increment" :disabled="count >= 99">
+      <button v-lg class="counter-btn" @click="increment" :disabled="count >= 99">
         <RiAddLine class="counter-icon" />
       </button>
     </div>
@@ -202,8 +202,8 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   min-width: 36px;
   width: 36px;
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 1px 4px rgba(0,0,0,0.04);
 }

@@ -89,10 +89,10 @@ function pad(n: number): string {
         <div class="trend-header">
           <h3 class="trend-title">每日推荐</h3>
           <div class="trend-actions">
-            <button class="trend-refresh" :class="{ loading }" @click="loadData" title="刷新数据">
+            <button v-lg class="trend-refresh" :class="{ loading }" @click="loadData" title="刷新数据">
               <RiRefreshLine :class="{ spinning: loading }" />
             </button>
-            <button class="trend-close" @click="emit('close')">
+            <button v-lg class="trend-close" @click="emit('close')">
               <RiCloseLine />
             </button>
           </div>
@@ -103,6 +103,7 @@ function pad(n: number): string {
           <button
             v-for="t in [{key:'ssq' as LotteryType, label:'双色球'}, {key:'dlt' as LotteryType, label:'大乐透'}]"
             :key="t.key"
+            v-lg
             class="lottery-tab"
             :class="{ active: activeLottery === t.key }"
             @click="activeLottery = t.key"
@@ -114,6 +115,7 @@ function pad(n: number): string {
           <button
             v-for="tab in tabs"
             :key="tab.key"
+            v-lg
             class="period-tab"
             :class="{ active: activeTab === tab.key }"
             @click="activeTab = tab.key"

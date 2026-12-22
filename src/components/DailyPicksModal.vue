@@ -54,7 +54,7 @@ function handleClose() {
       <div class="dpm-content" :class="{ 'dpm-dlt': tab === 'dlt' }" @click.stop>
         <div class="dpm-header">
           <h3 class="dpm-title">每日一荐</h3>
-          <button class="dpm-close" @click="handleClose" aria-label="关闭">
+          <button v-lg class="dpm-close" @click="handleClose" aria-label="关闭">
             <RiCloseLine class="dpm-close-icon" />
           </button>
         </div>
@@ -62,11 +62,13 @@ function handleClose() {
 
         <div class="dpm-tabs">
           <button
+            v-lg
             class="dpm-tab"
             :class="{ 'dpm-tab--ssq': tab === 'ssq' }"
             @click="switchTab('ssq')"
           >双色球</button>
           <button
+            v-lg
             class="dpm-tab"
             :class="{ 'dpm-tab--dlt': tab === 'dlt' }"
             @click="switchTab('dlt')"
