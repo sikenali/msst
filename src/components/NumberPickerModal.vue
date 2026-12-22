@@ -84,7 +84,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
       <div class="picker-modal-content" @click.stop>
         <div class="picker-header">
           <h3 class="picker-title">{{ title }}</h3>
-          <button class="picker-close" @click="handleClose">
+          <button v-lg class="picker-close" @click="handleClose">
             <RiCloseLine class="close-icon" />
           </button>
         </div>
@@ -101,6 +101,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
             <button
               v-for="num in numbers"
               :key="num"
+              v-lg.spotless
               class="number-ball"
               :class="[ballClass, { 'ball--selected': isSelected(num) }]"
               @click="toggleNumber(num)"
@@ -111,9 +112,10 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
           <!-- 操作按钮 -->
           <div class="picker-actions">
-            <button class="picker-btn picker-btn--clear" @click="handleClear">清空</button>
-            <button class="picker-btn picker-btn--cancel" @click="handleClose">取消</button>
+            <button v-lg class="picker-btn picker-btn--clear" @click="handleClear">清空</button>
+            <button v-lg class="picker-btn picker-btn--cancel" @click="handleClose">取消</button>
             <button
+              v-lg
               class="picker-btn picker-btn--confirm"
               :class="ballClass"
               @click="handleConfirm"

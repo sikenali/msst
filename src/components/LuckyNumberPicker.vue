@@ -98,8 +98,8 @@ function handleCancel() {
 
     <!-- 操作按钮 -->
     <div class="lp-actions">
-      <button class="picker-btn picker-btn--cancel" @click="handleCancel">取消</button>
-      <button class="picker-btn picker-btn--confirm" :disabled="numbers.length === 0" @click="handleConfirm">确定</button>
+      <button v-lg class="picker-btn picker-btn--cancel" @click="handleCancel">取消</button>
+      <button v-lg class="picker-btn picker-btn--confirm" :disabled="numbers.length === 0" @click="handleConfirm">确定</button>
     </div>
   </div>
 </template>

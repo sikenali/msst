@@ -67,33 +67,33 @@ function handleCancel() {
       <div class="bp-field">
         <span class="bp-label">年</span>
         <div class="bp-control">
-          <button class="bp-btn" @click="adjustYear(1)"><RiAddLine class="bp-icon" /></button>
+          <button v-lg class="bp-btn" @click="adjustYear(1)"><RiAddLine class="bp-icon" /></button>
           <input type="text" inputmode="numeric" class="bp-input" :value="year" @input="onYearInput" />
-          <button class="bp-btn" @click="adjustYear(-1)"><RiSubtractLine class="bp-icon" /></button>
+          <button v-lg class="bp-btn" @click="adjustYear(-1)"><RiSubtractLine class="bp-icon" /></button>
         </div>
       </div>
       <div class="bp-field">
         <span class="bp-label">月</span>
         <div class="bp-control">
-          <button class="bp-btn" @click="adjustMonth(1)"><RiAddLine class="bp-icon" /></button>
+          <button v-lg class="bp-btn" @click="adjustMonth(1)"><RiAddLine class="bp-icon" /></button>
           <input type="text" inputmode="numeric" class="bp-input" :value="month" @input="onMonthInput" />
-          <button class="bp-btn" @click="adjustMonth(-1)"><RiSubtractLine class="bp-icon" /></button>
+          <button v-lg class="bp-btn" @click="adjustMonth(-1)"><RiSubtractLine class="bp-icon" /></button>
         </div>
       </div>
       <div class="bp-field">
         <span class="bp-label">日</span>
         <div class="bp-control">
-          <button class="bp-btn" @click="adjustDay(1)"><RiAddLine class="bp-icon" /></button>
+          <button v-lg class="bp-btn" @click="adjustDay(1)"><RiAddLine class="bp-icon" /></button>
           <input type="text" inputmode="numeric" class="bp-input" :value="day" @input="onDayInput" />
-          <button class="bp-btn" @click="adjustDay(-1)"><RiSubtractLine class="bp-icon" /></button>
+          <button v-lg class="bp-btn" @click="adjustDay(-1)"><RiSubtractLine class="bp-icon" /></button>
         </div>
       </div>
     </div>
 
     <!-- 操作按钮 -->
     <div class="bp-actions">
-      <button class="picker-btn picker-btn--cancel" @click="handleCancel">取消</button>
-      <button class="picker-btn picker-btn--confirm" @click="handleConfirm">确定</button>
+      <button v-lg class="picker-btn picker-btn--cancel" @click="handleCancel">取消</button>
+      <button v-lg class="picker-btn picker-btn--confirm" @click="handleConfirm">确定</button>
     </div>
   </div>
 </template>

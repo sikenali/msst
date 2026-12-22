@@ -112,7 +112,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
       <div class="modal-content" :class="{ 'theme-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="modal-header">
           <h3 class="modal-title">{{ currentTitle }}</h3>
-          <button class="modal-close" @click="handleClose">
+          <button v-lg class="modal-close" @click="handleClose">
             <RiCloseLine class="close-icon" />
           </button>
         </div>
@@ -123,8 +123,8 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
             <div class="yunshu-content">
               <NoteCounter v-model="notesCount" :theme="lotteryType" />
               <div class="yunshu-actions">
-                <button class="picker-btn picker-btn--cancel" @click="handleClose">取消</button>
-                <button class="picker-btn picker-btn--confirm" @click="handleNotesConfirm">确定</button>
+                <button v-lg class="picker-btn picker-btn--cancel" @click="handleClose">取消</button>
+                <button v-lg class="picker-btn picker-btn--confirm" @click="handleNotesConfirm">确定</button>
               </div>
             </div>
           </template>
@@ -134,8 +134,8 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
             <div class="yunshi-content">
               <ModeSelector v-model="yunshiMode" :theme="lotteryType" />
               <div class="yunshi-actions">
-                <button class="picker-btn picker-btn--cancel" @click="handleClose">取消</button>
-                <button class="picker-btn picker-btn--confirm" @click="handleYunshiConfirm">确定</button>
+                <button v-lg class="picker-btn picker-btn--cancel" @click="handleClose">取消</button>
+                <button v-lg class="picker-btn picker-btn--confirm" @click="handleYunshiConfirm">确定</button>
               </div>
             </div>
           </template>

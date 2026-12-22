@@ -65,8 +65,8 @@ function handleConfirm() {
 
     <!-- 操作按钮 -->
     <div class="cp-actions">
-      <button class="picker-btn picker-btn--cancel" @click="emit('cancel')">取消</button>
-      <button class="picker-btn picker-btn--confirm" :disabled="!selected" @click="handleConfirm">确定</button>
+      <button v-lg class="picker-btn picker-btn--cancel" @click="emit('cancel')">取消</button>
+      <button v-lg class="picker-btn picker-btn--confirm" :disabled="!selected" @click="handleConfirm">确定</button>
     </div>
   </div>
 </template>
@@ -124,8 +124,8 @@ function handleConfirm() {
     rgba(255, 255, 255, 0.5) 60%,
     rgba(255, 255, 255, 0.2) 100%
   );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1.5px solid rgba(255, 255, 255, 0.7);
   box-shadow: 
     0 4px 12px rgba(0, 0, 0, 0.06),
