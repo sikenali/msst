@@ -79,6 +79,7 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
         <template v-for="(slot, idx) in row.slots" :key="idx">
           <button
             v-if="slot !== null"
+            v-lg.spotless
             class="bz-cell"
             :class="{ 'bz-cell--selected': isNumberSelected(slot) }"
             :style="isNumberSelected(slot)

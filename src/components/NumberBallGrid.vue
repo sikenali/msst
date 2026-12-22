@@ -70,6 +70,7 @@ const themeColors = computed(() => {
       <button
         v-for="num in row"
         :key="num"
+        v-lg.spotless
         class="grid-ball"
         :class="{ 'grid-ball--selected': isNumberSelected(num) }"
         :style="isNumberSelected(num)

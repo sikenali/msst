@@ -10,6 +10,9 @@ import TabSwitcher from '@/components/TabSwitcher.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import NoteCounter from '@/components/NoteCounter.vue'
 import RuleAnalysis from '@/views/RuleAnalysis.vue'
+import NumberBallGrid from '@/components/NumberBallGrid.vue'
+import WuxingNumberGrid from '@/components/WuxingNumberGrid.vue'
+import BackZoneGrid from '@/components/BackZoneGrid.vue'
 
 const global = { directives: { lg: liquidGlass } }
 
@@ -66,5 +69,16 @@ describe('Tab/面板/其余组件液态玻璃按钮', () => {
     await boldItem!.trigger('click')
     await w.vm.$nextTick()
     expect(w.find('.num-cell').classes()).toContain('lg--spotless')
+  })
+})
+
+describe('选号网格液态玻璃格子', () => {
+  it('格子 spotless（不挂光斑/监听）', () => {
+    const w = mount(NumberBallGrid, { props: { totalNumbers: 12, maxCount: 6 }, global })
+    expect(w.find('.grid-ball').classes()).toContain('lg--spotless')
+    const wz = mount(WuxingNumberGrid, { props: { totalNumbers: 12, maxCount: 6 }, global })
+    expect(wz.find('.wuxing-cell').classes()).toContain('lg--spotless')
+    const bz = mount(BackZoneGrid, { props: { totalNumbers: 12, maxCount: 2 }, global })
+    expect(bz.find('.bz-cell').classes()).toContain('lg--spotless')
   })
 })
