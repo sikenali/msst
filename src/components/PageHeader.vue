@@ -132,7 +132,7 @@ function handleHistory() {
   font-size: 16px;
   font-weight: 800;
   line-height: 1.2;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-ExtraBold';
   margin: 0;
 }

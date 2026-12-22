@@ -186,7 +186,7 @@ function pad(n: number): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
 }
 
@@ -214,7 +214,7 @@ function pad(n: number): string {
 .trend-title {
   font-size: 18px;
   font-weight: 700;
-  color: #92400E;
+  color: var(--glass-text);
   margin: 0;
   font-family: 'SourceHanSans-Bold';
 }
@@ -232,7 +232,7 @@ function pad(n: number): string {
   border: none;
   background: transparent;
   cursor: pointer;
-  color: #B45309;
+  color: var(--glass-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -271,7 +271,7 @@ function pad(n: number): string {
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: #92400E;
+  color: var(--glass-text);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -314,13 +314,13 @@ function pad(n: number): string {
   padding: 16px;
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(254, 243, 199, 0.5) 0%, rgba(255, 251, 235, 0.8) 100%);
-  border: 1px solid rgba(253, 230, 138, 0.6);
+  border: 1px solid var(--glass-divider);
   text-align: center;
 }
 
 .rec-label {
   font-size: 12px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   margin-bottom: 8px;
   font-weight: 600;
 }
@@ -356,7 +356,7 @@ function pad(n: number): string {
 
 .rec-source {
   font-size: 11px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   margin-top: 8px;
   opacity: 0.7;
 }
@@ -370,14 +370,14 @@ function pad(n: number): string {
 .analysis-title {
   font-size: 14px;
   font-weight: 700;
-  color: #92400E;
+  color: var(--glass-text);
   margin-bottom: 10px;
   font-family: 'SourceHanSans-Bold';
 }
 
 .refresh-time {
   font-size: 11px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   font-weight: 400;
   opacity: 0.7;
   font-family: inherit;
@@ -386,7 +386,7 @@ function pad(n: number): string {
 .loading-state, .empty-state {
   text-align: center;
   padding: 40px 0;
-  color: #92400E;
+  color: var(--glass-text);
   opacity: 0.6;
 }
 
@@ -398,7 +398,7 @@ function pad(n: number): string {
 
 .trend-table th {
   padding: 6px 2px;
-  color: #92400E;
+  color: var(--glass-text);
   font-weight: 600;
   font-size: 11px;
   border-bottom: 1px solid rgba(217, 119, 6, 0.2);
@@ -423,7 +423,7 @@ function pad(n: number): string {
 
 .issue-cell {
   font-size: 11px !important;
-  color: #B45309;
+  color: var(--glass-text-muted);
   min-width: 36px;
 }
 

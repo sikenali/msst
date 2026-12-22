@@ -823,7 +823,7 @@ function getTabContent(index: number) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
 }
 
@@ -869,14 +869,14 @@ function getTabContent(index: number) {
 .tip-message {
   font-size: 15px;
   line-height: 1.8;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Medium';
   margin: 0;
   text-align: center;
   padding: 12px 16px;
   background: linear-gradient(135deg, rgba(254,243,199,0.5) 0%, rgba(255,251,235,0.8) 50%, rgba(254,243,199,0.5) 100%);
   border-radius: 12px;
-  border: 1px solid rgba(253, 230, 138, 0.6);
+  border: 1px solid var(--glass-divider);
   box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.08);
   letter-spacing: 0.3px;
 }
@@ -891,7 +891,7 @@ function getTabContent(index: number) {
 
 .tip-copyright {
   font-size: 13px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Medium';
   text-align: center;
   margin: 0;
@@ -926,7 +926,7 @@ function getTabContent(index: number) {
 .mantra-char {
   font-size: 20px;
   font-weight: 900;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Black';
   line-height: 1;
 }
@@ -1138,7 +1138,7 @@ function getTabContent(index: number) {
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Medium';
 }
 .rule-icon:hover {
@@ -1260,7 +1260,7 @@ function getTabContent(index: number) {
 .rule-icon-label {
   font-size: 11px;
   font-weight: 600;
-  color: rgba(146, 64, 14, 0.7);
+  color: var(--glass-text-muted);
   text-align: center;
 }
 
@@ -1311,7 +1311,7 @@ function getTabContent(index: number) {
 .footer-brand {
   font-size: 15px;
   font-weight: 800;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-ExtraBold';
   white-space: nowrap;
 }
@@ -1337,7 +1337,7 @@ function getTabContent(index: number) {
   font-size: 12px;
   line-height: 1.4;
   text-align: right;
-  color: rgba(146, 64, 14, 0.5);
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
   white-space: nowrap;
@@ -1476,7 +1476,7 @@ function getTabContent(index: number) {
     cursor: pointer;
     transition: all 0.2s ease;
     border-radius: 8px;
-    color: #92400E;
+    color: var(--glass-text);
     opacity: 0.6;
   }
 
@@ -1562,7 +1562,7 @@ function getTabContent(index: number) {
     border: none;
     background: rgba(0, 0, 0, 0.05);
     border-radius: 50%;
-    color: #92400E;
+    color: var(--glass-text);
     font-size: 16px;
     cursor: pointer;
     display: flex;

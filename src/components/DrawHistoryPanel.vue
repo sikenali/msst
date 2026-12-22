@@ -174,7 +174,7 @@ function handleOverlayClick(e: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
 }
 
@@ -183,10 +183,10 @@ function handleOverlayClick(e: MouseEvent) {
   max-height: 85vh;
   overflow: hidden;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
@@ -202,7 +202,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-title {
   font-size: 16px;
   font-weight: 700;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Bold';
   margin: 0;
 }
@@ -228,7 +228,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-close-icon {
   width: 18px;
   height: 18px;
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 .dhp-header-actions {
@@ -262,12 +262,12 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-refresh-icon {
   width: 16px;
   height: 16px;
-  color: #B45309;
+  color: var(--glass-text-muted);
 }
 
 .dhp-update-time {
   font-size: 11px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
   white-space: nowrap;
 }
@@ -280,7 +280,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-divider {
   margin: 6px 16px 0 16px;
   height: 1px;
-  background: rgba(253, 230, 138, 0.6);
+  background: var(--glass-divider);
 }
 
 .dhp-tabs {
@@ -298,7 +298,7 @@ function handleOverlayClick(e: MouseEvent) {
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  color: #B45309;
+  color: var(--glass-text-muted);
   background: transparent;
   font-family: 'SourceHanSans-SemiBold';
   transition: color 0.25s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
@@ -307,7 +307,7 @@ function handleOverlayClick(e: MouseEvent) {
 }
 
 .dhp-tab.active {
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 .dhp-indicator {
@@ -373,15 +373,15 @@ function handleOverlayClick(e: MouseEvent) {
   text-align: center;
   padding: 5px 2px;
   font-size: 11px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   white-space: nowrap;
 }
 
 .dhp-cell--head {
   font-family: 'SourceHanSans-SemiBold';
   font-weight: 600;
-  color: #92400E;
-  border-bottom: 1px solid rgba(253, 230, 138, 0.6);
+  color: var(--glass-text);
+  border-bottom: 1px solid var(--glass-divider);
 }
 
 .dhp-cell--head-front { color: #B91C1C; }
@@ -390,7 +390,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-cell--issue {
   font-family: 'SourceHanSans-Bold';
   font-weight: 700;
-  color: #92400E;
+  color: var(--glass-text);
   text-align: left;
   padding-left: 6px;
   min-width: 64px;
@@ -442,7 +442,7 @@ function handleOverlayClick(e: MouseEvent) {
   cursor: pointer;
   font-size: 13px; font-weight: 600;
   font-family: 'SourceHanSans-SemiBold';
-  color: #B45309;
+  color: var(--glass-text-muted);
   transition: all 0.2s;
 }
 .dhp-more:hover {
@@ -453,7 +453,7 @@ function handleOverlayClick(e: MouseEvent) {
 
 .dhp-empty {
   text-align: center; padding: 30px 0;
-  font-size: 14px; color: #B45309;
+  font-size: 14px; color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
 }
 
