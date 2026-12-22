@@ -380,7 +380,7 @@ function handleOverlayClick(e: MouseEvent) {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: rgba(255, 251, 235, 0.95);
+  background: var(--glass-bg);
   backdrop-filter: blur(8px);
 }
 

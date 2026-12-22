@@ -9,9 +9,7 @@
   },
   "include": ["src/**/*.ts", "src/**/*.vue"],
   "exclude": [
-    "src/**/__tests__/**",
-    "src/**/*.test.ts",
-    "src/**/*.spec.ts"
+    "src/components/__tests__/ThemeTokens.test.ts"
   ],
   "references": [
     { "path": "./tsconfig.node.json" }

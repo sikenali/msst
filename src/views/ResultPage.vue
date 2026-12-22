@@ -862,7 +862,7 @@ function calculateTotalAmount(): number {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: rgba(255, 251, 235, 0.9);
+  background: var(--glass-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-bottom: 1px solid var(--glass-divider);
@@ -1172,6 +1172,7 @@ function calculateTotalAmount(): number {
   flex: 1;
   position: relative;
   z-index: 1;
+  overflow-y: auto;
 }
 
 .main-inner {

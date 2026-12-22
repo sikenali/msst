@@ -750,7 +750,7 @@ function getTabContent(index: number) {
   height: 320px;
   overflow: hidden;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-bg);
   backdrop-filter: blur(20px) saturate(200%);
   -webkit-backdrop-filter: blur(20px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.5);
@@ -792,7 +792,7 @@ function getTabContent(index: number) {
   margin: 0;
   text-align: center;
   padding: 12px 16px;
-  background: linear-gradient(135deg, rgba(254,243,199,0.5) 0%, rgba(255,251,235,0.8) 50%, rgba(254,243,199,0.5) 100%);
+  background: var(--glass-bg-soft);
   border-radius: 12px;
   border: 1px solid var(--glass-divider);
   box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.08);
@@ -1377,7 +1377,7 @@ function getTabContent(index: number) {
     flex-direction: row;
     gap: 0;
     padding: 8px 12px;
-    background: rgba(255, 251, 235, 0.95);
+    background: var(--glass-bg);
     backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
     border-bottom: 1px solid rgba(251, 191, 36, 0.2);

@@ -62,7 +62,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   justify-content: center;
   height: 40px;
   border-radius: 8px;
-  background: #FFFBEB;
+  background: var(--glass-bg-soft);
   padding: 0;
   white-space: nowrap;
 }
