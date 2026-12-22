@@ -13,8 +13,12 @@
     background-color 0.18s ease,
     border-color 0.18s ease,
     filter 0.18s ease;
-  will-change: transform;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* 仅非 spotless 元素提升合成层：spotless 网格格子上百个，常驻 will-change 浪费内存 */
+[data-lg]:not(.lg--spotless) {
+  will-change: transform;
 }
 
 /* 跟手光斑：位置由 CSS 变量控制，rAF 节流写入 */
@@ -54,16 +58,16 @@
   display: none;
 }
 
-/* hover 抬升 + 光斑淡入 */
-[data-lg]:hover {
+/* hover 抬升 + 光斑淡入（spotless 不抬升；disabled 不抬升不发光） */
+[data-lg]:not(.lg--spotless):not(:disabled):hover {
   transform: translateY(-1px);
 }
-[data-lg]:hover::after,
-[data-lg='before']:hover::before {
+[data-lg]:not(:disabled):hover::after,
+[data-lg='before']:not(:disabled):hover::before {
   opacity: 1;
 }
 
-/* 按下收缩 */
+/* 按下收缩（spotless 保留按压反馈） */
 [data-lg]:active {
   transform: translateY(0) scale(0.97);
 }

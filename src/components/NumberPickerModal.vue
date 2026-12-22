@@ -227,7 +227,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
   cursor: pointer;
   padding: 0;
   background: transparent;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .picker-close:hover {

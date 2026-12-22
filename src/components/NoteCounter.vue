@@ -152,7 +152,7 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   background: none;
   border: none;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   z-index: 10;
   -webkit-tap-highlight-color: transparent;

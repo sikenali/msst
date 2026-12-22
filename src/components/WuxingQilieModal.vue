@@ -186,7 +186,7 @@ watch(() => props.lotteryType, (newType) => {
   width: 28px; height: 28px; border-radius: 9999px;
   display: flex; align-items: center; justify-content: center;
   border: none; cursor: pointer; padding: 0; background: transparent;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .wq-close:hover { background: rgba(0, 0, 0, 0.05); }
 .wq-close-icon { width: 18px; height: 18px; color: #92400E; }

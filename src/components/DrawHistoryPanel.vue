@@ -218,7 +218,7 @@ function handleOverlayClick(e: MouseEvent) {
   cursor: pointer;
   padding: 0;
   background: transparent;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dhp-close:hover {
@@ -248,7 +248,7 @@ function handleOverlayClick(e: MouseEvent) {
   cursor: pointer;
   padding: 0;
   background: transparent;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dhp-refresh:hover {
@@ -301,7 +301,7 @@ function handleOverlayClick(e: MouseEvent) {
   color: #B45309;
   background: transparent;
   font-family: 'SourceHanSans-SemiBold';
-  transition: color 0.25s;
+  transition: color 0.25s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   z-index: 1;
 }

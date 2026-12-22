@@ -16,9 +16,14 @@ describe('liquid-glass.css 契约', () => {
   it('before 变体光斑走 ::before', () => {
     expect(css).toMatch(/\[data-lg='before'\]::before/)
   })
-  it('hover 抬升 + active 收缩', () => {
-    expect(css).toMatch(/\[data-lg\]:hover\s*\{[^}]*transform/)
+  it('hover 抬升 + active 收缩（spotless/disabled 不抬升）', () => {
+    // 抬升仅限非 spotless 且非 disabled 的元素
+    expect(css).toMatch(/\[data-lg\]:not\(\.lg--spotless\):not\(:disabled\):hover\s*\{[^}]*transform/)
     expect(css).toMatch(/\[data-lg\]:active\s*\{[^}]*transform/)
+  })
+  it('光斑淡入仅在非 disabled 时（disabled 无光斑）', () => {
+    expect(css).toMatch(/\[data-lg\]:not\(:disabled\):hover::after/)
+    expect(css).toMatch(/\[data-lg='before'\]:not\(:disabled\):hover::before/)
   })
   it('focus-visible 焦点环', () => {
     expect(css).toMatch(/\[data-lg\]:focus-visible\s*\{[^}]*outline/)

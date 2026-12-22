@@ -80,7 +80,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   color: #92400E;
   font-family: 'SourceHanSans-Medium';
   white-space: nowrap;
-  transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 0;
 }
 

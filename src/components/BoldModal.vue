@@ -115,7 +115,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
 .bm-content { width: 500px; max-height: 80vh; overflow: hidden; border-radius: 18px; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; }
 .bm-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0 16px; }
 .bm-title { font-size: 16px; font-weight: 700; color: #92400E; font-family: 'SourceHanSans-Bold'; margin: 0; }
-.bm-close { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; background: transparent; transition: background 0.2s; }
+.bm-close { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; background: transparent; transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .bm-close:hover { background: rgba(0, 0, 0, 0.05); }
 .bm-close-icon { width: 18px; height: 18px; color: #92400E; }
 .bm-divider { margin: 10px 16px 0 16px; height: 1px; background: rgba(253, 230, 138, 0.6); }
@@ -123,7 +123,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
 .bm-rules-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
 .bm-rules-count { font-size: 13px; color: #92400E; font-family: 'SourceHanSans-Regular'; }
 .bm-header-actions { display: flex; gap: 6px; }
-.bm-toggle-all { padding: 4px 10px; border-radius: 6px; border: 1px solid #FCD34D; background: transparent; color: #92400E; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'SourceHanSans-SemiBold'; transition: background 0.2s; }
+.bm-toggle-all { padding: 4px 10px; border-radius: 6px; border: 1px solid #FCD34D; background: transparent; color: #92400E; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'SourceHanSans-SemiBold'; transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .bm-toggle-all:hover { background: rgba(253, 230, 138, 0.3); }
 .bm-rules-list { display: flex; flex-direction: column; gap: 6px; }
 .bm-rule-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(255, 251, 235, 0.5); border-radius: 8px; border: 1px solid rgba(253, 230, 138, 0.4); }

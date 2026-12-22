@@ -147,7 +147,7 @@ function handleCancel() {
   background: none;
   border: none;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bp-btn:active { background: var(--bp-hover); }

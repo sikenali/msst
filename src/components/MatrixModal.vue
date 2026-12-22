@@ -98,7 +98,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
 .mm-content { width: 480px; max-height: 80vh; overflow: hidden; border-radius: 18px; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; }
 .mm-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0 16px; }
 .mm-title { font-size: 16px; font-weight: 700; color: #92400E; font-family: 'SourceHanSans-Bold'; margin: 0; }
-.mm-close { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; background: transparent; transition: background 0.2s; }
+.mm-close { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; background: transparent; transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .mm-close:hover { background: rgba(0, 0, 0, 0.05); }
 .mm-close-icon { width: 18px; height: 18px; color: #92400E; }
 .mm-divider { margin: 10px 16px 0 16px; height: 1px; background: rgba(253, 230, 138, 0.6); }

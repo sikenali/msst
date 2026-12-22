@@ -233,12 +233,12 @@ watch(() => props.lotteryType, (t) => {
 .km-content { width: 580px; max-height: 85vh; overflow: hidden; border-radius: 18px; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06); display: flex; flex-direction: column; }
 .km-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0 16px; }
 .km-title { font-size: 16px; font-weight: 700; color: #92400E; font-family: 'SourceHanSans-Bold'; margin: 0; }
-.km-close { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; background: transparent; transition: background 0.2s; }
+.km-close { width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; padding: 0; background: transparent; transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .km-close:hover { background: rgba(0, 0, 0, 0.05); }
 .km-close-icon { width: 18px; height: 18px; color: #92400E; }
 .km-divider { margin: 10px 16px 0 16px; height: 1px; background: rgba(253, 230, 138, 0.6); }
 .km-tabs { display: flex; gap: 0; margin: 8px 16px 0 16px; border-bottom: 1px solid rgba(253, 230, 138, 0.5); }
-.km-tab { flex: 1; padding: 8px 0; border: none; cursor: pointer; font-size: 14px; font-weight: 600; color: #B45309; background: transparent; font-family: 'SourceHanSans-SemiBold'; transition: color 0.2s; position: relative; }
+.km-tab { flex: 1; padding: 8px 0; border: none; cursor: pointer; font-size: 14px; font-weight: 600; color: #B45309; background: transparent; font-family: 'SourceHanSans-SemiBold'; transition: color 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); position: relative; }
 .km-tab.active { color: #92400E; }
 .km-tab.active::after { content: ''; position: absolute; bottom: -1px; left: 20%; right: 20%; height: 2px; background: #F59E0B; border-radius: 1px; }
 .km-body { flex: 1; overflow-y: auto; padding: 12px 16px 16px 16px; }
@@ -257,7 +257,7 @@ watch(() => props.lotteryType, (t) => {
 .km-rules-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
 .km-rules-count { font-size: 13px; color: #92400E; font-family: 'SourceHanSans-Regular'; }
 .km-header-actions { display: flex; gap: 6px; }
-.km-toggle-all { padding: 4px 10px; border-radius: 6px; border: 1px solid #FCD34D; background: transparent; color: #92400E; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'SourceHanSans-SemiBold'; transition: background 0.2s; }
+.km-toggle-all { padding: 4px 10px; border-radius: 6px; border: 1px solid #FCD34D; background: transparent; color: #92400E; font-size: 12px; font-weight: 600; cursor: pointer; font-family: 'SourceHanSans-SemiBold'; transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
 .km-toggle-all:hover { background: rgba(253, 230, 138, 0.3); }
 .km-reset { border-color: #D4D4D8; color: #6B7280; }
 .km-rules-list { display: flex; flex-direction: column; gap: 6px; }
