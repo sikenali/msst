@@ -1799,7 +1799,7 @@ const dltSteps: StepDef[] = [
   align-items: center;
   gap: 6px;
   padding: 8px 20px;
-  background: var(--jade);
+  background: linear-gradient(135deg, #15803D 0%, #166534 100%);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -1812,7 +1812,7 @@ const dltSteps: StepDef[] = [
 }
 
 .matrix-gen-btn:hover {
-  background: var(--jade-dark);
+  background: linear-gradient(135deg, #166534 0%, #14532D 100%);
 }
 
 /* ─── Filter ─── */

@@ -329,7 +329,7 @@ watch(() => props.lotteryType, (newType) => {
 .wq-btn--cancel { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)); color: #6B7280; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06); }
 .wq-btn--cancel:hover { background: #E5E7EB; }
 .wq-btn--apply {
-  background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
   color: #FFF; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(139, 92, 246, 0.25);
 }
 
@@ -337,7 +337,7 @@ watch(() => props.lotteryType, (newType) => {
 .wq-dlt .wq-tab.active::after { background: #3B82F6; }
 .wq-dlt .wq-toggle input:checked + .wq-toggle-slider { background: #3B82F6; }
 .wq-dlt .wq-btn--apply {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 

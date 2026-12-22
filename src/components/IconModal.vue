@@ -346,7 +346,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
 }
 
 .picker-btn--confirm {
-  background: var(--confirm-gradient, linear-gradient(135deg, #F59E0B 0%, #D97706 100%));
+  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, #B45309 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
 }
@@ -357,7 +357,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
 
 /* 大乐透蓝色主题 */
 .modal-content.theme-dlt {
-  --confirm-gradient: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  --confirm-gradient: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   --confirm-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
   --confirm-hover-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }

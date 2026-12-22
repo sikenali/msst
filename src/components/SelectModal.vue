@@ -154,9 +154,9 @@ watch(() => props.visible, (v) => { if (v) initRules() })
 .sm-btn:active { transform: scale(0.96); }
 .sm-btn--cancel { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)); color: #6B7280; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06); }
 .sm-btn--cancel:hover { background: #E5E7EB; }
-.sm-btn--apply { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: #FFF; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(245, 158, 11, 0.25); }
+.sm-btn--apply { background: linear-gradient(135deg, #C2410C 0%, #B45309 100%); color: #FFF; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(245, 158, 11, 0.25); }
 .sm-dlt .sm-toggle input:checked + .sm-toggle-slider { background: #3B82F6; }
-.sm-dlt .sm-btn--apply { background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25); }
+.sm-dlt .sm-btn--apply { background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25); }
 .sm-rule-item--active { border-color: #F59E0B; background: rgba(253, 230, 138, 0.25); }
 .sm-rule-left { cursor: pointer; }
 .sm-preview { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 16px; background: rgba(255, 251, 235, 0.6); border-radius: 12px; border: 1px solid rgba(253, 230, 138, 0.5); }

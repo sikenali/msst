@@ -317,7 +317,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 /* 红球 */
 .number-ball.ball--red.ball--selected {
-  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
   border-color: #DC2626;
   color: #FFFFFF;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(220, 38, 38, 0.3);
@@ -325,7 +325,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 /* 蓝球 */
 .number-ball.ball--blue.ball--selected {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   border-color: #2563EB;
   color: #FFFFFF;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.3);
@@ -377,12 +377,12 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 }
 
 .picker-btn--confirm.ball--red {
-  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(220, 38, 38, 0.25);
 }
 
 .picker-btn--confirm.ball--blue {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 

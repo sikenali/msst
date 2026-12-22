@@ -14,8 +14,8 @@ const props = withDefaults(defineProps<Props>(), {
 const modelValue = defineModel<'single' | 'multiple' | 'dantuo'>({ default: 'single' })
 
 const activeGradient = props.theme === 'ssq'
-  ? 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)'
-  : 'linear-gradient(135deg, #3B82F6 0%, #2563EB 100%)'
+  ? 'linear-gradient(135deg, #C2410C 0%, #B45309 100%)'
+  : 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)'
 
 function handleClick(value: 'single' | 'multiple' | 'dantuo') {
   modelValue.value = value

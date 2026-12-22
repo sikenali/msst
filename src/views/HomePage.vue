@@ -368,8 +368,8 @@ async function handleGenerate() {
 
 const buttonText = computed(() => lotteryType.value === 'ssq' ? '生财' : '有道')
 const buttonGradient = computed(() => lotteryType.value === 'ssq'
-  ? 'linear-gradient(180deg, rgba(220,38,38,1) 0%, rgba(245,158,11,1) 100%)'
-  : 'linear-gradient(180deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%)'
+  ? 'linear-gradient(180deg, rgba(220,38,38,1) 0%, rgba(180,83,9,1) 100%)'
+  : 'linear-gradient(180deg, rgba(37,99,235,1) 0%, rgba(79,70,229,1) 100%)'
 )
 
 function openRules() {

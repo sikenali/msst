@@ -193,7 +193,7 @@ function handleCancel() {
 .picker-btn--cancel:hover { background: #E5E7EB; }
 
 .picker-btn--confirm {
-  background: var(--confirm-gradient, linear-gradient(135deg, #F59E0B 0%, #D97706 100%));
+  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, #B45309 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
 }

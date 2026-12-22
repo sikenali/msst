@@ -1905,7 +1905,7 @@ function calculateTotalAmount(): number {
 }
 
 .result-btn-text--dlt {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

@@ -345,12 +345,12 @@ function pad(n: number): string {
 }
 
 .rec-ball--red {
-  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
   box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
 }
 
 .rec-ball--blue {
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
 }
 
