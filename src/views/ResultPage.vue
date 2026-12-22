@@ -14,7 +14,6 @@ import NumberBall from '@/components/NumberBall.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
-import KillRulesModal from '@/components/KillRulesModal.vue'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import {
   MODE_LABELS,
@@ -49,16 +48,6 @@ const emit = defineEmits<{
   (e: 'close'): void
   (e: 'regenerate'): void
 }>()
-
-const showKillRulesModal = ref(false)
-
-function handleHistory() {
-  showKillRulesModal.value = true
-}
-
-function handleKillRulesClose() {
-  showKillRulesModal.value = false
-}
 
 const ssqLogo = '/ssq.png'
 const dltLogo = '/dlt.png'
@@ -816,14 +805,6 @@ function calculateTotalAmount(): number {
         </div>
       </div>
     </div>
-
-    <!-- 杀号规则弹框 -->
-    <KillRulesModal
-      :visible="showKillRulesModal"
-      :lottery-type="lotteryType"
-      @close="handleKillRulesClose"
-      @apply="handleKillRulesClose"
-    />
 
     <!-- Toast 提示组件 -->
     <Toast />

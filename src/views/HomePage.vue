@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
 import Toast from '@/components/Toast.vue'
@@ -11,13 +11,6 @@ import NoteCounter from '@/components/NoteCounter.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import WuxingNumberGrid from '@/components/WuxingNumberGrid.vue'
 import BackZoneGrid from '@/components/BackZoneGrid.vue'
-import RuleDrawer from '@/components/RuleDrawer.vue'
-import KillRulesModal from '@/components/KillRulesModal.vue'
-import SelectModal from '@/components/SelectModal.vue'
-import BoldModal from '@/components/BoldModal.vue'
-import FilterModal from '@/components/FilterModal.vue'
-import MatrixModal from '@/components/MatrixModal.vue'
-import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
 import ResultPage from '@/views/ResultPage.vue'
 import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
 import TrendPanel from '@/components/TrendPanel.vue'
@@ -25,15 +18,6 @@ import TrendPanel from '@/components/TrendPanel.vue'
 const router = useRouter()
 const route = useRoute()
 
-const rulesIcons = [
-  { type: 'shahao', label: '杀号', icon: RiScissors2Line, color: '#EF4444' },
-  { type: 'xuanhao', label: '选号', icon: RiNumbersLine, color: '#F59E0B' },
-  { type: 'dingdan', label: '定胆', icon: RiCandleLine, color: '#8B5CF6' },
-  { type: 'guolv', label: '过滤', icon: RiDropLine, color: '#3B82F6' },
-  { type: 'juzhen', label: '矩阵', icon: RiGridLine, color: '#8B5CF6' },
-]
-
-// 九字真言字符
 const mantraChars = ['临', '兵', '斗', '者', '皆', '列', '阵', '前', '行']
 
 const lotteryType = ref<'ssq' | 'dlt'>((route.query.type as 'ssq' | 'dlt') || 'ssq')
@@ -192,32 +176,6 @@ function handleResultRegenerate() {
 const mobileTabActive = ref(0)
 const mobileModalOpen = ref(false)
 const mobileModalIndex = ref(0)
-
-// 侧滑抽屉状态
-const showRuleDrawer = ref(false)
-const activeRuleType = ref('')
-
-const ruleTitles: Record<string, string> = {
-  shahao: '杀号',
-  xuanhao: '选号',
-  dingdan: '定胆',
-  guolv: '过滤',
-  juzhen: '矩阵',
-}
-
-function handleDrawerClose() {
-  showRuleDrawer.value = false
-  activeRuleType.value = ''
-}
-
-function handleOpenModal(type: string) {
-  const titles: Record<string, string> = {
-    shahao: '杀号', xuanhao: '选号', dingdan: '定胆',
-    guolv: '过滤', juzhen: '矩阵'
-  }
-  activeRuleType.value = type
-  showRuleDrawer.value = true
-}
 
 function handleHistory() {
   showRulesModal.value = true
@@ -650,45 +608,6 @@ function getTabContent(index: number) {
       </div>
     </div>
 
-    <!-- 侧滑抽屉面板 -->
-    <RuleDrawer :visible="showRuleDrawer" :title="ruleTitles[activeRuleType] || '规则设置'" @close="handleDrawerClose">
-      <KillRulesModal
-        v-if="showRuleDrawer && activeRuleType === 'shahao'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <SelectModal
-        v-else-if="showRuleDrawer && activeRuleType === 'xuanhao'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <BoldModal
-        v-else-if="showRuleDrawer && activeRuleType === 'dingdan'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <FilterModal
-        v-else-if="showRuleDrawer && activeRuleType === 'guolv'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <MatrixModal
-        v-else-if="showRuleDrawer && activeRuleType === 'juzhen'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-    </RuleDrawer>
-
     <!-- 间距 -->
     <div class="bottom-spacer"></div>
 
@@ -715,12 +634,6 @@ function getTabContent(index: number) {
             <RiGridFill class="rule-icon-svg" />
           </span>
           <span class="rule-icon-label">图阵秘术</span>
-        </button>
-        <button v-for="r in rulesIcons" :key="r.type" v-lg class="rule-icon" @click="handleOpenModal(r.type)">
-          <span class="rule-icon-emoji" :style="{ color: r.color }">
-            <component :is="r.icon" class="rule-icon-svg" />
-          </span>
-          <span class="rule-icon-label">{{ r.label }}</span>
         </button>
       </div>
     </div>

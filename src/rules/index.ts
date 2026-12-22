@@ -1,6 +1,5 @@
 export * from './types'
 export * from './base'
-export * from './engine'
 
 export * from './kill/index'
 export * from './kill/subtractionKill'
@@ -46,15 +45,3 @@ export * from './bold/goldenRatioBold'
 export * from './bold/headTailDiffBold'
 export * from './bold/spanTailBold'
 
-export * from './filters/index'
-export * from './filters/parityFilter'
-export * from './filters/sizeFilter'
-export * from './filters/zoneFilter'
-export * from './filters/consecutiveFilter'
-export * from './filters/tailFilter'
-export * from './filters/sumRangeFilter'
-export * from './filters/primeCompositeFilter'
-
-export * from './matrix/index'
-export * from './matrix/rotationMatrix'
-export * from './matrix/ulamSpiral'

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-// 直接读 CSS 源文件（vitest 下 ?raw 对 .css 返回空串，故用 fs）
+// 直接读 CSS 源文件（vitest 下 ?raw/glob 对 .css 均返回空，故用 fs；本文件已从 vue-tsc typecheck 排除）
 const css = readFileSync(resolve(process.cwd(), 'src/assets/styles/main.css'), 'utf-8')
 
 describe('glass tokens', () => {

@@ -4,16 +4,6 @@ import { setActiveMethodId, clearActiveMethod, initActiveMethod, activeMethodId 
 import { ssqHistoryData, dltHistoryData } from '../useHistoryData'
 import { methodPanelMethods } from '@/rules/methodPanel'
 import type { MethodModule } from '@/rules/methodPanel'
-import { allSelectRules } from '@/rules/select/index'
-import { allKillRules } from '@/rules/kill/index'
-import type { KillRule, SelectRule } from '@/rules/types'
-import {
-  setSelectRuleNames,
-  setKillRuleNames,
-  setBoldRuleNames,
-  setFilterNames,
-  setMatrixRuleName,
-} from '@/composables/useRuleEngine'
 
 vi.mock('@/components/toast', () => ({ showToast: vi.fn(), hideToast: vi.fn() }))
 import { showToast } from '@/components/toast'
@@ -47,11 +37,6 @@ function resetAll() {
   clearActiveMethod()
   ssqHistoryData.value = []
   dltHistoryData.value = []
-  setSelectRuleNames([])
-  setKillRuleNames([])
-  setBoldRuleNames([])
-  setFilterNames([])
-  setMatrixRuleName('')
   vi.mocked(showToast).mockClear()
 }
 
@@ -147,25 +132,6 @@ describe('useLottery generation wiring (SSQ)', () => {
     expect(showToast).toHaveBeenCalledWith('当前彩种不适用该方法，已回退默认/现有规则')
   })
 
-  it('does not inject panel select candidates that an active kill rule kills', () => {
-    const fakeKill: KillRule = {
-      name: 'fake-kill-102030',
-      description: '',
-      apply: () => new Set([10, 20, 30]),
-    }
-    allKillRules.push(fakeKill)
-    try {
-      setActiveMethodId('tail-remainder') // 面板候选 10/20/30
-      setKillRuleNames(['fake-kill-102030'])
-      ssqHistoryData.value = [draw(5)]
-      const result = generateSSQ(1, 'single')
-      expect(result[0].red).toHaveLength(6)
-      expect(result[0].red).not.toEqual(expect.arrayContaining([10, 20, 30]))
-    } finally {
-      allKillRules.pop()
-    }
-  })
-
   it('routes 红蓝一体同时定位法 to blue candidates, never to the red pool', () => {
     setActiveMethodId('existing-红蓝一体同时定位法')
     ssqHistoryData.value = [{ issue: 'test', red: [1, 5, 10, 15, 20, 25], blue: 12 }]
@@ -251,31 +217,19 @@ describe('useLottery generation priority ordering', () => {
   beforeEach(resetAll)
   afterEach(resetAll)
 
-  it('panel candidates take precedence over engine select candidates', () => {
-    const fakeSelect: SelectRule = {
-      name: 'fake-priority-select',
-      description: '',
-      bagua: 'qian',
-      appliesTo: ['ssq'],
-      apply: () => ({
-        name: 'fake-priority-select',
-        description: '',
-        output: [4, 5, 6, 7, 8, 9],
-      }),
-    }
-    allSelectRules.push(fakeSelect)
+  it('prioritizes panel candidates in the red pool', () => {
     methodPanelMethods.push(fakePanel('fake-priority-panel', {
       apply: () => ({ candidates: [10, 20, 30], note: '' }),
     }))
     try {
-      setSelectRuleNames(['fake-priority-select'])
       setActiveMethodId('fake-priority-panel')
-      // 目标 6 码：面板 10/20/30 先占 3 席，引擎候选只补 4/5/6 → 7/8/9 被挤出
+      ssqHistoryData.value = [draw(5)]
+      // 面板候选 10/20/30 优先占席，剩余由加权池补齐
       const result = generateSSQ(1, 'single')
-      expect(result[0].red).toEqual([4, 5, 6, 10, 20, 30])
+      expect(result[0].red).toHaveLength(6)
+      expect(result[0].red).toEqual(expect.arrayContaining([10, 20, 30]))
     } finally {
       methodPanelMethods.pop()
-      allSelectRules.pop()
     }
   })
 })

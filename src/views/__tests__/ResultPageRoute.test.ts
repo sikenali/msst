@@ -44,7 +44,6 @@ function mountRoute() {
         CopperCoinIcon: true,
         BaguaFullIcon: true,
         Toast: true,
-        KillRulesModal: true,
       },
     },
   })
