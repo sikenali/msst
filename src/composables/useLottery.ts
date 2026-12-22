@@ -24,7 +24,10 @@ import { allSelectRules } from '@/rules/select/index'
 import { allBoldRules, runAllBoldRules, crossValidateBold } from '@/rules/bold/index'
 import { allFilters, validateCombination } from '@/rules/filters/index'
 import { allMatrixRules } from '@/rules/matrix/index'
-import { getHistoryDraws } from './useHistoryData'
+import { getHistoryDraws, getFullHistory } from './useHistoryData'
+import { getMethodModule } from '@/rules/methodPanel'
+import { activeMethodId } from './useMethodPanel'
+import { showToast } from '@/components/toast'
 
 // 当前彩种类型（需要外部设置）
 let currentLotteryType: 'ssq' | 'dlt' = 'ssq'
@@ -193,8 +196,100 @@ const selectFromWeightedPool = (
   return selected.sort((a, b) => a - b)
 }
 
-function getKilledSet(range: number): Set<number> {
+/** 当前激活的面板方法推导出的注入层（选号/杀号候选，纯推导，不含随机）。 */
+export interface MethodPanelSource {
+  candidates?: number[]
+  killed?: Set<number>
+  blueCandidates?: number[]
+  blueKilled?: Set<number>
+  notApplicable?: boolean
+  note?: string
+}
+
+/**
+ * 取当前激活方法对指定彩种的推导结果。
+ * - 未激活 / 方法不存在 → null（不注入任何东西）
+ * - 方法不适用当前彩种 → { notApplicable: true }，生成时 toast 并回退默认/现有规则
+ * - history 缺省用未裁剪全量历史（方法 9 等需要 ≥40 期；展示层仍用 getHistoryDraws 的 30 期上限）
+ */
+export function getMethodPanelSource(type: 'ssq' | 'dlt', history?: number[][]): MethodPanelSource | null {
+  if (!activeMethodId.value) return null
+  const mod = getMethodModule(activeMethodId.value)
+  if (!mod) return null
+  if (!mod.appliesTo.includes(type)) return { notApplicable: true, note: '当前彩种不适用' }
+  const h = history ?? getFullHistory(type)
+  const r = mod.apply(h, type)
+  return {
+    candidates: r.candidates,
+    killed: r.killed,
+    blueCandidates: r.blueCandidates,
+    blueKilled: r.blueKilled,
+    note: r.note,
+  }
+}
+
+/**
+ * 面板方法主区候选优先注入：仅主区（33/35）生效，按顺序去重补入，最多补到 target。
+ * 设计 line 80：现有杀号规则仍作为一致性过滤保留 → 候选若在 killed 中则跳过。
+ */
+function injectPanelMainCandidates(
+  unique: Set<number>,
+  panelSource: MethodPanelSource | null | undefined,
+  range: number,
+  target: number,
+  killed: Set<number>
+): void {
+  if (range !== 33 && range !== 35) return
+  const candidates = panelSource?.candidates
+  if (!candidates || candidates.length === 0) return
+  for (const n of candidates) {
+    if (unique.size >= target) break
+    if (n >= 1 && n <= range && !unique.has(n) && !killed.has(n)) unique.add(n)
+  }
+}
+
+/**
+ * 面板蓝/后区候选优先：放入固定号后按顺序补入面板候选（去重、限区间），返回已选号。
+ * 无面板蓝/后区候选时返回 null，交由既有路径处理；返回长度不足 count 表示候选不够，需回落补齐。
+ */
+function pickFromPanelBlue(
+  panelSource: MethodPanelSource | null | undefined,
+  fixed: number[],
+  count: number,
+  range: number
+): number[] | null {
+  const candidates = panelSource?.blueCandidates
+  if (!candidates || candidates.length === 0) return null
+  const picked = new Set<number>(fixed)
+  for (const n of candidates) {
+    if (picked.size >= count) break
+    if (n >= 1 && n <= range) picked.add(n)
+  }
+  return Array.from(picked).slice(0, count).sort((a, b) => a - b)
+}
+
+/** 从整个区间随机补齐到 count（用于面板蓝/后区候选不足且五行七列开启时）。 */
+function fillRemainingFromRange(picked: Set<number>, count: number, range: number): number[] {
+  const pool = Array.from({ length: range }, (_, i) => i + 1).filter(n => !picked.has(n))
+  getRandomNumsFromPool(pool, count - picked.size).forEach(n => picked.add(n))
+  return Array.from(picked).sort((a, b) => a - b)
+}
+
+/**
+ * 汇总杀号集合。
+ * 面板方法杀号只并入对应区域：主区（33/35）并入 killed，蓝/后区（16/12）并入 blueKilled，
+ * 二者绝不交叉（面板 killed 不会漏到蓝球/后区，blueKilled 也不会漏到主区）。
+ * panelSource 缺省时按当前彩种即时计算，传入已算好的结果可避免重复推导。
+ */
+export function getKilledSet(range: number, panelSource?: MethodPanelSource | null): Set<number> {
   const killed = new Set<number>()
+  const panel = panelSource === undefined ? getMethodPanelSource(currentLotteryType) : panelSource
+
+  const panelKilled = range === 33 || range === 35 ? panel?.killed : panel?.blueKilled
+  if (panelKilled) {
+    for (const n of panelKilled) killed.add(n)
+  }
+
   const historyDraws = getHistoryDraws(currentLotteryType)
   if (historyDraws.length === 0) return killed
   const allNums = Array.from({ length: range }, (_, i) => i + 1)
@@ -433,8 +528,14 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
   const redWeightMap = getDivineNumberPools(33, true)
   const blueWeightMap = getDivineNumberPools(16, false)
 
-  const killedRed = getKilledSet(33)
-  const killedBlue = getKilledSet(16)
+  // 面板方法注入层：每次生成只推导一次
+  const panelSource = getMethodPanelSource('ssq')
+  if (panelSource?.notApplicable) {
+    showToast('当前彩种不适用该方法，已回退默认/现有规则')
+  }
+
+  const killedRed = getKilledSet(33, panelSource)
+  const killedBlue = getKilledSet(16, panelSource)
 
   // 检查用户固定号码与杀号规则的冲突（用于 console 提示）
   if (killedRed.size > 0) {
@@ -458,6 +559,9 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
 
   const mergeNumbers = (fixed: number[], weightMap: Map<number, number>, range: number, target: number, killed: Set<number> = new Set()): number[] => {
     const unique = new Set<number>(fixed)
+
+    // 面板方法候选优先（仅主区 33/35；蓝/后区走 blueCandidates，不注入主区候选）
+    injectPanelMainCandidates(unique, panelSource, range, target, killed)
 
     if (engineData?.hasSelect && engineData.candidates.length > 0) {
       const needFromCandidates = target - unique.size
@@ -513,6 +617,13 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
   const wuxingActive = brokenRowEnabled.value || brokenColumnEnabled.value
 
   const generateBlue = (count: number, useFixed: boolean) => {
+    // 面板蓝球候选优先；不足时回落既有路径补齐（固定蓝球不重复）
+    const panelPick = pickFromPanelBlue(panelSource, useFixed ? fixedBlue : [], count, 16)
+    if (panelPick) {
+      if (panelPick.length >= count) return panelPick
+      if (wuxingActive) return fillRemainingFromRange(new Set(panelPick), count, 16)
+      return mergeNumbers(panelPick, blueWeightMap, 16, count, killedBlue)
+    }
     if (wuxingActive) {
       if (useFixed && fixedBlue.length > 0) {
         if (fixedBlue.length >= count) return [...fixedBlue].slice(0, count).sort((a, b) => a - b)
@@ -743,8 +854,14 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
   const frontWeightMap = getDivineNumberPools(35, true)
   const backWeightMap = getDivineNumberPools(12, false)
 
-  const killedFront = getKilledSet(35)
-  const killedBack = getKilledSet(12)
+  // 面板方法注入层：每次生成只推导一次
+  const panelSource = getMethodPanelSource('dlt')
+  if (panelSource?.notApplicable) {
+    showToast('当前彩种不适用该方法，已回退默认/现有规则')
+  }
+
+  const killedFront = getKilledSet(35, panelSource)
+  const killedBack = getKilledSet(12, panelSource)
 
   // 检查用户固定号码与杀号规则的冲突（用于 console 提示）
   if (killedFront.size > 0) {
@@ -768,6 +885,9 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
 
   const mergeNumbers = (fixed: number[], weightMap: Map<number, number>, range: number, target: number, killed: Set<number> = new Set()): number[] => {
     const unique = new Set<number>(fixed)
+
+    // 面板方法候选优先（仅主区 33/35；后区走 blueCandidates，不注入主区候选）
+    injectPanelMainCandidates(unique, panelSource, range, target, killed)
 
     if (engineDLT?.hasSelect && engineDLT.candidates.length > 0) {
       const needFromCandidates = target - unique.size
@@ -824,6 +944,13 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
   const wuxingActive = brokenRowEnabled.value || brokenColumnEnabled.value
 
   const generateBack = (count: number, useFixed: boolean) => {
+    // 面板后区候选优先；不足时回落既有路径补齐（固定后区不重复）
+    const panelPick = pickFromPanelBlue(panelSource, useFixed ? fixedBack : [], count, 12)
+    if (panelPick) {
+      if (panelPick.length >= count) return panelPick
+      if (wuxingActive) return fillRemainingFromRange(new Set(panelPick), count, 12)
+      return mergeNumbers(panelPick, backWeightMap, 12, count, killedBack)
+    }
     if (wuxingActive) {
       if (useFixed && fixedBack.length > 0) {
         if (fixedBack.length >= count) return [...fixedBack].slice(0, count).sort((a, b) => a - b)

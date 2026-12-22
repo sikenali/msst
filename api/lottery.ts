@@ -6,12 +6,39 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 const SSQ_URL = 'https://datachart.500.com/ssq/history/history.shtml';
 const DLT_URL = 'https://datachart.500.com/dlt/history/history.shtml';
-const ALTERNATE_SSQ_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=30';
-const ALTERNATE_DLT_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=dlt&issueCount=30';
+const ALTERNATE_SSQ_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=ssq&issueCount=50';
+const ALTERNATE_DLT_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/findDrawNotice?name=dlt&issueCount=50';
 
 const CACHE_DURATION = 86400000;
 const RETRY_MAX = 2;
 const REQUEST_TIMEOUT = 15000;
+
+/**
+ * 方法面板推导所需的最小历史期数（方法 9「九步组号法」需 ≥40 期冷热温口径）。
+ * 500.com 主源单页解析后仅约 30 期，不足以满足；需用 cwl.gov.cn（50 期）补充。
+ */
+export const METHOD_MIN_PERIODS = 40;
+
+/**
+ * 把 cwl 的 7 位期号（2026146）归一为 500.com 的 5 位展示期号（26146），保持下游展示不变。
+ * 仅用于 cwl 的 7 位期号（`code.slice(-5)` 有意取后 5 位）；6 位输入会丢前导位，当前无调用方。
+ */
+export function normalizeIssue(code: string): string {
+  return code.length > 5 ? code.slice(-5) : code;
+}
+
+/** 主源期数不足以支撑方法面板时，是否需拉取 cwl 补充。 */
+export function needsSupplement(primaryCount: number): boolean {
+  return primaryCount < METHOD_MIN_PERIODS;
+}
+
+/** 取期数更多的数据源；并列时保留主源（500.com 为名义主源）。 */
+export function selectBestData<T extends { issue: string }>(
+  primary: T[],
+  cwl: T[],
+): T[] {
+  return cwl.length > primary.length ? cwl : primary;
+}
 
 interface LotteryEntry {
   issue: string;
@@ -112,7 +139,7 @@ function parseSSQHtml(html: string): LotteryEntry[] {
       } catch (_e) {}
     });
 
-    return results.slice(0, 30);
+    return results.slice(0, 50);
   } catch (error: any) {
     console.error('parseSSQHtml error:', error.message);
     return [];
@@ -150,21 +177,24 @@ function parseDLTHtml(html: string): LotteryEntry[] {
       } catch (_e) {}
     });
 
-    return results.slice(0, 30);
+    return results.slice(0, 50);
   } catch (error: any) {
     console.error('parseDLTHtml error:', error.message);
     return [];
   }
 }
 
-function parseSSQJson(data: any): LotteryEntry[] {
+export function parseSSQJson(data: any): LotteryEntry[] {
   try {
-    if (!data || !Array.isArray(data)) return [];
-    return data.map((item: any) => {
+    const arr = Array.isArray(data) ? data : (data && Array.isArray(data.result) ? data.result : []);
+    if (!arr.length) return [];
+    return arr
+      .filter((item: any) => item && typeof item === 'object')
+      .map((item: any) => {
       const redStr = item.red || '';
       const red = redStr.split(',').map((n: string) => parseInt(n, 10)).filter((n: number) => !isNaN(n) && n >= 1 && n <= 33);
       const blue = parseInt(item.blue || '0', 10);
-      return { issue: item.code || '', red: red.length === 6 ? red : [], blue: blue >= 1 && blue <= 16 ? blue : 0 };
+      return { issue: normalizeIssue(item.code || ''), red: red.length === 6 ? red : [], blue: blue >= 1 && blue <= 16 ? blue : 0 };
     }).filter((e: LotteryEntry) => e.issue && e.red?.length === 6 && e.blue && e.blue >= 1);
   } catch {
     return [];
@@ -186,9 +216,9 @@ function parseDLTJson(data: any): LotteryEntry[] {
   }
 }
 
-function fetchFallbackSSQ(): Promise<LotteryEntry[]> {
+export function fetchFallbackSSQ(): Promise<LotteryEntry[]> {
   return axios.get(ALTERNATE_SSQ_URL, {
-    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' },
+    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json', 'Referer': 'https://www.cwl.gov.cn/' },
     timeout: 10000
   }).then(res => parseSSQJson(res.data));
 }
@@ -215,12 +245,13 @@ async function fetchSSQData(): Promise<LotteryEntry[]> {
     console.error('SSQ primary source failed:', error.message);
   }
 
-  if (data.length === 0) {
+  if (needsSupplement(data.length)) {
     try {
-      console.log('Falling back to cwl.gov.cn for SSQ...');
-      data = await fetchFallbackSSQ();
+      console.log('Supplementing SSQ with cwl.gov.cn (methods need >= 40 periods)...');
+      const cwl = await fetchFallbackSSQ();
+      data = selectBestData(data, cwl);
     } catch (error2: any) {
-      console.error('SSQ fallback also failed:', error2.message);
+      console.error('SSQ cwl supplement failed:', error2.message);
     }
   }
 

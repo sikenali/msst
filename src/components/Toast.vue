@@ -1,30 +1,11 @@
 <script lang="ts">
-import { ref } from 'vue'
-
-interface ToastMessage {
-  id: number
-  text: string
-  type: 'success' | 'error' | 'info'
-}
-
-const toasts = ref<ToastMessage[]>([])
-let nextId = 0
-
-export function showToast(text: string, type: 'success' | 'error' | 'info' = 'info') {
-  const id = nextId++
-  toasts.value.push({ id, text, type })
-  setTimeout(() => {
-    toasts.value = toasts.value.filter(t => t.id !== id)
-  }, 3000)
-}
-
-export function hideToast(id: number) {
-  toasts.value = toasts.value.filter(t => t.id !== id)
-}
+// 逻辑与全局 toast 队列放在纯 TS 模块（components/toast.ts），
+// 这样 useLottery 等非 SFC 代码可直接复用 showToast 而不触发 SFC 样式管线。
+export { showToast, hideToast } from './toast'
 </script>
 
 <script setup lang="ts">
-// Toast 组件模板
+import { toasts } from './toast'
 </script>
 
 <template>

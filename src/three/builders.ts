@@ -1,0 +1,587 @@
+/**
+ * 选号方法图阵 —— 各方法的 three.js 场景构建器
+ *
+ * 每个 buildXxx(parent) 将一组 Mesh/Sprite 挂到 parent(THREE.Group) 下。
+ * 统一约定：布局铺在 XZ 平面（y=0），球体中心略高于平面，号码标签悬浮球顶。
+ * 颜色与项目 JADE & INK 主题一致；质数/重点号用鎏金+自发光（配合 bloom 泛光）。
+ */
+import * as THREE from 'three'
+import {
+  THEME,
+  PRIMES,
+  PRIMES_INCL_ONE,
+  qilinPos,
+  YANGHUI_RINGS,
+  YANGHUI_AXES,
+  NINE_PALACES,
+  LUOSHU_GRID,
+  primeCompositeSpiral,
+  ulamSpiral,
+} from './theme'
+import { makeTextSprite, pad2 } from './labels'
+
+const FONT = '"Noto Sans SC", sans-serif'
+
+// ────────────────────────── 基础辅助 ──────────────────────────
+
+export interface BallOpts {
+  r?: number
+  color?: number
+  emissive?: number
+  emissiveIntensity?: number
+  labelColor?: string
+  label?: string
+  labelScale?: number
+  metalness?: number
+  roughness?: number
+}
+
+/** 在 (x,z) 放一个球体 + 头顶号码标签 */
+export function addBall(parent: THREE.Group, x: number, z: number, n: number, opts: BallOpts = {}): THREE.Mesh {
+  const r = opts.r ?? 0.34
+  const color = opts.color ?? THEME.jade
+  const emissive = opts.emissive ?? 0x000000
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    metalness: opts.metalness ?? 0.25,
+    roughness: opts.roughness ?? 0.35,
+    emissive,
+    emissiveIntensity: opts.emissiveIntensity ?? 0,
+  })
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), mat)
+  mesh.position.set(x, r, z)
+  mesh.castShadow = true
+  mesh.receiveShadow = true
+  parent.add(mesh)
+
+  const text = opts.label ?? pad2(n)
+  const label = makeTextSprite(text, {
+    color: opts.labelColor ?? '#f2f0ec',
+    size: 96,
+    bold: emissive !== 0,
+  })
+  label.position.set(x, r * 2 + 0.4, z)
+  label.scale.multiplyScalar(opts.labelScale ?? 0.6)
+  parent.add(label)
+  return mesh
+}
+
+/** 平面上的光斑（径向渐隐 ShaderMaterial，加色混合）—— 用于高亮号底部辉光 */
+export function addHalo(parent: THREE.Group, x: number, z: number, color: number, radius = 0.55, opacity = 0.14): THREE.Mesh {
+  const geo = new THREE.CircleGeometry(radius, 40)
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uOpacity: { value: opacity } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+    `,
+    fragmentShader: `
+      varying vec2 vUv; uniform vec3 uColor; uniform float uOpacity;
+      void main(){
+        float d = length(vUv - 0.5) * 2.0;
+        float a = smoothstep(1.0, 0.0, d) * uOpacity;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.rotation.x = -Math.PI / 2
+  mesh.position.set(x, 0.02, z)
+  parent.add(mesh)
+  return mesh
+}
+
+/** 高斯光环（半径带发光的 ShaderMaterial 圆环）—— 幻圆/轴线用 */
+export function addGlowRing(parent: THREE.Group, radius: number, color: number, opts: { width?: number; opacity?: number } = {}): THREE.Mesh {
+  const width = opts.width ?? 0.12
+  const opacity = opts.opacity ?? 0.55
+  const size = radius + width * 2
+  const geo = new THREE.CircleGeometry(size, 64)
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(color) },
+      uRadius: { value: radius / size },
+      uWidth: { value: width / size },
+      uOpacity: { value: opacity },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }
+    `,
+    fragmentShader: `
+      varying vec2 vUv; uniform vec3 uColor; uniform float uRadius; uniform float uWidth; uniform float uOpacity;
+      void main(){
+        float r = length(vUv - 0.5) * 2.0;
+        float a = exp(-pow((r - uRadius) / uWidth, 2.0)) * uOpacity;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.rotation.x = -Math.PI / 2
+  mesh.position.y = 0.015
+  parent.add(mesh)
+  return mesh
+}
+
+/** 两点之间的细圆柱（轴线/连线，比 Line 更稳定可见） */
+export function addBar(parent: THREE.Group, a: THREE.Vector3, b: THREE.Vector3, color: number, thickness = 0.035, emissive = 0.25): THREE.Mesh {
+  const dir = new THREE.Vector3().subVectors(b, a)
+  const len = dir.length()
+  const geo = new THREE.CylinderGeometry(thickness, thickness, len, 10)
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    metalness: 0.3,
+    roughness: 0.5,
+    emissive: color,
+    emissiveIntensity: emissive,
+  })
+  const mesh = new THREE.Mesh(geo, mat)
+  mesh.position.copy(a).add(b).multiplyScalar(0.5)
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize())
+  parent.add(mesh)
+  return mesh
+}
+
+/** 平面上的文字说明（标题/轴名/和值） */
+export function addFlatLabel(parent: THREE.Group, text: string, x: number, z: number, opts: { color?: string; size?: number; y?: number } = {}): THREE.Sprite {
+  const s = makeTextSprite(text, { color: opts.color ?? '#9492a0', size: opts.size ?? 64, bold: true })
+  s.position.set(x, opts.y ?? 0.5, z)
+  s.scale.multiplyScalar(0.72)
+  parent.add(s)
+  return s
+}
+
+/** 底部平台 + 网格 + 中心基准 */
+export function addPlatform(parent: THREE.Group, radius = 5.4): void {
+  const disc = new THREE.Mesh(
+    new THREE.CircleGeometry(radius, 64),
+    new THREE.MeshStandardMaterial({ color: THEME.surface, metalness: 0.1, roughness: 0.9 }),
+  )
+  disc.rotation.x = -Math.PI / 2
+  disc.position.y = -0.02
+  disc.receiveShadow = true
+  parent.add(disc)
+
+  const ringGeo = new THREE.RingGeometry(radius - 0.06, radius, 64)
+  const rim = new THREE.Mesh(
+    ringGeo,
+    new THREE.MeshStandardMaterial({ color: THEME.gold, metalness: 0.6, roughness: 0.4, emissive: THEME.gold, emissiveIntensity: 0.25 }),
+  )
+  rim.rotation.x = -Math.PI / 2
+  rim.position.y = 0.001
+  parent.add(rim)
+
+  // 参考网格（用细圆柱绘制，避免 LineSegments 在部分渲染器下的线条伪影）
+  const step = 1
+  const half = Math.floor(radius)
+  for (let i = -half; i <= half; i += step) {
+    addBar(parent, new THREE.Vector3(i, 0.004, -radius), new THREE.Vector3(i, 0.004, radius), THEME.border, 0.012, 0)
+    addBar(parent, new THREE.Vector3(-radius, 0.004, i), new THREE.Vector3(radius, 0.004, i), THEME.border, 0.012, 0)
+  }
+}
+
+// ────────────────────────── 各方法构建器 ──────────────────────────
+
+/** #11 质合数螺旋 —— 阿基米德三层螺旋，质数鎏金 / 合数青玉 */
+export function buildPrimeComposite(parent: THREE.Group): void {
+  addPlatform(parent, 5.9)
+  const pts = primeCompositeSpiral()
+  const curvePts: THREE.Vector3[] = []
+  for (const p of pts) {
+    const x = Math.cos(p.angle) * p.radius
+    const z = Math.sin(p.angle) * p.radius
+    curvePts.push(new THREE.Vector3(x, 0.06, z))
+    const isPrime = p.isPrime
+    addBall(parent, x, z, p.n, {
+      color: isPrime ? THEME.gold : THEME.jade,
+      emissive: isPrime ? THEME.gold : 0x000000,
+      emissiveIntensity: isPrime ? 0.55 : 0,
+      labelColor: isPrime ? '#e6c979' : '#8fd6b6',
+      r: isPrime ? 0.38 : 0.32,
+    })
+    if (isPrime) addHalo(parent, x, z, THEME.gold, 0.5, 0.28)
+  }
+  // 螺旋引导线
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(curvePts),
+    new THREE.LineBasicMaterial({ color: THEME.goldDim, transparent: true, opacity: 0.5 }),
+  )
+  parent.add(line)
+  // 层圈边界环（01-09 / 10-22 / 23-33 的分界半径）
+  addGlowRing(parent, 2.5, THEME.jadeDark, { width: 0.05, opacity: 0.5 })
+  addGlowRing(parent, 4.1, THEME.jadeDark, { width: 0.05, opacity: 0.5 })
+}
+
+/** #12 乌拉姆螺旋 —— 1-33 方阵螺旋，11 个质数鎏金高亮 */
+export function buildUlam(parent: THREE.Group): void {
+  const pts = ulamSpiral(33)
+  const cell = 1.16
+  // 网格范围 x:-2..3, y:-2..3
+  const xs = pts.map((p) => p.x)
+  const ys = pts.map((p) => p.y)
+  const minX = Math.min(...xs)
+  const maxX = Math.max(...xs)
+  const minY = Math.min(...ys)
+  const maxY = Math.max(...ys)
+  const w = (maxX - minX + 1) * cell
+  const h = (maxY - minY + 1) * cell
+  addPlatform(parent, Math.max(w, h) * 0.62)
+
+  // 网格底板
+  for (let gx = 0; gx <= maxX - minX + 1; gx++) {
+    const x = (minX - 0.5 + gx) * cell
+    addBar(parent, new THREE.Vector3(x, 0.02, (minY - 0.5) * cell), new THREE.Vector3(x, 0.02, (maxY + 0.5) * cell), THEME.border, 0.02, 0)
+  }
+  for (let gy = 0; gy <= maxY - minY + 1; gy++) {
+    const z = (minY - 0.5 + gy) * cell
+    addBar(parent, new THREE.Vector3((minX - 0.5) * cell, 0.02, z), new THREE.Vector3((maxX + 0.5) * cell, 0.02, z), THEME.border, 0.02, 0)
+  }
+
+  for (const p of pts) {
+    const x = (p.x - (minX + maxX) / 2) * cell
+    const z = (p.y - (minY + maxY) / 2) * cell
+    const isPrime = (PRIMES as readonly number[]).includes(p.n)
+    addBall(parent, x, z, p.n, {
+      color: isPrime ? THEME.gold : THEME.surface,
+      emissive: isPrime ? THEME.gold : 0x000000,
+      emissiveIntensity: isPrime ? 0.65 : 0,
+      labelColor: isPrime ? '#e6c979' : '#9492a0',
+      r: isPrime ? 0.4 : 0.3,
+      metalness: isPrime ? 0.3 : 0.1,
+      roughness: isPrime ? 0.3 : 0.6,
+    })
+    if (isPrime) addHalo(parent, x, z, THEME.gold, 0.52, 0.3)
+  }
+  // 对角引导（质数斜线聚集）
+  const d1a = new THREE.Vector3((minX - 0.5) * cell, 0.03, (minY - 0.5) * cell)
+  const d1b = new THREE.Vector3((maxX + 0.5) * cell, 0.03, (maxY + 0.5) * cell)
+  const d2a = new THREE.Vector3((minX - 0.5) * cell, 0.03, (maxY + 0.5) * cell)
+  const d2b = new THREE.Vector3((maxX + 0.5) * cell, 0.03, (minY - 0.5) * cell)
+  addBar(parent, d1a, d1b, THEME.goldDim, 0.025, 0.3)
+  addBar(parent, d2a, d2b, THEME.goldDim, 0.025, 0.3)
+}
+
+/** #13 麒麟四幻图 —— 4×4 幻阵（每行/列/对角 = 34），按位置类着色 */
+export function buildQilin(parent: THREE.Group): void {
+  const grid = [
+    [4, 9, 5, 16],
+    [14, 7, 11, 2],
+    [15, 6, 10, 3],
+    [1, 12, 8, 13],
+  ]
+  const cell = 1.3
+  const span = 3 * cell
+  addPlatform(parent, span * 0.78)
+
+  // 网格
+  for (let i = 0; i <= 4; i++) {
+    const o = (i - 2) * cell
+    addBar(parent, new THREE.Vector3(o, 0.02, -span / 2 - 0.3), new THREE.Vector3(o, 0.02, span / 2 + 0.3), THEME.border, 0.02, 0)
+    addBar(parent, new THREE.Vector3(-span / 2 - 0.3, 0.02, o), new THREE.Vector3(span / 2 + 0.3, 0.02, o), THEME.border, 0.02, 0)
+  }
+
+  const posColor: Record<string, number> = {
+    center: THEME.jade,
+    edge: THEME.gold,
+    corner: THEME.vermillion,
+  }
+  const posLabel: Record<string, string> = {
+    center: '#8fd6b6',
+    edge: '#e6c979',
+    corner: '#f2a2a2',
+  }
+
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const n = grid[row][col]
+      const x = (col - 1.5) * cell
+      const z = (row - 1.5) * cell
+      const pos = qilinPos(row, col)
+      const color = posColor[pos]
+      addBall(parent, x, z, n, {
+        color,
+        emissive: pos === 'center' ? THEME.jade : pos === 'edge' ? THEME.gold : 0x000000,
+        emissiveIntensity: pos === 'center' ? 0.6 : pos === 'edge' ? 0.35 : 0,
+        labelColor: posLabel[pos],
+        r: pos === 'center' ? 0.42 : 0.36,
+      })
+      if (pos === 'center') addHalo(parent, x, z, THEME.jade, 0.55, 0.3)
+    }
+  }
+
+  // 行 / 列 / 对角和值线（34）
+  const lineColor = THEME.goldDim
+  for (let i = 0; i < 4; i++) {
+    const z = (i - 1.5) * cell
+    addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.03, z), new THREE.Vector3(span / 2 + 0.55, 0.03, z), lineColor, 0.02, 0.2)
+    addFlatLabel(parent, '34', span / 2 + 0.62, z, { color: '#8a7535', size: 48 })
+    const x = (i - 1.5) * cell
+    addBar(parent, new THREE.Vector3(x, 0.03, -span / 2 - 0.55), new THREE.Vector3(x, 0.03, span / 2 + 0.55), lineColor, 0.02, 0.2)
+    addFlatLabel(parent, '34', x, span / 2 + 0.62, { color: '#8a7535', size: 48 })
+  }
+  // 两对角线
+  addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.03, -span / 2 - 0.55), new THREE.Vector3(span / 2 + 0.55, 0.03, span / 2 + 0.55), THEME.vermillionDim, 0.025, 0.25)
+  addBar(parent, new THREE.Vector3(-span / 2 - 0.55, 0.03, span / 2 + 0.55), new THREE.Vector3(span / 2 + 0.55, 0.03, -span / 2 - 0.55), THEME.vermillionDim, 0.025, 0.25)
+}
+
+/** #14 4×4 矩阵选蓝 —— 顺序矩阵 + 位置类着色 + 最终 3 候选 */
+export function buildMatrixBlue(parent: THREE.Group): void {
+  const grid = [
+    [1, 2, 3, 4],
+    [5, 6, 7, 8],
+    [9, 10, 11, 12],
+    [13, 14, 15, 16],
+  ]
+  const finalCandidates = [6, 10, 14]
+  const cell = 1.3
+  const span = 3 * cell
+  addPlatform(parent, span * 0.78)
+
+  for (let i = 0; i <= 4; i++) {
+    const o = (i - 2) * cell
+    addBar(parent, new THREE.Vector3(o, 0.02, -span / 2 - 0.3), new THREE.Vector3(o, 0.02, span / 2 + 0.3), THEME.border, 0.02, 0)
+    addBar(parent, new THREE.Vector3(-span / 2 - 0.3, 0.02, o), new THREE.Vector3(span / 2 + 0.3, 0.02, o), THEME.border, 0.02, 0)
+  }
+
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const n = grid[row][col]
+      const x = (col - 1.5) * cell
+      const z = (row - 1.5) * cell
+      const pos = qilinPos(row, col)
+      const isFinal = finalCandidates.includes(n)
+      let color: number = THEME.blue
+      if (pos === 'center') color = THEME.jade
+      else if (pos === 'corner') color = THEME.vermillion
+      if (isFinal) color = THEME.gold
+      addBall(parent, x, z, n, {
+        color,
+        emissive: isFinal ? THEME.gold : 0x000000,
+        emissiveIntensity: isFinal ? 0.8 : 0,
+        labelColor: isFinal ? '#e6c979' : pos === 'center' ? '#8fd6b6' : pos === 'corner' ? '#f2a2a2' : '#a8c4ec',
+        r: isFinal ? 0.46 : 0.34,
+      })
+      if (isFinal) addHalo(parent, x, z, THEME.gold, 0.6, 0.5)
+    }
+  }
+  // 最终候选光柱
+  for (const n of finalCandidates) {
+    const row = Math.floor((n - 1) / 4)
+    const col = (n - 1) % 4
+    const x = (col - 1.5) * cell
+    const z = (row - 1.5) * cell
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.05, 0.05, 1.6, 10, 1, true),
+      new THREE.MeshBasicMaterial({ color: THEME.gold, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }),
+    )
+    beam.position.set(x, 0.9, z)
+    parent.add(beam)
+  }
+}
+
+/** #15 攒九图（杨辉幻圆）—— 中心 9，4 环 + 四轴，环/轴和值恒 138 */
+export function buildYanghui(parent: THREE.Group): void {
+  const rings = YANGHUI_RINGS
+  const radii = [1.25, 2.05, 2.85, 3.65]
+  const center = 9
+  addPlatform(parent, 4.9)
+
+  // 中心球
+  addBall(parent, 0, 0, center, {
+    color: THEME.gold,
+    emissive: THEME.gold,
+    emissiveIntensity: 0.8,
+    labelColor: '#e6c979',
+    r: 0.5,
+  })
+  addHalo(parent, 0, 0, THEME.gold, 0.8, 0.5)
+
+  // 四环
+  for (let ring = 0; ring < rings.length; ring++) {
+    const r = radii[ring]
+    addGlowRing(parent, r, THEME.jadeDark, { width: 0.06, opacity: 0.5 })
+    for (let a = 0; a < 8; a++) {
+      const angle = (a / 8) * Math.PI * 2
+      const x = Math.cos(angle) * r
+      const z = Math.sin(angle) * r
+      const n = rings[ring][a]
+      const isPrime = (PRIMES as readonly number[]).includes(n)
+      addBall(parent, x, z, n, {
+        color: isPrime ? THEME.gold : THEME.jade,
+        emissive: isPrime ? THEME.gold : 0x000000,
+        emissiveIntensity: isPrime ? 0.55 : 0,
+        labelColor: isPrime ? '#e6c979' : '#8fd6b6',
+        r: 0.3,
+      })
+    }
+  }
+
+  // 四轴（直径）+ 轴名 + 和值 138
+  for (let d = 0; d < 4; d++) {
+    const angle = (d / 4) * Math.PI * 2
+    const x = Math.cos(angle)
+    const z = Math.sin(angle)
+    addBar(parent, new THREE.Vector3(-x * 4.4, 0.03, -z * 4.4), new THREE.Vector3(x * 4.4, 0.03, z * 4.4), THEME.goldDim, 0.02, 0.2)
+    // 轴线两端：轴名 + 和值（分开放置避免重叠）
+    addFlatLabel(parent, '轴138', x * 4.55, z * 4.55, { color: '#8a7535', size: 40 })
+    addFlatLabel(parent, YANGHUI_AXES[d], x * 4.55, z * 4.55 + 0.5, { color: '#5ddb92', size: 42 })
+  }
+}
+
+/** #16 九宫归位 —— 洛书九宫，33 红分 9 宫，示例 6 红分散 */
+export function buildNinePalaces(parent: THREE.Group): void {
+  const cell = 2.0
+  const ext = 1.5 * cell
+  const example = [3, 7, 14, 19, 27, 32] // 落在宫 1,2,4,5,8,9
+  addPlatform(parent, 4.6)
+
+  // 九宫框（4 条竖 + 4 条横，围出 3×3）
+  for (let i = 0; i <= 3; i++) {
+    const o = (i - 1.5) * cell
+    addBar(parent, new THREE.Vector3(o, 0.03, -ext), new THREE.Vector3(o, 0.03, ext), THEME.border, 0.03, 0)
+    addBar(parent, new THREE.Vector3(-ext, 0.03, o), new THREE.Vector3(ext, 0.03, o), THEME.border, 0.03, 0)
+  }
+
+  for (const slot of LUOSHU_GRID) {
+    const palace = slot.palace
+    const def = NINE_PALACES[palace - 1]
+    const cx = (slot.col - 1) * cell
+    const cz = (slot.row - 1) * cell
+    const nums: number[] = []
+    for (let n = def.from; n <= def.to; n++) nums.push(n)
+
+    // 宫位名（宫格上方，小字）
+    addFlatLabel(parent, `${def.name}`, cx, cz - cell * 0.4, { color: '#7f8aa0', size: 40 })
+
+    // 宫内号码（排成小行）
+    const nCount = nums.length
+    for (let i = 0; i < nCount; i++) {
+      const n = nums[i]
+      const x = cx + (i - (nCount - 1) / 2) * 0.44
+      const z = cz + 0.12
+      const hit = example.includes(n)
+      addBall(parent, x, z, n, {
+        color: hit ? THEME.gold : THEME.jade,
+        emissive: hit ? THEME.gold : 0x000000,
+        emissiveIntensity: hit ? 0.75 : 0,
+        labelColor: hit ? '#e6c979' : '#8fd6b6',
+        r: hit ? 0.24 : 0.2,
+        labelScale: 0.3,
+      })
+      if (hit) addHalo(parent, x, z, THEME.gold, 0.3, 0.5)
+    }
+  }
+}
+
+/** #17 四种幻圆图 —— 中心 1/17/33/9 四张幻圆，示例对位码高亮 */
+export function buildFourCircles(parent: THREE.Group): void {
+  // 四个子图（中心，对位和值）
+  const circles: { center: number; pairSum: number; rings: number[][]; note?: string }[] = [
+    {
+      center: 1,
+      pairSum: 35,
+      rings: [
+        [2, 3, 4, 5, 33, 32, 31, 30],
+        [6, 7, 8, 9, 29, 28, 27, 26],
+        [10, 11, 12, 13, 25, 24, 23, 22],
+        [14, 15, 16, 17, 21, 20, 19, 18],
+      ],
+    },
+    {
+      center: 17,
+      pairSum: 34,
+      rings: [
+        [1, 2, 3, 4, 33, 32, 31, 30],
+        [5, 6, 7, 8, 29, 28, 27, 26],
+        [9, 10, 11, 12, 25, 24, 23, 22],
+        [13, 14, 15, 16, 21, 20, 19, 18],
+      ],
+    },
+    {
+      center: 33,
+      pairSum: 34,
+      rings: [
+        [2, 3, 4, 5, 32, 31, 30, 29],
+        [6, 7, 8, 9, 28, 27, 26, 25],
+        [10, 11, 12, 13, 24, 23, 22, 21],
+        [14, 15, 16, 1, 20, 19, 18, 17],
+      ],
+      note: '1、17 为余数特例',
+    },
+    {
+      center: 9,
+      pairSum: 138,
+      rings: YANGHUI_RINGS,
+      note: '攒九图 · 环/轴 138',
+    },
+  ]
+
+  addPlatform(parent, 6.6)
+  const spacing = 6.4
+  const radii = [0.7, 1.15, 1.6, 2.05]
+
+  for (let c = 0; c < circles.length; c++) {
+    const spec = circles[c]
+    const ox = (c % 2 === 0 ? -1 : 1) * (spacing / 2)
+    const oz = (c < 2 ? -1 : 1) * (spacing / 2)
+
+    const sub = new THREE.Group()
+    sub.position.set(ox, 0, oz)
+    parent.add(sub)
+
+    // 中心
+    addBall(sub, 0, 0, spec.center, {
+      color: THEME.gold,
+      emissive: THEME.gold,
+      emissiveIntensity: 0.8,
+      labelColor: '#e6c979',
+      r: 0.38,
+    })
+    addHalo(sub, 0, 0, THEME.gold, 0.62, 0.45)
+
+    // 环
+    for (let ring = 0; ring < spec.rings.length; ring++) {
+      const r = radii[ring]
+      addGlowRing(sub, r, THEME.jadeDark, { width: 0.04, opacity: 0.4 })
+      for (let a = 0; a < 8; a++) {
+        const angle = (a / 8) * Math.PI * 2
+        const x = Math.cos(angle) * r
+        const z = Math.sin(angle) * r
+        const n = spec.rings[ring][a]
+        const isPrime = (PRIMES as readonly number[]).includes(n)
+        addBall(sub, x, z, n, {
+          color: isPrime ? THEME.gold : THEME.jade,
+          emissive: isPrime ? THEME.gold : 0x000000,
+          emissiveIntensity: isPrime ? 0.45 : 0,
+          labelColor: isPrime ? '#e6c979' : '#8fd6b6',
+          r: 0.2,
+          labelScale: 0.32,
+        })
+      }
+    }
+
+    // 示例对位线：环1 位置0 与其对位（位置4），两端球染朱砂
+    const exR = radii[1]
+    const a1 = 0
+    const a2 = 4
+    const p1 = new THREE.Vector3(Math.cos((a1 / 8) * Math.PI * 2) * exR, 0.05, Math.sin((a1 / 8) * Math.PI * 2) * exR)
+    const p2 = new THREE.Vector3(Math.cos((a2 / 8) * Math.PI * 2) * exR, 0.05, Math.sin((a2 / 8) * Math.PI * 2) * exR)
+    addBar(sub, p1, p2, THEME.vermillion, 0.028, 0.55)
+    const n1 = spec.rings[1][a1]
+    const n2 = spec.rings[1][a2]
+    // 高亮对位两端
+    addBall(sub, p1.x, p1.z, n1, { color: THEME.vermillion, emissive: THEME.vermillion, emissiveIntensity: 0.7, labelColor: '#f2a2a2', r: 0.26, labelScale: 0.36 })
+    addBall(sub, p2.x, p2.z, n2, { color: THEME.vermillion, emissive: THEME.vermillion, emissiveIntensity: 0.7, labelColor: '#f2a2a2', r: 0.26, labelScale: 0.36 })
+
+    // 标题（子圆上方）
+    addFlatLabel(sub, `中心 ${spec.center}`, 0, -radii[3] - 0.6, { color: '#e8e6e3', size: 52 })
+    addFlatLabel(sub, `对位和 ${spec.pairSum}${spec.note ? ' · ' + spec.note : ''}`, 0, -radii[3] - 1.2, { color: '#9492a0', size: 38 })
+  }
+}
