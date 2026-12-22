@@ -68,9 +68,9 @@
   transform: translateY(0) scale(0.97);
 }
 
-/* 键盘焦点可见（多数按钮原本 outline:none，这里统一补上） */
+/* 键盘焦点可见（多数按钮原本 outline:none，这里统一补上，!important 确保压过 scoped outline:none） */
 [data-lg]:focus-visible {
-  outline: 2px solid var(--jade, #2d8a5e);
+  outline: 2px solid var(--jade, #2d8a5e) !important;
   outline-offset: 2px;
 }
 

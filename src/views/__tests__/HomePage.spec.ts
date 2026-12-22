@@ -4,6 +4,7 @@ import { nextTick } from 'vue'
 import HomePage from '../HomePage.vue'
 import WuxingNumberGrid from '@/components/WuxingNumberGrid.vue'
 import BackZoneGrid from '@/components/BackZoneGrid.vue'
+import { liquidGlass } from '@/directives/liquidGlass'
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -39,7 +40,7 @@ const stubs = {
 }
 
 function mountHomePage() {
-  return mount(HomePage, { global: { stubs } })
+  return mount(HomePage, { global: { stubs, directives: { lg: liquidGlass } } })
 }
 
 /** 桌面参数区第一个 NoteCounter 是「红佛女」，其第 2 个按钮为 + */
@@ -119,5 +120,15 @@ describe('HomePage 生成结果弹框（ResultPage）', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('HomePage 液态玻璃按钮', () => {
+  it('核心按钮挂载 v-lg', () => {
+    const w = mountHomePage()
+    expect(w.find('.generate-btn').attributes('data-lg')).toBe('')
+    expect(w.findAll('.mode-selector-btn').length).toBeGreaterThan(0)
+    expect(w.findAll('.mode-selector-btn')[0].attributes('data-lg')).toBe('')
+    expect(w.findAll('.rule-icon')[0].attributes('data-lg')).toBe('')
   })
 })

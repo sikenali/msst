@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+// 位于 src 之外：读取文件内容需要 node 内置模块，若放在 src/** 会被
+// DOM 应用 tsconfig（vue-tsc --noEmit）检查，引入 node 类型会污染全局
+// setTimeout 等 DOM 全局的类型。故放在仓库根 tests/。
 const here = dirname(fileURLToPath(import.meta.url))
-const css = readFileSync(resolve(here, '../liquid-glass.css'), 'utf-8')
+const css = readFileSync(resolve(here, '../src/assets/styles/liquid-glass.css'), 'utf-8')
 
 describe('liquid-glass.css 契约', () => {
   it('跟手光斑 ::after 存在且 pointer-events:none（不遮点击/tooltip）', () => {

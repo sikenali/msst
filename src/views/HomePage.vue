@@ -470,6 +470,7 @@ function getTabContent(index: number) {
       <button
         v-for="(tab, index) in mobileTabs"
         :key="index"
+        v-lg
         class="mobile-tab-btn"
         :class="{ active: mobileTabActive === index }"
         :style="{ color: mobileTabActive === index ? tab.color : undefined }"
@@ -532,19 +533,19 @@ function getTabContent(index: number) {
               <div class="mode-row">
                 <div class="mode-item">
                   <span class="mode-item__label">单式</span>
-                  <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'single' }" @click="mode = 'single'">
+                  <button v-lg class="mode-selector-btn theme-btn" :class="{ active: mode === 'single' }" @click="mode = 'single'">
                     <span class="die die--1">⚀</span>
                   </button>
                 </div>
                 <div class="mode-item">
                   <span class="mode-item__label">复式</span>
-                  <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'multiple' }" @click="mode = 'multiple'">
+                  <button v-lg class="mode-selector-btn theme-btn" :class="{ active: mode === 'multiple' }" @click="mode = 'multiple'">
                     <span class="die die--2">⚁</span>
                   </button>
                 </div>
                 <div class="mode-item">
                   <span class="mode-item__label">胆拖</span>
-                  <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'dantuo' }" @click="mode = 'dantuo'">
+                  <button v-lg class="mode-selector-btn theme-btn" :class="{ active: mode === 'dantuo' }" @click="mode = 'dantuo'">
                     <span class="die die--3">⚂</span>
                   </button>
                 </div>
@@ -559,6 +560,7 @@ function getTabContent(index: number) {
             <BaguaDiagram :theme="lotteryType" :spinning="isSpinning" :notes="notes" />
             <div class="generate-btn-wrapper">
               <button 
+                v-lg
                 class="generate-btn theme-btn" 
                 :style="{ background: buttonGradient }" 
                 @click="handleGenerate"
@@ -580,7 +582,7 @@ function getTabContent(index: number) {
       <div class="mobile-modal-content" @click.stop>
         <div class="mobile-modal-header">
           <span class="mobile-modal-title" :style="{ color: mobileTabs[mobileModalIndex].color }">{{ mobileTabs[mobileModalIndex].label }}</span>
-          <button class="mobile-modal-close" @click="closeMobileModal">✕</button>
+          <button v-lg class="mobile-modal-close" @click="closeMobileModal">✕</button>
         </div>
         <div class="mobile-modal-body" :class="getTabContent(mobileModalIndex)">
           <!-- 红佛女 (wuxing) -->
@@ -625,19 +627,19 @@ function getTabContent(index: number) {
             <div class="mode-row">
               <div class="mode-item">
                 <span class="mode-item__label">单式</span>
-                <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'single' }" @click="() => { mode = 'single'; closeMobileModal(); }">
+                <button v-lg class="mode-selector-btn theme-btn" :class="{ active: mode === 'single' }" @click="() => { mode = 'single'; closeMobileModal(); }">
                   <span class="die die--1">⚀</span>
                 </button>
               </div>
               <div class="mode-item">
                 <span class="mode-item__label">复式</span>
-                <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'multiple' }" @click="() => { mode = 'multiple'; closeMobileModal(); }">
+                <button v-lg class="mode-selector-btn theme-btn" :class="{ active: mode === 'multiple' }" @click="() => { mode = 'multiple'; closeMobileModal(); }">
                   <span class="die die--2">⚁</span>
                 </button>
               </div>
               <div class="mode-item">
                 <span class="mode-item__label">胆拖</span>
-                <button class="mode-selector-btn theme-btn" :class="{ active: mode === 'dantuo' }" @click="() => { mode = 'dantuo'; closeMobileModal(); }">
+                <button v-lg class="mode-selector-btn theme-btn" :class="{ active: mode === 'dantuo' }" @click="() => { mode = 'dantuo'; closeMobileModal(); }">
                   <span class="die die--3">⚂</span>
                 </button>
               </div>
@@ -693,27 +695,27 @@ function getTabContent(index: number) {
     <div class="rule-entry-section">
       <div class="rule-icon-row">
         <!-- 历史趋势 -->
-        <button class="rule-icon" @click="showTrendPanel = true">
+        <button v-lg class="rule-icon" @click="showTrendPanel = true">
           <span class="rule-icon-emoji" style="color:#3B82F6">
             <RiHistoryLine class="rule-icon-svg" />
           </span>
           <span class="rule-icon-label">历史趋势</span>
         </button>
         <!-- 每日一荐 -->
-        <button class="rule-icon" @click="showDailyRecommend = true">
+        <button v-lg class="rule-icon" @click="showDailyRecommend = true">
           <span class="rule-icon-emoji" style="color:#F59E0B">
             <RiStarLine class="rule-icon-svg" />
           </span>
           <span class="rule-icon-label">每日一荐</span>
         </button>
         <!-- 图阵秘术（3D 图阵） -->
-        <button class="rule-icon" @click="openDiagrams">
+        <button v-lg class="rule-icon" @click="openDiagrams">
           <span class="rule-icon-emoji" style="color:#8B5CF6">
             <RiGridFill class="rule-icon-svg" />
           </span>
           <span class="rule-icon-label">图阵秘术</span>
         </button>
-        <button v-for="r in rulesIcons" :key="r.type" class="rule-icon" @click="handleOpenModal(r.type)">
+        <button v-for="r in rulesIcons" :key="r.type" v-lg class="rule-icon" @click="handleOpenModal(r.type)">
           <span class="rule-icon-emoji" :style="{ color: r.color }">
             <component :is="r.icon" class="rule-icon-svg" />
           </span>
@@ -1083,19 +1085,17 @@ function getTabContent(index: number) {
   padding: 8px 4px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: all 0.2s ease;
 }
 .mode-selector-btn:hover {
   background: rgba(255, 255, 255, 0.6);
-  transform: scale(1.04);
 }
 .mode-selector-btn.active {
   border: 1px solid transparent;
@@ -1130,21 +1130,19 @@ function getTabContent(index: number) {
   padding: 8px 4px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.35);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: all 0.2s ease;
   color: #92400E;
   font-family: 'SourceHanSans-Medium';
 }
 .rule-icon:hover {
   background: rgba(255, 255, 255, 0.6);
-  transform: scale(1.04);
 }
 .rule-icon-emoji {
   display: flex;
@@ -1191,12 +1189,7 @@ function getTabContent(index: number) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s, box-shadow 0.15s;
   cursor: pointer;
-}
-
-.generate-btn:active {
-  transform: scale(0.95);
 }
 
 .generate-icon {
@@ -1247,16 +1240,15 @@ function getTabContent(index: number) {
   padding: 8px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.4);
   cursor: pointer;
-  transition: all 0.2s;
   flex: 1;
 }
 
 .rule-icon:hover {
   background: rgba(255, 255, 255, 0.5);
-  transform: scale(1.05);
 }
 
 .rule-icon-emoji {
