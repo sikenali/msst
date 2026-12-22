@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 
 // 使用环境变量配置 API 基础 URL，生产环境可配置实际后端地址
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
@@ -22,7 +22,10 @@ export interface DLTHistoryEntry {
 
 export const ssqHistoryData = ref<SSQHistoryEntry[]>([])
 export const dltHistoryData = ref<DLTHistoryEntry[]>([])
-export const isLoading = ref(false)
+// 按彩种分别跟踪加载态：ssq 与 dlt 可并发请求，互不阻塞
+export const ssqLoading = ref(false)
+export const dltLoading = ref(false)
+export const isLoading = computed(() => ssqLoading.value || dltLoading.value)
 export const lastUpdated = ref<string>('')
 export const dltLastUpdated = ref<string>('')
 
@@ -75,8 +78,10 @@ async function fetchWithTimeout(url: string, timeout: number): Promise<Response>
 }
 
 export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<void> {
-  if (isLoading.value) return
-  isLoading.value = true
+  // 按类型独立守卫：仅阻止同类型的重复并发，ssq 与 dlt 可并行
+  const loading = type === 'ssq' ? ssqLoading : dltLoading
+  if (loading.value) return
+  loading.value = true
   
   try {
     const url = type === 'ssq' ? SSQ_API_URL : DLT_API_URL
@@ -96,7 +101,7 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
         const updatedStr = new Date(timestamp).toLocaleString('zh-CN')
         if (type === 'ssq') lastUpdated.value = updatedStr
         else dltLastUpdated.value = updatedStr
-        isLoading.value = false
+        loading.value = false
         return
       }
     } else {
@@ -127,7 +132,7 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
   } catch (err) {
     console.error(`Failed to fetch ${type} history data:`, err)
   } finally {
-    isLoading.value = false
+    loading.value = false
   }
 }
 
@@ -153,6 +158,9 @@ export function useHistoryData() {
   onMounted(() => {
     loadCachedData()
     setupAutoUpdate()
+    // 挂载即取数：ssq 与 dlt 并行，打开面板即有数据，无需切换
+    fetchHistoryData('ssq')
+    fetchHistoryData('dlt')
   })
   
   onUnmounted(() => {
