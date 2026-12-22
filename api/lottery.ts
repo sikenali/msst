@@ -17,7 +17,10 @@ const REQUEST_TIMEOUT = 15000;
  */
 export const METHOD_MIN_PERIODS = 40;
 
-/** 把 cwl 的 7 位期号（2026146）归一为 500.com 的 5 位展示期号（26146），保持下游展示不变。 */
+/**
+ * 把 cwl 的 7 位期号（2026146）归一为 500.com 的 5 位展示期号（26146），保持下游展示不变。
+ * 仅用于 cwl 的 7 位期号（`code.slice(-5)` 有意取后 5 位）；6 位输入会丢前导位，当前无调用方。
+ */
 export function normalizeIssue(code: string): string {
   return code.length > 5 ? code.slice(-5) : code;
 }
@@ -151,7 +154,9 @@ export function parseSSQJson(data: any): LotteryEntry[] {
   try {
     const arr = Array.isArray(data) ? data : (data && Array.isArray(data.result) ? data.result : []);
     if (!arr.length) return [];
-    return arr.map((item: any) => {
+    return arr
+      .filter((item: any) => item && typeof item === 'object')
+      .map((item: any) => {
       const redStr = item.red || '';
       const red = redStr.split(',').map((n: string) => parseInt(n, 10)).filter((n: number) => !isNaN(n) && n >= 1 && n <= 33);
       const blue = parseInt(item.blue || '0', 10);
@@ -177,9 +182,9 @@ function parseDLTJson(data: any): LotteryEntry[] {
   }
 }
 
-function fetchFallbackSSQ(): Promise<LotteryEntry[]> {
+export function fetchFallbackSSQ(): Promise<LotteryEntry[]> {
   return axios.get(ALTERNATE_SSQ_URL, {
-    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json' },
+    headers: { 'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json', 'Referer': 'https://www.cwl.gov.cn/' },
     timeout: 10000
   }).then(res => parseSSQJson(res.data));
 }

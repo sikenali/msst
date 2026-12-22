@@ -16,7 +16,7 @@ const CWL_SSQ_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/kjxx/fi
 /** 方法面板推导所需的最小历史期数（方法 9「九步组号法」需 ≥40 期冷热温口径）。 */
 const METHOD_MIN_PERIODS = 40;
 
-/** 把 cwl 的 7 位期号（2026146）归一为 500.com 的 5 位展示期号（26146），保持下游展示不变。 */
+/** 把 cwl 的 7 位期号（2026146）归一为 500.com 的 5 位展示期号（26146），保持下游展示不变。仅用于 cwl 7 位期号（slice(-5) 有意取后 5 位）。 */
 function normalizeIssue(code) {
   return code.length > 5 ? code.slice(-5) : code;
 }
@@ -72,7 +72,9 @@ function parseSSQJson(data) {
   try {
     const arr = Array.isArray(data) ? data : (data && Array.isArray(data.result) ? data.result : []);
     if (!arr.length) return [];
-    return arr.map((item) => {
+    return arr
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => {
       const redStr = item.red || '';
       const red = redStr.split(',').map((n) => parseInt(n, 10)).filter((n) => !isNaN(n) && n >= 1 && n <= 33);
       const blue = parseInt(item.blue || '0', 10);

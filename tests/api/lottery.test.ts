@@ -1,11 +1,17 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import axios from 'axios'
 import {
   METHOD_MIN_PERIODS,
   normalizeIssue,
   needsSupplement,
   selectBestData,
   parseSSQJson,
+  fetchFallbackSSQ,
 } from '../../api/lottery'
+
+vi.mock('axios', () => ({
+  default: { get: vi.fn() },
+}))
 
 interface Entry {
   issue: string
@@ -16,6 +22,10 @@ interface Entry {
 const draw = (issue: string): Entry => ({ issue, red: [1, 2, 3, 4, 5, 6], blue: 7 })
 
 describe('method-panel data layer (cwl supplement)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
   it('sets the method history floor at 40 periods (method 9 needs >=40)', () => {
     expect(METHOD_MIN_PERIODS).toBe(40)
   })
@@ -47,6 +57,17 @@ describe('method-panel data layer (cwl supplement)', () => {
     expect(selectBestData(primary, [draw('2026146')])).toBe(primary)
   })
 
+  it('uses cwl when the primary source is completely empty (key supplement path)', () => {
+    const cwl = [draw('2026146'), draw('2026145')]
+    expect(selectBestData([], cwl)).toBe(cwl)
+  })
+
+  it('keeps the primary source on a tie (nominal primary wins)', () => {
+    const primary = [draw('26146'), draw('26145')]
+    const cwl = [draw('2026146'), draw('2026145')]
+    expect(selectBestData(primary, cwl)).toBe(primary)
+  })
+
   it('unwraps the cwl {result} wrapper and normalizes issue codes in SSQ JSON', () => {
     const out = parseSSQJson({
       result: [{ code: '2026146', red: '1,2,3,4,5,6', blue: '7' }],
@@ -54,9 +75,36 @@ describe('method-panel data layer (cwl supplement)', () => {
     expect(out).toEqual([{ issue: '26146', red: [1, 2, 3, 4, 5, 6], blue: 7 }])
   })
 
+  it('accepts a bare JSON array (cwl shape without the {result} wrapper)', () => {
+    const out = parseSSQJson([{ code: '2026146', red: '1,2,3,4,5,6', blue: '7' }])
+    expect(out).toEqual([{ issue: '26146', red: [1, 2, 3, 4, 5, 6], blue: 7 }])
+  })
+
+  it('returns [] for an empty {result} wrapper', () => {
+    expect(parseSSQJson({ result: [] })).toEqual([])
+  })
+
   it('rejects malformed SSQ JSON entries (not 6 reds / bad blue)', () => {
     expect(
       parseSSQJson({ result: [{ code: '2026146', red: '1,2,3', blue: '7' }] }),
     ).toEqual([])
+  })
+
+  it('skips null/非对象 items instead of dropping the whole cwl batch', () => {
+    const out = parseSSQJson({
+      result: [null, { code: '2026146', red: '1,2,3,4,5,6', blue: '7' }, 42],
+    })
+    expect(out).toEqual([{ issue: '26146', red: [1, 2, 3, 4, 5, 6], blue: 7 }])
+  })
+
+  it('sends the Referer header when falling back to cwl (production parity with server.js)', async () => {
+    ;(axios.get as any).mockResolvedValue({ data: { result: [] } })
+    await fetchFallbackSSQ()
+    expect(axios.get).toHaveBeenCalledWith(
+      expect.stringContaining('findDrawNotice'),
+      expect.objectContaining({
+        headers: expect.objectContaining({ Referer: 'https://www.cwl.gov.cn/' }),
+      }),
+    )
   })
 })
