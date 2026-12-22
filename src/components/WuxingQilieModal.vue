@@ -54,7 +54,7 @@ watch(() => props.lotteryType, (newType) => {
       <div class="wq-content" :class="{ 'wq-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="wq-header">
           <h3 class="wq-title">五行七列</h3>
-          <button class="wq-close" @click="handleClose">
+          <button v-lg class="wq-close" @click="handleClose">
             <RiCloseLine class="wq-close-icon" />
           </button>
         </div>
@@ -116,7 +116,7 @@ watch(() => props.lotteryType, (newType) => {
             <div class="wq-control-group">
               <label class="wq-control-label">
                 <span class="wq-control-name">断行</span>
-                <label class="wq-toggle">
+                <label v-lg.spotless class="wq-toggle">
                   <input type="checkbox" :checked="brokenRowEnabled" @change="handleToggleRow">
                   <span class="wq-toggle-slider"></span>
                 </label>
@@ -126,7 +126,7 @@ watch(() => props.lotteryType, (newType) => {
             <div class="wq-control-group">
               <label class="wq-control-label">
                 <span class="wq-control-name">断列</span>
-                <label class="wq-toggle">
+                <label v-lg.spotless class="wq-toggle">
                   <input type="checkbox" :checked="brokenColumnEnabled" @change="handleToggleColumn">
                   <span class="wq-toggle-slider"></span>
                 </label>
@@ -136,8 +136,8 @@ watch(() => props.lotteryType, (newType) => {
           </div>
 
           <div class="wq-actions">
-            <button class="wq-btn wq-btn--cancel" @click="handleClose">取消</button>
-            <button class="wq-btn wq-btn--apply" @click="handleApply">应用</button>
+            <button v-lg class="wq-btn wq-btn--cancel" @click="handleClose">取消</button>
+            <button v-lg class="wq-btn wq-btn--apply" @click="handleApply">应用</button>
           </div>
         </div>
       </div>

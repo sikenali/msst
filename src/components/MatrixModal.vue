@@ -55,7 +55,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
       <div class="mm-content" :class="{ 'mm-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="mm-header">
           <h3 class="mm-title">矩阵缩水</h3>
-          <button class="mm-close" @click="handleClose"><RiCloseLine class="mm-close-icon" /></button>
+          <button v-lg class="mm-close" @click="handleClose"><RiCloseLine class="mm-close-icon" /></button>
         </div>
         <div class="mm-divider"></div>
         <div class="mm-body">
@@ -77,8 +77,8 @@ watch(() => props.visible, (v) => { if (v) initRules() })
           </div>
         </div>
         <div class="mm-actions">
-          <button class="mm-btn mm-btn--cancel" @click="handleClose">取消</button>
-          <button class="mm-btn mm-btn--apply" @click="handleApply">应用</button>
+          <button v-lg class="mm-btn mm-btn--cancel" @click="handleClose">取消</button>
+          <button v-lg class="mm-btn mm-btn--apply" @click="handleApply">应用</button>
         </div>
       </div>
     </div>

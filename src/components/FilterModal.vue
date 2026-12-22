@@ -69,15 +69,15 @@ watch(() => props.visible, (v) => { if (v) initRules() })
       <div class="fm-content" :class="{ 'fm-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="fm-header">
           <h3 class="fm-title">组合过滤</h3>
-          <button class="fm-close" @click="handleClose"><RiCloseLine class="fm-close-icon" /></button>
+          <button v-lg class="fm-close" @click="handleClose"><RiCloseLine class="fm-close-icon" /></button>
         </div>
         <div class="fm-divider"></div>
         <div class="fm-body">
           <div class="fm-rules-header">
             <span class="fm-rules-count">已选 {{ enabledCount }}/{{ filteredRules.length }}</span>
             <div class="fm-header-actions">
-              <button class="fm-toggle-all" @click="toggleAll(true)">全部开启</button>
-              <button class="fm-toggle-all" @click="toggleAll(false)">全部关闭</button>
+              <button v-lg class="fm-toggle-all" @click="toggleAll(true)">全部开启</button>
+              <button v-lg class="fm-toggle-all" @click="toggleAll(false)">全部关闭</button>
             </div>
           </div>
           <div class="fm-rules-list">
@@ -86,7 +86,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
                 <span class="fm-rule-name">{{ rule.name }}</span>
                 <span class="fm-rule-desc">{{ rule.description }}</span>
               </div>
-              <label class="fm-toggle">
+              <label v-lg.spotless class="fm-toggle">
                 <input type="checkbox" :checked="enabledRules[rule.name]" @change="toggleRule(rule.name)">
                 <span class="fm-toggle-slider"></span>
               </label>
@@ -94,8 +94,8 @@ watch(() => props.visible, (v) => { if (v) initRules() })
           </div>
         </div>
         <div class="fm-actions">
-          <button class="fm-btn fm-btn--cancel" @click="handleClose">取消</button>
-          <button class="fm-btn fm-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
+          <button v-lg class="fm-btn fm-btn--cancel" @click="handleClose">取消</button>
+          <button v-lg class="fm-btn fm-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
         </div>
       </div>
     </div>

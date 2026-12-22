@@ -74,6 +74,12 @@
   outline-offset: 2px;
 }
 
+/* label 包裹开关时焦点在内层 input 上：用 focus-within 显示开关焦点环 */
+[data-lg]:focus-within {
+  outline: 2px solid var(--jade, #2d8a5e) !important;
+  outline-offset: 2px;
+}
+
 /* disabled 置灰 */
 [data-lg]:disabled {
   opacity: 0.55;

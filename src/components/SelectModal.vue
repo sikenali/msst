@@ -71,15 +71,15 @@ watch(() => props.visible, (v) => { if (v) initRules() })
       <div class="sm-content" :class="{ 'sm-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="sm-header">
           <h3 class="sm-title">选号方法</h3>
-          <button class="sm-close" @click="handleClose"><RiCloseLine class="sm-close-icon" /></button>
+          <button v-lg class="sm-close" @click="handleClose"><RiCloseLine class="sm-close-icon" /></button>
         </div>
         <div class="sm-divider"></div>
         <div class="sm-body">
           <div class="sm-rules-header">
             <span class="sm-rules-count">已选 {{ enabledCount }}/{{ filteredRules.length }}</span>
             <div class="sm-header-actions">
-              <button class="sm-toggle-all" @click="toggleAll(true)">全部开启</button>
-              <button class="sm-toggle-all" @click="toggleAll(false)">全部关闭</button>
+              <button v-lg class="sm-toggle-all" @click="toggleAll(true)">全部开启</button>
+              <button v-lg class="sm-toggle-all" @click="toggleAll(false)">全部关闭</button>
             </div>
           </div>
           <div class="sm-rules-list">
@@ -91,7 +91,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
                   <span class="sm-rule-desc">{{ rule.description }}</span>
                 </div>
               </div>
-              <label class="sm-toggle">
+              <label v-lg.spotless class="sm-toggle">
                 <input type="checkbox" :checked="enabledRules[rule.name]" @change="toggleRule(rule.name)">
                 <span class="sm-toggle-slider"></span>
               </label>
@@ -105,8 +105,8 @@ watch(() => props.visible, (v) => { if (v) initRules() })
           </Transition>
         </div>
         <div class="sm-actions">
-          <button class="sm-btn sm-btn--cancel" @click="handleClose">取消</button>
-          <button class="sm-btn sm-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
+          <button v-lg class="sm-btn sm-btn--cancel" @click="handleClose">取消</button>
+          <button v-lg class="sm-btn sm-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
         </div>
       </div>
     </div>

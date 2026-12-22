@@ -115,16 +115,16 @@ watch(() => props.lotteryType, (t) => {
       <div class="km-content" :class="{ 'km-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="km-header">
           <h3 class="km-title">杀号规则</h3>
-          <button class="km-close" @click="handleClose">
+          <button v-lg class="km-close" @click="handleClose">
             <RiCloseLine class="km-close-icon" />
           </button>
         </div>
         <div class="km-divider"></div>
 
         <div class="km-tabs">
-          <button class="km-tab" :class="{ active: currentTab === 'regular' }"
+          <button v-lg.before class="km-tab" :class="{ active: currentTab === 'regular' }"
             @click="currentTab = 'regular'">常规杀号 ({{ regularRules.length }})</button>
-          <button class="km-tab" :class="{ active: currentTab === 'wuxing' }"
+          <button v-lg.before class="km-tab" :class="{ active: currentTab === 'wuxing' }"
             @click="currentTab = 'wuxing'">五行七列</button>
         </div>
 
@@ -151,9 +151,9 @@ watch(() => props.lotteryType, (t) => {
             <div class="km-rules-header">
               <span class="km-rules-count">已选 {{ enabledCount }}/{{ regularRules.length }}</span>
               <div class="km-header-actions">
-                <button class="km-toggle-all" @click="toggleAll(true)">全部开启</button>
-                <button class="km-toggle-all" @click="toggleAll(false)">全部关闭</button>
-                <button class="km-toggle-all km-reset" @click="resetDefaults">恢复默认</button>
+                <button v-lg class="km-toggle-all" @click="toggleAll(true)">全部开启</button>
+                <button v-lg class="km-toggle-all" @click="toggleAll(false)">全部关闭</button>
+                <button v-lg class="km-toggle-all km-reset" @click="resetDefaults">恢复默认</button>
               </div>
             </div>
             <div class="km-rules-list">
@@ -162,7 +162,7 @@ watch(() => props.lotteryType, (t) => {
                   <span class="km-rule-name">{{ rule.name }}</span>
                   <span class="km-rule-desc">{{ rule.description }}</span>
                 </div>
-                <label class="km-toggle">
+                <label v-lg.spotless class="km-toggle">
                   <input type="checkbox" :checked="enabledRules[rule.name]" @change="toggleRule(rule.name)">
                   <span class="km-toggle-slider"></span>
                 </label>
@@ -189,7 +189,7 @@ watch(() => props.lotteryType, (t) => {
               <div class="km-control-group">
                 <label class="km-control-label">
                   <span class="km-control-name">断行</span>
-                  <label class="km-toggle">
+                  <label v-lg.spotless class="km-toggle">
                     <input type="checkbox" :checked="brokenRowEnabled" @change="brokenRowEnabled = !brokenRowEnabled">
                     <span class="km-toggle-slider"></span>
                   </label>
@@ -199,7 +199,7 @@ watch(() => props.lotteryType, (t) => {
               <div class="km-control-group">
                 <label class="km-control-label">
                   <span class="km-control-name">断列</span>
-                  <label class="km-toggle">
+                  <label v-lg.spotless class="km-toggle">
                     <input type="checkbox" :checked="brokenColumnEnabled" @change="brokenColumnEnabled = !brokenColumnEnabled">
                     <span class="km-toggle-slider"></span>
                   </label>
@@ -211,8 +211,8 @@ watch(() => props.lotteryType, (t) => {
         </div>
 
         <div class="km-actions">
-          <button class="km-btn km-btn--cancel" @click="handleClose">取消</button>
-          <button class="km-btn km-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
+          <button v-lg class="km-btn km-btn--cancel" @click="handleClose">取消</button>
+          <button v-lg class="km-btn km-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
         </div>
       </div>
     </div>

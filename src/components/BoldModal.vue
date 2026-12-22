@@ -69,15 +69,15 @@ watch(() => props.visible, (v) => { if (v) initRules() })
       <div class="bm-content" :class="{ 'bm-dlt': lotteryType === 'dlt' }" @click.stop>
         <div class="bm-header">
           <h3 class="bm-title">定胆方法</h3>
-          <button class="bm-close" @click="handleClose"><RiCloseLine class="bm-close-icon" /></button>
+          <button v-lg class="bm-close" @click="handleClose"><RiCloseLine class="bm-close-icon" /></button>
         </div>
         <div class="bm-divider"></div>
         <div class="bm-body">
           <div class="bm-rules-header">
             <span class="bm-rules-count">已选 {{ enabledCount }}/{{ filteredRules.length }}</span>
             <div class="bm-header-actions">
-              <button class="bm-toggle-all" @click="toggleAll(true)">全部开启</button>
-              <button class="bm-toggle-all" @click="toggleAll(false)">全部关闭</button>
+              <button v-lg class="bm-toggle-all" @click="toggleAll(true)">全部开启</button>
+              <button v-lg class="bm-toggle-all" @click="toggleAll(false)">全部关闭</button>
             </div>
           </div>
           <div class="bm-rules-list">
@@ -86,7 +86,7 @@ watch(() => props.visible, (v) => { if (v) initRules() })
                 <span class="bm-rule-name">{{ rule.name }}</span>
                 <span class="bm-rule-desc">{{ rule.description }}</span>
               </div>
-              <label class="bm-toggle">
+              <label v-lg.spotless class="bm-toggle">
                 <input type="checkbox" :checked="enabledRules[rule.name]" @change="toggleRule(rule.name)">
                 <span class="bm-toggle-slider"></span>
               </label>
@@ -94,8 +94,8 @@ watch(() => props.visible, (v) => { if (v) initRules() })
           </div>
         </div>
         <div class="bm-actions">
-          <button class="bm-btn bm-btn--cancel" @click="handleClose">取消</button>
-          <button class="bm-btn bm-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
+          <button v-lg class="bm-btn bm-btn--cancel" @click="handleClose">取消</button>
+          <button v-lg class="bm-btn bm-btn--apply" @click="handleApply">应用 ({{ enabledCount }})</button>
         </div>
       </div>
     </div>
