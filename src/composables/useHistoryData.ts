@@ -125,7 +125,12 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
 
     if (result.success && result.data && result.data.length > 0) {
       const now = Date.now()
-      localStorage.setItem(cacheKey, JSON.stringify({ data: result.data, timestamp: now }))
+      // 隐私模式/存储受限时 setItem 会抛错：不能因此中断内存赋值
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({ data: result.data, timestamp: now }))
+      } catch {
+        /* 仅跳过本地缓存，内存照常展示 */
+      }
 
       if (type === 'ssq') {
         ssqHistoryData.value = result.data

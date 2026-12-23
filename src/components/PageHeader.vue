@@ -171,12 +171,8 @@ function handleHistory() {
   position: relative;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -224,9 +220,7 @@ function handleHistory() {
 }
 
 .history-btn:hover {
-  background: linear-gradient(135deg, rgba(254,243,199,0.9) 0%, rgba(255,251,235,0.95) 50%, rgba(254,243,199,0.9) 100%) !important;
-  box-shadow: 0 4px 16px rgba(217, 119, 6, 0.25), 0 2px 8px rgba(217, 119, 6, 0.15) !important;
-  border-color: rgba(253, 230, 138, 0.8) !important;
+  transform: translateY(-1px);
 }
 
 /* 移动端适配 */

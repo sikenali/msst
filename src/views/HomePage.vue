@@ -518,22 +518,24 @@ function getTabContent(index: number) {
         <!-- 中栏：八卦图 + 规则入口 -->
         <div class="layout-col layout-col--center">
           <div class="bagua-card-wrapper">
-            <BaguaDiagram :theme="lotteryType" :spinning="isSpinning" :notes="notes" />
-            <div class="generate-btn-wrapper">
-              <button 
-                v-lg.nofocus
-                class="generate-btn theme-btn" 
-                :style="{ background: buttonGradient }" 
-                @click="handleGenerate"
-                :aria-label="lotteryType === 'ssq' ? '生成双色球号码' : '生成大乐透号码'"
-              >
-                <RiMoneyCnyCircleFill v-if="lotteryType === 'ssq'" class="generate-icon" />
-                <CopperCoinIcon v-else class="generate-icon" />
-                <div class="generate-spacer"></div>
-                <span class="generate-text">{{ buttonText }}</span>
-              </button>
-            </div>
-            <!-- 生成结果：直接显示在八卦图/按钮区域（不弹框），行高与运式按钮一致，注数多时滚动 -->
+            <template v-if="!showResultModal">
+              <BaguaDiagram :theme="lotteryType" :spinning="isSpinning" :notes="notes" />
+              <div class="generate-btn-wrapper">
+                <button 
+                  v-lg.nofocus
+                  class="generate-btn theme-btn" 
+                  :style="{ background: buttonGradient }" 
+                  @click="handleGenerate"
+                  :aria-label="lotteryType === 'ssq' ? '生成双色球号码' : '生成大乐透号码'"
+                >
+                  <RiMoneyCnyCircleFill v-if="lotteryType === 'ssq'" class="generate-icon" />
+                  <CopperCoinIcon v-else class="generate-icon" />
+                  <div class="generate-spacer"></div>
+                  <span class="generate-text">{{ buttonText }}</span>
+                </button>
+              </div>
+            </template>
+            <!-- 生成结果：显示弹框全部内容（八卦图/文字/生财有道按钮隐藏），注数多时内部滚动 -->
             <ResultPage
               inline
               :visible="showResultModal"
@@ -1090,7 +1092,7 @@ function getTabContent(index: number) {
   flex-shrink: 0;
 }
 
-/* 底部三组件：图标-only 圆形按钮，hover 上方显示文字；三图标统一 48×48 高度一致 */
+/* 底部三组件：仅图标按钮（无背景），hover 上方显示文字；三图标统一 48×48 高度一致 */
 .rule-icon {
   position: relative;
   display: flex;
@@ -1099,20 +1101,15 @@ function getTabContent(index: number) {
   box-sizing: border-box;
   width: 48px;
   height: 48px;
-  border-radius: 9999px;
+  border: none;
+  background: transparent;
   padding: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   flex: 0 0 auto;
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rule-icon:hover {
-  background: rgba(255, 255, 255, 0.5);
   transform: translateY(-2px);
 }
 

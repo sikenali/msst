@@ -59,33 +59,24 @@ function switchTab(type: 'ssq' | 'dlt') {
   white-space: nowrap;
 }
 
-/* 仅图标圆形玻璃按钮，激活时图标着色 + 底部小指示条 */
+/* 仅图标：无背景、无边框，激活时图标着色 + 底部小指示条 */
 .tab-btn {
   position: relative;
   width: 36px;
   height: 36px;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border: none;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
+  transition: transform 0.18s ease;
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.6);
   transform: translateY(-1px);
-}
-
-.tab-btn.is-active {
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 
 .tab-icon {
