@@ -792,6 +792,8 @@ function calculateTotalAmount(): number {
   border: 1px solid var(--glass-border);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.1);
   animation: result-panel-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
 }
 
 @keyframes result-fade-in {
@@ -809,6 +811,7 @@ function calculateTotalAmount(): number {
   position: sticky;
   top: 0;
   z-index: 20;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -859,6 +862,8 @@ function calculateTotalAmount(): number {
   flex-direction: column;
   background: transparent;
   position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -916,9 +921,11 @@ function calculateTotalAmount(): number {
 /* 主内容区 */
 .result-main {
   flex: 1;
+  min-height: 0;
   position: relative;
   z-index: 1;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .main-inner {
@@ -1557,6 +1564,7 @@ function calculateTotalAmount(): number {
 .result-float-widget {
   position: relative;
   z-index: 100;
+  flex-shrink: 0;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -1915,6 +1923,7 @@ function calculateTotalAmount(): number {
 /* 底部间距 */
 .bottom-spacer {
   height: 24px;
+  flex-shrink: 0;
 }
 
 /* 底部版权 - 悬浮透明背景 */
@@ -1924,6 +1933,7 @@ function calculateTotalAmount(): number {
   padding: 12px 0;
   position: relative;
   z-index: 10;
+  flex-shrink: 0;
 }
 
 .footer-inner {

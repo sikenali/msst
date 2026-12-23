@@ -45,10 +45,11 @@ function handleHistory() {
           <h1 class="logo-text">妙手神透</h1>
         </div>
 
+        <!-- 彩种切换：标签居中、无背景 -->
+        <TabSwitcher v-model="lotteryType" class="header-lottery" />
+
         <!-- 右侧按钮组 -->
         <div class="header-actions">
-          <!-- 彩种切换（icon，hover 显示全名） -->
-          <TabSwitcher v-model="lotteryType" variant="icon" class="header-lottery" />
           <!-- 主题切换按钮（深/浅） -->
           <button v-lg class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
             <RiMoonLine v-if="themeMode === 'light'" class="history-icon-svg" />
@@ -92,6 +93,15 @@ function handleHistory() {
   justify-content: space-between;
   position: relative;
   padding: 10px 0;
+}
+
+/* 彩种切换：水平/垂直双居中 */
+.header-lottery {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
 }
 
 /* 极浅分隔线 */

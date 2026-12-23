@@ -684,7 +684,8 @@ function getTabContent(index: number) {
 
 <style scoped>
 .home-page {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: transparent;
@@ -852,20 +853,26 @@ function getTabContent(index: number) {
 /* 主内容区 */
 .home-main {
   flex: 1;
+  min-height: 0;
   position: relative;
   z-index: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .main-inner {
-  padding: 12px 16px;
+  padding: 8px 16px;
   display: flex;
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
   max-width: 960px;
   margin: 0 auto;
   gap: 16px;
   position: relative;
+  width: 100%;
 }
 
 .layout-col {
@@ -1034,51 +1041,7 @@ function getTabContent(index: number) {
 .die--1 { color: #EF4444; }
 .die--2 { color: #F59E0B; }
 .die--3 { color: #8B5CF6; }
-.rule-icon-row {
-  display: flex;
-  gap: 6px;
-  width: 100%;
-}
-.rule-icon {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 4px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.08);
-  cursor: pointer;
-  outline: none;
-  user-select: none;
-  -webkit-user-select: none;
-  color: var(--glass-text);
-  font-family: 'SourceHanSans-Medium';
-}
-.rule-icon:hover {
-  background: rgba(255, 255, 255, 0.6);
-}
-.rule-icon-emoji {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-.rule-icon-svg {
-  width: 18px;
-  height: 18px;
-}
-.rule-icon-label {
-  font-size: 11px;
-  white-space: nowrap;
-  line-height: 1;
-}
+/* 规则入口（底部三组件） */
 .rule-entry-section {
   width: 100%;
 }
@@ -1143,43 +1106,87 @@ function getTabContent(index: number) {
 
 .rule-icon-row {
   display: flex;
-  justify-content: space-around;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
   max-width: 640px;
   margin: 0 auto;
 }
 
+/* 底部三组件：图标-only 圆形按钮，hover 上方显示文字 */
 .rule-icon {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px;
-  border-radius: 12px;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  padding: 0;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
   backdrop-filter: blur(8px) saturate(180%);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.08);
   cursor: pointer;
-  flex: 1;
+  flex: 0 0 auto;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rule-icon:hover {
   background: rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px);
 }
 
 .rule-icon-emoji {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rule-icon-svg {
+  width: 20px;
+  height: 20px;
 }
 
 .rule-icon-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--glass-text-muted);
-  text-align: center;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  font-family: 'SourceHanSans-Medium';
+  line-height: 1.4;
+}
+
+.rule-icon-label::before {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: rgba(0, 0, 0, 0.75);
+}
+
+.rule-icon:hover .rule-icon-label,
+.rule-icon:focus-visible .rule-icon-label {
+  opacity: 1;
+  visibility: visible;
 }
 
 .home-footer {
@@ -1532,22 +1539,17 @@ function getTabContent(index: number) {
   .rule-icon-row {
     max-width: 480px;
     margin: 0 auto;
-    gap: 10px;
+    gap: 16px;
     flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .rule-icon-row::-webkit-scrollbar {
-    display: none;
+    justify-content: center;
   }
 
   .rule-icon {
-    min-height: 52px;
+    min-height: 48px;
+    min-width: 48px;
     justify-content: center;
-    padding: 8px 4px;
+    padding: 0;
     flex: 0 0 auto;
-    min-width: 92px;
   }
 
   .rule-icon-label {
