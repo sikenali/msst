@@ -610,36 +610,6 @@ function getTabContent(index: number) {
       </div>
     </div>
 
-    <!-- 间距 -->
-    <div class="bottom-spacer"></div>
-
-    <!-- 规则入口 -->
-    <div class="rule-entry-section">
-      <div class="rule-icon-row">
-        <!-- 历史趋势 -->
-        <button v-lg class="rule-icon" @click="showTrendPanel = true">
-          <span class="rule-icon-emoji" style="color:#3B82F6">
-            <RiHistoryLine class="rule-icon-svg" />
-          </span>
-          <span class="rule-icon-label">历史趋势</span>
-        </button>
-        <!-- 每日一荐 -->
-        <button v-lg class="rule-icon" @click="showDailyRecommend = true">
-          <span class="rule-icon-emoji" style="color:#F59E0B">
-            <RiStarLine class="rule-icon-svg" />
-          </span>
-          <span class="rule-icon-label">每日一荐</span>
-        </button>
-        <!-- 图阵秘术（3D 图阵） -->
-        <button v-lg class="rule-icon" @click="showTuZhen = true">
-          <span class="rule-icon-emoji" style="color:#8B5CF6">
-            <RiGridFill class="rule-icon-svg" />
-          </span>
-          <span class="rule-icon-label">图阵秘术</span>
-        </button>
-      </div>
-    </div>
-
     <!-- 历史趋势弹窗 -->
     <DrawHistoryPanel :visible="showTrendPanel" @close="handleTrendClose" />
     <!-- 每日一荐弹窗 -->
@@ -647,7 +617,7 @@ function getTabContent(index: number) {
     <!-- 图阵秘术弹窗 -->
     <TuZhenPanel :visible="showTuZhen" initial-method="11" @close="handleTuZhenClose" />
 
-    <!-- 底部：左 logo+名称 / 中 彩种切换 / 右 版权 -->
+    <!-- 底部：左 logo+名称 / 中 三大功能图标 / 右 版权 -->
     <footer class="home-footer">
       <div class="footer-inner">
         <div class="footer-left">
@@ -657,7 +627,30 @@ function getTabContent(index: number) {
           <span class="footer-brand">妙手神透</span>
         </div>
         <div class="footer-center">
-          <!-- 彩种切换已移至顶栏（PageHeader） -->
+          <!-- 三大功能：仅图标，hover 显示文字 -->
+          <div class="rule-icon-row">
+            <!-- 历史趋势 -->
+            <button v-lg class="rule-icon" @click="showTrendPanel = true">
+              <span class="rule-icon-emoji" style="color:#3B82F6">
+                <RiHistoryLine class="rule-icon-svg" />
+              </span>
+              <span class="rule-icon-label">历史趋势</span>
+            </button>
+            <!-- 每日一荐 -->
+            <button v-lg class="rule-icon" @click="showDailyRecommend = true">
+              <span class="rule-icon-emoji" style="color:#F59E0B">
+                <RiStarLine class="rule-icon-svg" />
+              </span>
+              <span class="rule-icon-label">每日一荐</span>
+            </button>
+            <!-- 图阵秘术（3D 图阵） -->
+            <button v-lg class="rule-icon" @click="showTuZhen = true">
+              <span class="rule-icon-emoji" style="color:#8B5CF6">
+                <RiGridFill class="rule-icon-svg" />
+              </span>
+              <span class="rule-icon-label">图阵秘术</span>
+            </button>
+          </div>
         </div>
         <div class="footer-right">
           <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
@@ -685,6 +678,7 @@ function getTabContent(index: number) {
 <style scoped>
 .home-page {
   height: 100vh;
+  height: 100dvh; /* 移动端动态视口，避免 100vh 超出可视区产生滚动条 */
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1041,10 +1035,6 @@ function getTabContent(index: number) {
 .die--1 { color: #EF4444; }
 .die--2 { color: #F59E0B; }
 .die--3 { color: #8B5CF6; }
-/* 规则入口（底部三组件） */
-.rule-entry-section {
-  width: 100%;
-}
 .bagua-card-wrapper {
   display: flex;
   flex-direction: column;
@@ -1091,26 +1081,13 @@ function getTabContent(index: number) {
   font-family: 'SourceHanSans-ExtraBold';
 }
 
-/* 底部间距 */
-.bottom-spacer {
-  height: 16px;
-}
-
-/* 规则入口 */
-.rule-entry-section {
-  width: 100%;
-  padding: 4px 0;
-  position: relative;
-  z-index: 10;
-}
-
+/* 三大功能图标行（footer 居中，仅图标，hover 显示文字） */
 .rule-icon-row {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 16px;
-  max-width: 640px;
-  margin: 0 auto;
+  flex-shrink: 0;
 }
 
 /* 底部三组件：图标-only 圆形按钮，hover 上方显示文字 */
@@ -1310,10 +1287,6 @@ function getTabContent(index: number) {
     padding: 6px 0;
   }
 
-  .rule-entry-section {
-    padding: 16px 0;
-  }
-
   .footer-inner {
     max-width: 100%;
     margin: 0 auto;
@@ -1332,10 +1305,6 @@ function getTabContent(index: number) {
     text-overflow: ellipsis;
     max-width: 100%;
   }
-
-  .bottom-spacer {
-    height: 12px;
-  }
 }
 
 /* 移动端适配 */
@@ -1352,7 +1321,8 @@ function getTabContent(index: number) {
   }
 
   .home-footer {
-    padding: 12px 16px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    flex-shrink: 0;
   }
 
   /* 主内容区内边距调整 */
@@ -1523,25 +1493,37 @@ function getTabContent(index: number) {
   }
 }
 
-/* R7：移动端底部三功能图标区——sticky 贴底、safe-area、≥44px 目标、不溢出 */
+/* R7：移动端 footer——三大功能图标居中行 + 品牌/版权行，safe-area、≥44px 目标、一屏不溢出 */
 @media screen and (max-width: 767px) {
-  .rule-entry-section {
-    position: sticky;
-    bottom: 0;
-    z-index: 110;
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    background: var(--glass-bg-soft);
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border-top: 1px solid var(--glass-divider);
+  .footer-inner {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 0;
+  }
+
+  /* 图标行置顶居中 */
+  .footer-center {
+    order: -1;
+    flex: 1 1 100%;
+  }
+
+  .footer-right {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .footer-text {
+    font-size: 10px;
+    white-space: normal;
+    line-height: 1.3;
   }
 
   .rule-icon-row {
-    max-width: 480px;
-    margin: 0 auto;
     gap: 16px;
     flex-wrap: nowrap;
     justify-content: center;
+    max-width: 480px;
+    margin: 0 auto;
   }
 
   .rule-icon {

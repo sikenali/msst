@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { RiMoneyCnyCircleFill } from '@remixicon/vue'
+import CopperCoinIcon from './CopperCoinIcon.vue'
+
 const modelValue = defineModel<'ssq' | 'dlt'>({ default: 'ssq' })
 
 const tabs = [
@@ -13,7 +16,7 @@ function switchTab(type: 'ssq' | 'dlt') {
 </script>
 
 <template>
-  <!-- 彩种切换：标签居中、无背景；激活着色 + 底部小指示条 -->
+  <!-- 彩种切换：仅 2 个图标居中，hover 显示文字 -->
   <div class="tab-container" role="tablist" aria-label="彩种切换">
     <button
       v-for="tab in tabs"
@@ -21,17 +24,26 @@ function switchTab(type: 'ssq' | 'dlt') {
       v-lg.spotless
       class="tab-btn"
       :class="{ 'is-active': modelValue === tab.type }"
-      :style="modelValue === tab.type ? { color: tab.activeColor } : undefined"
       role="tab"
       :aria-label="tab.label"
       :aria-selected="modelValue === tab.type"
       @click="switchTab(tab.type)"
     >
-      <span class="tab-label">{{ tab.label }}</span>
+      <RiMoneyCnyCircleFill
+        v-if="tab.type === 'ssq'"
+        class="tab-icon"
+        :style="modelValue === tab.type ? { color: tab.activeColor } : undefined"
+      />
+      <CopperCoinIcon
+        v-else
+        class="tab-icon"
+        :style="modelValue === tab.type ? { color: tab.activeColor } : undefined"
+      />
       <span
         class="tab-indicator"
         :style="modelValue === tab.type ? { background: tab.activeColor } : undefined"
       ></span>
+      <span class="tab-tooltip">{{ tab.label }}</span>
     </button>
   </div>
 </template>
@@ -41,47 +53,54 @@ function switchTab(type: 'ssq' | 'dlt') {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 10px;
   background: transparent;
   padding: 0;
   white-space: nowrap;
 }
 
+/* 仅图标圆形玻璃按钮，激活时图标着色 + 底部小指示条 */
 .tab-btn {
   position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 14px;
-  border: none;
   cursor: pointer;
-  box-sizing: border-box;
-  background: transparent;
-  color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Medium';
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  transition: color 0.25s ease;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.2s ease;
 }
 
 .tab-btn:hover {
-  color: var(--glass-text);
+  background: rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px);
 }
 
 .tab-btn.is-active {
-  font-weight: 700;
-  font-family: 'SourceHanSans-SemiBold';
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 
-/* 底部指示条（替代背景高亮，满足"不需要背景"） */
+.tab-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--glass-text-muted);
+}
+
+/* 底部指示条（激活色） */
 .tab-indicator {
   position: absolute;
-  bottom: 1px;
+  bottom: -5px;
   left: 50%;
   transform: translateX(-50%);
-  width: 18px;
+  width: 14px;
   height: 3px;
   border-radius: 2px;
   opacity: 0;
@@ -92,18 +111,67 @@ function switchTab(type: 'ssq' | 'dlt') {
   opacity: 1;
 }
 
-/* 小屏手机适配：收紧内边距，避免与 logo/操作区重叠 */
+/* hover 显示文字 tooltip（下方） */
+.tab-tooltip {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  font-family: 'SourceHanSans-Medium';
+  z-index: 3;
+}
+
+.tab-tooltip::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: rgba(0, 0, 0, 0.75);
+}
+
+.tab-btn:hover .tab-tooltip,
+.tab-btn:focus-visible .tab-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 小屏手机适配：收紧间距，避免与 logo/操作区重叠 */
 @media screen and (max-width: 375px) {
+  .tab-container {
+    gap: 8px;
+  }
+
   .tab-btn {
-    padding: 8px 9px;
-    font-size: 14px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .tab-icon {
+    width: 18px;
+    height: 18px;
   }
 }
 
 /* 减少动态效果 */
 @media (prefers-reduced-motion: reduce) {
   .tab-btn,
-  .tab-indicator {
+  .tab-indicator,
+  .tab-tooltip {
     transition: none;
   }
 }

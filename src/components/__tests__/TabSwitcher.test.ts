@@ -5,10 +5,10 @@ import TabSwitcher from '../TabSwitcher.vue'
 
 const global = { directives: { lg: liquidGlass } }
 
-describe('TabSwitcher（标签居中、无背景）', () => {
-  it('渲染 双色球 与 大乐透 两个标签', () => {
+describe('TabSwitcher（仅图标、hover 显示文字）', () => {
+  it('渲染 双色球 与 大乐透 两个图标按钮（hover 文案）', () => {
     const w = mount(TabSwitcher, { props: { modelValue: 'ssq' }, global })
-    const labels = w.findAll('.tab-label').map((el) => el.text())
+    const labels = w.findAll('.tab-tooltip').map((el) => el.text())
     expect(labels).toEqual(['双色球', '大乐透'])
   })
 
