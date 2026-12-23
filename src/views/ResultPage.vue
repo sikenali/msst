@@ -14,7 +14,6 @@ import NumberBall from '@/components/NumberBall.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
-import KillRulesModal from '@/components/KillRulesModal.vue'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import {
   MODE_LABELS,
@@ -49,16 +48,6 @@ const emit = defineEmits<{
   (e: 'close'): void
   (e: 'regenerate'): void
 }>()
-
-const showKillRulesModal = ref(false)
-
-function handleHistory() {
-  showKillRulesModal.value = true
-}
-
-function handleKillRulesClose() {
-  showKillRulesModal.value = false
-}
 
 const ssqLogo = '/ssq.png'
 const dltLogo = '/dlt.png'
@@ -817,14 +806,6 @@ function calculateTotalAmount(): number {
       </div>
     </div>
 
-    <!-- 杀号规则弹框 -->
-    <KillRulesModal
-      :visible="showKillRulesModal"
-      :lottery-type="lotteryType"
-      @close="handleKillRulesClose"
-      @apply="handleKillRulesClose"
-    />
-
     <!-- Toast 提示组件 -->
     <Toast />
       </div>
@@ -841,7 +822,7 @@ function calculateTotalAmount(): number {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
   animation: result-fade-in 0.2s ease;
 }
@@ -852,12 +833,12 @@ function calculateTotalAmount(): number {
   width: 100%;
   max-width: 768px;
   max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  overflow: hidden;
   border-radius: 18px;
-  background: rgba(255, 251, 235, 0.82);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.1);
   animation: result-panel-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -881,16 +862,16 @@ function calculateTotalAmount(): number {
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background: rgba(255, 251, 235, 0.9);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-bottom: 1px solid rgba(253, 230, 138, 0.6);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--glass-divider);
 }
 
 .result-dialog-title {
   font-size: 16px;
   font-weight: 700;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Bold';
   margin: 0;
 }
@@ -917,7 +898,7 @@ function calculateTotalAmount(): number {
 .result-close-icon {
   width: 18px;
   height: 18px;
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 /* 内容区（原 .result-page 页面容器，改为弹框内容容器） */
@@ -988,7 +969,7 @@ function calculateTotalAmount(): number {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
 }
 
@@ -1042,21 +1023,21 @@ function calculateTotalAmount(): number {
 .tip-message {
   font-size: 15px;
   line-height: 1.8;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Medium';
   margin: 0;
   text-align: center;
   padding: 12px 16px;
   background: linear-gradient(135deg, rgba(254,243,199,0.5) 0%, rgba(255,251,235,0.8) 50%, rgba(254,243,199,0.5) 100%);
   border-radius: 12px;
-  border: 1px solid rgba(253, 230, 138, 0.6);
+  border: 1px solid var(--glass-divider);
   box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.08);
   letter-spacing: 0.3px;
 }
 
 .tip-copyright {
   font-size: 13px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Medium';
   text-align: center;
   margin: 0;
@@ -1091,7 +1072,7 @@ function calculateTotalAmount(): number {
 .mantra-char {
   font-size: 20px;
   font-weight: 900;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Black';
   line-height: 1;
 }
@@ -1099,7 +1080,7 @@ function calculateTotalAmount(): number {
 .close-icon {
   width: 20px;
   height: 20px;
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 .modal-divider {
@@ -1191,6 +1172,7 @@ function calculateTotalAmount(): number {
   flex: 1;
   position: relative;
   z-index: 1;
+  overflow-y: auto;
 }
 
 .main-inner {
@@ -1523,7 +1505,7 @@ function calculateTotalAmount(): number {
   flex: 1;
   font-size: 12px;
   line-height: 1.5;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Regular';
 }
 
@@ -1565,7 +1547,7 @@ function calculateTotalAmount(): number {
 .copy-icon {
   width: 18px;
   height: 18px;
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 /* 复制按钮 Tooltip - 显示在上方，与其他组件一致 */
@@ -1868,7 +1850,7 @@ function calculateTotalAmount(): number {
   backdrop-filter: blur(8px) saturate(180%);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.5);
-  color: #92400E;
+  color: var(--glass-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1888,7 +1870,7 @@ function calculateTotalAmount(): number {
 .result-btn-icon {
   width: 32px;
   height: 32px;
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 /* 结果页主按钮文字（福/财） */
@@ -1977,7 +1959,7 @@ function calculateTotalAmount(): number {
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.45);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.06);
-  color: #92400E;
+  color: var(--glass-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2210,7 +2192,7 @@ function calculateTotalAmount(): number {
   font-size: 12px;
   line-height: 1.4;
   text-align: center;
-  color: rgba(146, 64, 14, 0.5);
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
   white-space: nowrap;

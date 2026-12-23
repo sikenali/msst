@@ -4,7 +4,6 @@ import { liquidGlass } from '@/directives/liquidGlass'
 import LuckyNumberPicker from '@/components/LuckyNumberPicker.vue'
 import NumberPickerModal from '@/components/NumberPickerModal.vue'
 import BirthdayPicker from '@/components/BirthdayPicker.vue'
-import KillRulesModal from '@/components/KillRulesModal.vue'
 import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
 import TabSwitcher from '@/components/TabSwitcher.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -37,13 +36,6 @@ describe('选择器组件液态玻璃按钮', () => {
 })
 
 describe('规则弹窗液态玻璃按钮', () => {
-  it('KillRulesModal：apply/close 挂 v-lg、tab 走 before、开关 label spotless', () => {
-    const w = mount(KillRulesModal, { props: { visible: true, lotteryType: 'ssq' }, global })
-    expect(w.find('.km-btn--apply').attributes('data-lg')).toBe('')
-    expect(w.find('.km-close').attributes('data-lg')).toBe('')
-    expect(w.find('.km-tab').attributes('data-lg')).toBe('before')
-    expect(w.find('.km-toggle').classes()).toContain('lg--spotless')
-  })
   it('WuxingQilieModal：apply 挂 v-lg、开关 label spotless', () => {
     const w = mount(WuxingQilieModal, { props: { visible: true, lotteryType: 'ssq' }, global })
     expect(w.find('.wq-btn--apply').attributes('data-lg')).toBe('')

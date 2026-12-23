@@ -184,7 +184,7 @@ function handleClose() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
 }
 
@@ -194,10 +194,10 @@ function handleClose() {
   max-height: 85vh;
   overflow: hidden;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
   box-shadow:
     0 20px 40px rgba(0, 0, 0, 0.08),
     0 8px 16px rgba(0, 0, 0, 0.06),
@@ -218,7 +218,7 @@ function handleClose() {
   font-size: 16px;
   font-weight: 700;
   line-height: 1.2;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Bold';
   margin: 0;
 }
@@ -244,13 +244,13 @@ function handleClose() {
 .dpm-close-icon {
   width: 18px;
   height: 18px;
-  color: #92400E;
+  color: var(--glass-text);
 }
 
 .dpm-divider {
   margin: 10px 16px 0 16px;
   height: 1px;
-  background: rgba(253, 230, 138, 0.6);
+  background: var(--glass-divider);
 }
 
 /* 双胶囊标签 - 与 PageHeader 主题色一致 */
@@ -269,7 +269,7 @@ function handleClose() {
   font-size: 13px;
   font-weight: 600;
   font-family: 'SourceHanSans-SemiBold';
-  color: #92400E;
+  color: var(--glass-text);
   background: rgba(255, 251, 235, 0.5);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -327,14 +327,14 @@ function handleClose() {
 .dpm-placeholder-text {
   font-size: 16px;
   font-weight: 600;
-  color: #92400E;
+  color: var(--glass-text);
   margin: 0 0 8px 0;
   font-family: 'SourceHanSans-SemiBold';
 }
 
 .dpm-placeholder-desc {
   font-size: 13px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   margin: 0;
   font-family: 'SourceHanSans-Regular';
 }
@@ -369,7 +369,7 @@ function handleClose() {
   font-size: 12px;
   font-weight: 700;
   font-family: 'SourceHanSans-Bold';
-  color: #92400E;
+  color: var(--glass-text);
   flex-shrink: 0;
   width: 52px;
 }
@@ -482,13 +482,13 @@ function handleClose() {
 
 .dpm-footer-time {
   font-size: 11px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
 }
 
 .dpm-footer-note {
   font-size: 11px;
-  color: rgba(146, 64, 14, 0.55);
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
 }
 

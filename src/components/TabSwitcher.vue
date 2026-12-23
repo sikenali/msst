@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const modelValue = defineModel<'ssq' | 'dlt'>({ default: 'ssq' })
 
+const props = defineProps<{
+  /** icon 模式：只显示图标，hover 用 tooltip 显示全名，无原生 title */
+  variant?: 'icon' | 'default'
+}>()
+
 const tabs = [
   { type: 'ssq', label: '双色球', short: '双色' },
   { type: 'dlt', label: '大乐透', short: '大乐' },
@@ -22,7 +27,7 @@ function switchTab(type: 'ssq' | 'dlt') {
       v-lg
       class="tab-btn"
       :class="modelValue === tab.type ? 'tab-btn--active-' + tab.type : ''"
-      :title="tab.label"
+      :title="variant === 'icon' ? undefined : tab.label"
       :aria-label="tab.label"
       :aria-pressed="modelValue === tab.type"
       @click="switchTab(tab.type)"
@@ -44,7 +49,7 @@ function switchTab(type: 'ssq' | 'dlt') {
           <circle cx="10" cy="17" r="4.5" fill="#F59E0B" />
         </svg>
       </span>
-      <span class="tab-label">{{ tab.short }}</span>
+      <span v-if="variant !== 'icon'" class="tab-label">{{ tab.short }}</span>
       <span class="tab-tooltip" aria-hidden="true">{{ tab.label }}</span>
     </button>
   </div>
@@ -57,7 +62,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   justify-content: center;
   height: 40px;
   border-radius: 8px;
-  background: #FFFBEB;
+  background: var(--glass-bg-soft);
   padding: 0;
   white-space: nowrap;
 }

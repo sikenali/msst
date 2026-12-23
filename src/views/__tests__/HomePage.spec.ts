@@ -26,16 +26,11 @@ const stubs = {
   TabSwitcher: true,
   PageHeader: true,
   BaguaDiagram: true,
-  RuleDrawer: true,
-  KillRulesModal: true,
-  SelectModal: true,
-  BoldModal: true,
-  FilterModal: true,
-  MatrixModal: true,
   WuxingQilieModal: true,
   ResultPage: ResultPageStub,
   DrawHistoryPanel: true,
   TrendPanel: true,
+  TuZhenPanel: true,
   CopperCoinIcon: true,
 }
 

@@ -16,14 +16,7 @@ import {
   dltShengchen,
 } from './useUserSelections'
 import { useWuxingQilie, brokenRowEnabled, brokenColumnEnabled } from './useWuxingQilie'
-import { useKillRules } from './useKillRules'
-import { computeKilledSet, hasActiveKillRules, killRuleNames, selectRuleNames, boldRuleNames, filterNames, matrixRuleName } from './useRuleEngine'
-import { RuleEngine } from '@/rules/engine'
 import { MAX_NOTES, countNotes } from '@/rules/combinatorics'
-import { allSelectRules } from '@/rules/select/index'
-import { allBoldRules, runAllBoldRules, crossValidateBold } from '@/rules/bold/index'
-import { allFilters, validateCombination } from '@/rules/filters/index'
-import { allMatrixRules } from '@/rules/matrix/index'
 import { getHistoryDraws, getFullHistory } from './useHistoryData'
 import { getMethodModule } from '@/rules/methodPanel'
 import { activeMethodId } from './useMethodPanel'
@@ -294,20 +287,6 @@ export function getKilledSet(range: number, panelSource?: MethodPanelSource | nu
   if (historyDraws.length === 0) return killed
   const allNums = Array.from({ length: range }, (_, i) => i + 1)
 
-  // 应用引擎杀号规则 (来自 new KillRulesModal)
-  if (hasActiveKillRules()) {
-    const engineKilled = computeKilledSet(historyDraws, range, currentLotteryType)
-    for (const n of engineKilled) killed.add(n)
-  } else {
-    // 兼容旧版 useKillRules
-    const { applyKillRules } = useKillRules()
-    const survivedFromKillRules = applyKillRules([...allNums], historyDraws, range)
-    const survivedSet = new Set(survivedFromKillRules)
-    for (const n of allNums) {
-      if (!survivedSet.has(n)) killed.add(n)
-    }
-  }
-
   if (brokenRowEnabled.value || brokenColumnEnabled.value) {
     const { analyzeAndKill } = useWuxingQilie()
     const survivors = analyzeAndKill(historyDraws, range)
@@ -318,40 +297,6 @@ export function getKilledSet(range: number, panelSource?: MethodPanelSource | nu
   }
 
   return killed
-}
-
-function getEngineEnrichedData(type: 'ssq' | 'dlt', mode: 'single' | 'multiple' | 'dantuo' = 'single') {
-  const history = getHistoryDraws(type)
-  const range = type === 'ssq' ? 33 : 35
-  const pickCount = type === 'ssq' ? 6 : 5
-
-  const engine = new RuleEngine({
-    type,
-    mode,
-    maxNotes: MAX_NOTES,
-    enabledKillRuleNames: killRuleNames.value.length > 0 ? killRuleNames.value : undefined,
-    enabledSelectRuleNames: selectRuleNames.value.length > 0 ? selectRuleNames.value : undefined,
-    enabledBoldRuleNames: boldRuleNames.value.length > 0 ? boldRuleNames.value : undefined,
-    enabledFilterNames: filterNames.value.length > 0 ? filterNames.value : undefined,
-    enabledMatrixRuleNames: matrixRuleName.value ? [matrixRuleName.value] : undefined,
-  })
-
-  const result = engine.execute(history, 1)
-
-  return {
-    engine,
-    result,
-    hasSelect: selectRuleNames.value.length > 0,
-    hasBold: boldRuleNames.value.length > 0,
-    hasFilter: filterNames.value.length > 0,
-    hasMatrix: !!matrixRuleName.value,
-    candidates: selectRuleNames.value.length > 0
-      ? result.candidates
-      : Array.from({ length: range }, (_, i) => i + 1).filter(n => !result.killed.has(n)),
-    boldCross: boldRuleNames.value.length > 0 ? result.boldCross : [],
-    pickCount,
-    range,
-  }
 }
 
 /**
@@ -554,32 +499,11 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
   // 先解析目标模式/数量（决定引擎组合层的模式与注数）
   const targets = resolveSSQTargets(fixedRed.length, fixedBlue.length, mode, targetRedCount, targetBlueCount)
 
-  // 引擎组合层始终运行：提供 candidates/boldCross（仅在启用对应规则时参与合并）
-  const engineData = getEngineEnrichedData('ssq', targets.finalMode)
-
   const mergeNumbers = (fixed: number[], weightMap: Map<number, number>, range: number, target: number, killed: Set<number> = new Set()): number[] => {
     const unique = new Set<number>(fixed)
 
     // 面板方法候选优先（仅主区 33/35；蓝/后区走 blueCandidates，不注入主区候选）
     injectPanelMainCandidates(unique, panelSource, range, target, killed)
-
-    if (engineData?.hasSelect && engineData.candidates.length > 0) {
-      const needFromCandidates = target - unique.size
-      if (needFromCandidates > 0) {
-        const available = engineData.candidates.filter(n => !unique.has(n))
-        for (const n of available) {
-          if (unique.size >= target) break
-          unique.add(n)
-        }
-      }
-    }
-
-    if (engineData?.hasBold && engineData.boldCross.length > 0) {
-      for (const n of engineData.boldCross) {
-        if (unique.size >= target) break
-        if (n >= 1 && n <= range) unique.add(n)
-      }
-    }
 
     if (unique.size < target) {
       const needed = target - unique.size
@@ -701,42 +625,6 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
         redDrag: drags.sort((a, b) => a - b),
       }
     })
-  }
-
-  // 引擎过滤: 验证每个组合是否通过过滤规则
-  if (engineData?.hasFilter && filterNames.value.length > 0) {
-    const history = getHistoryDraws('ssq')
-    const activeFilters = allFilters.filter(f => filterNames.value.includes(f.name))
-    results = results.filter(r => {
-      for (const f of activeFilters) {
-        if (!f.check(r.red, 'ssq')) return false
-      }
-      return true
-    })
-    if (results.length === 0) {
-      results = Array.from({ length: notes }, () => ({
-        type: 'single' as const,
-        red: generateRed(6, false),
-        blue: generateBlue(1, false),
-      }))
-    }
-  }
-
-  // 引擎矩阵: 当注数匹配时使用矩阵输出
-  if (engineData?.hasMatrix && engineData.result.matrices.size > 0) {
-    const matrixCombos = engineData.result.matrices.values().next().value as number[][] | undefined
-    if (matrixCombos && matrixCombos.length > 0) {
-      const matrixNotes = matrixCombos.slice(0, notes).map(combo => ({
-        type: 'single' as const,
-        red: combo,
-        blue: useFixedBlue && fixedBlue.length > 0
-          ? [...fixedBlue].sort((a, b) => a - b)
-          : [Math.floor(Math.random() * 16) + 1],
-      }))
-      engineNoteCount.value = matrixNotes.length
-      engineOverLimit.value = false
-      return matrixNotes
-    }
   }
 
   // 展示用组合注数：以 results[0] 为本次选号代表（复式/胆拖票的注数）
@@ -880,32 +768,11 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
   // 先解析目标模式/数量（决定引擎组合层的模式与注数）
   const targets = resolveDLTTargets(fixedFront.length, fixedBack.length, mode, targetFrontCount, targetBackCount)
 
-  // 引擎组合层始终运行：提供 candidates/boldCross（仅在启用对应规则时参与合并）
-  const engineDLT = getEngineEnrichedData('dlt', targets.finalMode)
-
   const mergeNumbers = (fixed: number[], weightMap: Map<number, number>, range: number, target: number, killed: Set<number> = new Set()): number[] => {
     const unique = new Set<number>(fixed)
 
     // 面板方法候选优先（仅主区 33/35；后区走 blueCandidates，不注入主区候选）
     injectPanelMainCandidates(unique, panelSource, range, target, killed)
-
-    if (engineDLT?.hasSelect && engineDLT.candidates.length > 0) {
-      const needFromCandidates = target - unique.size
-      if (needFromCandidates > 0) {
-        const available = engineDLT.candidates.filter(n => !unique.has(n))
-        for (const n of available) {
-          if (unique.size >= target) break
-          unique.add(n)
-        }
-      }
-    }
-
-    if (engineDLT?.hasBold && engineDLT.boldCross.length > 0) {
-      for (const n of engineDLT.boldCross) {
-        if (unique.size >= target) break
-        if (n >= 1 && n <= range) unique.add(n)
-      }
-    }
 
     if (unique.size < target) {
       const needed = target - unique.size
@@ -1028,40 +895,6 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
         frontDrag: drags.sort((a, b) => a - b),
       }
     })
-  }
-
-  if (engineDLT?.hasFilter && filterNames.value.length > 0) {
-    const history = getHistoryDraws('dlt')
-    const activeFilters = allFilters.filter(f => filterNames.value.includes(f.name))
-    dltResults = dltResults.filter(r => {
-      for (const f of activeFilters) {
-        if (!f.check(r.front, 'dlt')) return false
-      }
-      return true
-    })
-    if (dltResults.length === 0) {
-      dltResults = Array.from({ length: notes }, () => ({
-        type: 'single' as const,
-        front: generateFront(5, false),
-        back: generateBack(2, false),
-      }))
-    }
-  }
-
-  if (engineDLT?.hasMatrix && engineDLT.result.matrices.size > 0) {
-    const matrixCombos = engineDLT.result.matrices.values().next().value as number[][] | undefined
-    if (matrixCombos && matrixCombos.length > 0) {
-      const matrixNotes = matrixCombos.slice(0, notes).map(combo => ({
-        type: 'single' as const,
-        front: combo,
-        back: useFixedBack && fixedBack.length > 0
-          ? [...fixedBack].sort((a, b) => a - b)
-          : getRandomNumsFromPool(Array.from({ length: 12 }, (_, i) => i + 1), 2),
-      }))
-      engineNoteCount.value = matrixNotes.length
-      engineOverLimit.value = false
-      return matrixNotes
-    }
   }
 
   // 展示用组合注数：以 dltResults[0] 为本次选号代表（复式/胆拖票的注数）

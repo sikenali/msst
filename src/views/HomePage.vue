@@ -1,40 +1,24 @@
 <script setup lang="ts">
 import { ref, watch, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiScissors2Line, RiNumbersLine, RiCandleLine, RiDropLine, RiGridLine, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
 import Toast from '@/components/Toast.vue'
-import TabSwitcher from '@/components/TabSwitcher.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import BaguaDiagram from '@/components/BaguaDiagram.vue'
 import NoteCounter from '@/components/NoteCounter.vue'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import WuxingNumberGrid from '@/components/WuxingNumberGrid.vue'
 import BackZoneGrid from '@/components/BackZoneGrid.vue'
-import RuleDrawer from '@/components/RuleDrawer.vue'
-import KillRulesModal from '@/components/KillRulesModal.vue'
-import SelectModal from '@/components/SelectModal.vue'
-import BoldModal from '@/components/BoldModal.vue'
-import FilterModal from '@/components/FilterModal.vue'
-import MatrixModal from '@/components/MatrixModal.vue'
-import WuxingQilieModal from '@/components/WuxingQilieModal.vue'
 import ResultPage from '@/views/ResultPage.vue'
 import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
 import TrendPanel from '@/components/TrendPanel.vue'
+import TuZhenPanel from '@/components/TuZhenPanel.vue'
 
 const router = useRouter()
 const route = useRoute()
 
-const rulesIcons = [
-  { type: 'shahao', label: '杀号', icon: RiScissors2Line, color: '#EF4444' },
-  { type: 'xuanhao', label: '选号', icon: RiNumbersLine, color: '#F59E0B' },
-  { type: 'dingdan', label: '定胆', icon: RiCandleLine, color: '#8B5CF6' },
-  { type: 'guolv', label: '过滤', icon: RiDropLine, color: '#3B82F6' },
-  { type: 'juzhen', label: '矩阵', icon: RiGridLine, color: '#8B5CF6' },
-]
-
-// 九字真言字符
 const mantraChars = ['临', '兵', '斗', '者', '皆', '列', '阵', '前', '行']
 
 const lotteryType = ref<'ssq' | 'dlt'>((route.query.type as 'ssq' | 'dlt') || 'ssq')
@@ -150,13 +134,10 @@ const resultModalData = ref({
   mode: 'single' as 'single' | 'multiple' | 'dantuo',
 })
 
-// 历史趋势 / 每日一荐 / 图阵秘术 弹框与跳转状态
+// 历史趋势 / 每日一荐 / 图阵秘术 弹框状态
 const showTrendPanel = ref(false)
 const showDailyRecommend = ref(false)
-
-function openDiagrams() {
-  router.push({ path: '/diagrams', query: { m: '11' } })
-}
+const showTuZhen = ref(false)
 
 function setLotteryType(type: unknown) {
   if (type === 'ssq' || type === 'dlt') {
@@ -170,6 +151,10 @@ function handleTrendClose() {
 
 function handleDailyClose() {
   showDailyRecommend.value = false
+}
+
+function handleTuZhenClose() {
+  showTuZhen.value = false
 }
 
 function openResultModal(notesCount: number, finalMode: 'single' | 'multiple' | 'dantuo') {
@@ -193,32 +178,6 @@ function handleResultRegenerate() {
 const mobileTabActive = ref(0)
 const mobileModalOpen = ref(false)
 const mobileModalIndex = ref(0)
-
-// 侧滑抽屉状态
-const showRuleDrawer = ref(false)
-const activeRuleType = ref('')
-
-const ruleTitles: Record<string, string> = {
-  shahao: '杀号',
-  xuanhao: '选号',
-  dingdan: '定胆',
-  guolv: '过滤',
-  juzhen: '矩阵',
-}
-
-function handleDrawerClose() {
-  showRuleDrawer.value = false
-  activeRuleType.value = ''
-}
-
-function handleOpenModal(type: string) {
-  const titles: Record<string, string> = {
-    shahao: '杀号', xuanhao: '选号', dingdan: '定胆',
-    guolv: '过滤', juzhen: '矩阵'
-  }
-  activeRuleType.value = type
-  showRuleDrawer.value = true
-}
 
 function handleHistory() {
   showRulesModal.value = true
@@ -434,6 +393,8 @@ function getTabContent(index: number) {
     <PageHeader
       @logo-click="reload"
       @history="handleHistory"
+      :lottery-type="lotteryType"
+      @update:lottery-type="setLotteryType"
     />
 
     <!-- 规则弹窗 -->
@@ -649,45 +610,6 @@ function getTabContent(index: number) {
       </div>
     </div>
 
-    <!-- 侧滑抽屉面板 -->
-    <RuleDrawer :visible="showRuleDrawer" :title="ruleTitles[activeRuleType] || '规则设置'" @close="handleDrawerClose">
-      <KillRulesModal
-        v-if="showRuleDrawer && activeRuleType === 'shahao'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <SelectModal
-        v-else-if="showRuleDrawer && activeRuleType === 'xuanhao'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <BoldModal
-        v-else-if="showRuleDrawer && activeRuleType === 'dingdan'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <FilterModal
-        v-else-if="showRuleDrawer && activeRuleType === 'guolv'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-      <MatrixModal
-        v-else-if="showRuleDrawer && activeRuleType === 'juzhen'"
-        :visible="true"
-        :lottery-type="lotteryType"
-        @close="handleDrawerClose"
-        @apply="handleDrawerClose"
-      />
-    </RuleDrawer>
-
     <!-- 间距 -->
     <div class="bottom-spacer"></div>
 
@@ -709,17 +631,11 @@ function getTabContent(index: number) {
           <span class="rule-icon-label">每日一荐</span>
         </button>
         <!-- 图阵秘术（3D 图阵） -->
-        <button v-lg class="rule-icon" @click="openDiagrams">
+        <button v-lg class="rule-icon" @click="showTuZhen = true">
           <span class="rule-icon-emoji" style="color:#8B5CF6">
             <RiGridFill class="rule-icon-svg" />
           </span>
           <span class="rule-icon-label">图阵秘术</span>
-        </button>
-        <button v-for="r in rulesIcons" :key="r.type" v-lg class="rule-icon" @click="handleOpenModal(r.type)">
-          <span class="rule-icon-emoji" :style="{ color: r.color }">
-            <component :is="r.icon" class="rule-icon-svg" />
-          </span>
-          <span class="rule-icon-label">{{ r.label }}</span>
         </button>
       </div>
     </div>
@@ -728,6 +644,8 @@ function getTabContent(index: number) {
     <DrawHistoryPanel :visible="showTrendPanel" @close="handleTrendClose" />
     <!-- 每日一荐弹窗 -->
     <TrendPanel :visible="showDailyRecommend" @close="handleDailyClose" />
+    <!-- 图阵秘术弹窗 -->
+    <TuZhenPanel :visible="showTuZhen" initial-method="11" @close="handleTuZhenClose" />
 
     <!-- 底部：左 logo+名称 / 中 彩种切换 / 右 版权 -->
     <footer class="home-footer">
@@ -739,7 +657,7 @@ function getTabContent(index: number) {
           <span class="footer-brand">妙手神透</span>
         </div>
         <div class="footer-center">
-          <TabSwitcher :model-value="lotteryType" @update:model-value="setLotteryType" />
+          <!-- 彩种切换已移至顶栏（PageHeader） -->
         </div>
         <div class="footer-right">
           <p class="footer-text">© 2026 妙手神透 Powered by LightOS</p>
@@ -823,7 +741,7 @@ function getTabContent(index: number) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--overlay-bg);
   padding: 24px;
 }
 
@@ -832,7 +750,7 @@ function getTabContent(index: number) {
   height: 320px;
   overflow: hidden;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--glass-bg);
   backdrop-filter: blur(20px) saturate(200%);
   -webkit-backdrop-filter: blur(20px) saturate(200%);
   border: 1px solid rgba(255, 255, 255, 0.5);
@@ -869,14 +787,14 @@ function getTabContent(index: number) {
 .tip-message {
   font-size: 15px;
   line-height: 1.8;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Medium';
   margin: 0;
   text-align: center;
   padding: 12px 16px;
-  background: linear-gradient(135deg, rgba(254,243,199,0.5) 0%, rgba(255,251,235,0.8) 50%, rgba(254,243,199,0.5) 100%);
+  background: var(--glass-bg-soft);
   border-radius: 12px;
-  border: 1px solid rgba(253, 230, 138, 0.6);
+  border: 1px solid var(--glass-divider);
   box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.08);
   letter-spacing: 0.3px;
 }
@@ -891,7 +809,7 @@ function getTabContent(index: number) {
 
 .tip-copyright {
   font-size: 13px;
-  color: #B45309;
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Medium';
   text-align: center;
   margin: 0;
@@ -926,7 +844,7 @@ function getTabContent(index: number) {
 .mantra-char {
   font-size: 20px;
   font-weight: 900;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Black';
   line-height: 1;
 }
@@ -1138,7 +1056,7 @@ function getTabContent(index: number) {
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-Medium';
 }
 .rule-icon:hover {
@@ -1260,7 +1178,7 @@ function getTabContent(index: number) {
 .rule-icon-label {
   font-size: 11px;
   font-weight: 600;
-  color: rgba(146, 64, 14, 0.7);
+  color: var(--glass-text-muted);
   text-align: center;
 }
 
@@ -1311,7 +1229,7 @@ function getTabContent(index: number) {
 .footer-brand {
   font-size: 15px;
   font-weight: 800;
-  color: #92400E;
+  color: var(--glass-text);
   font-family: 'SourceHanSans-ExtraBold';
   white-space: nowrap;
 }
@@ -1337,7 +1255,7 @@ function getTabContent(index: number) {
   font-size: 12px;
   line-height: 1.4;
   text-align: right;
-  color: rgba(146, 64, 14, 0.5);
+  color: var(--glass-text-muted);
   font-family: 'SourceHanSans-Regular';
   margin: 0;
   white-space: nowrap;
@@ -1459,7 +1377,7 @@ function getTabContent(index: number) {
     flex-direction: row;
     gap: 0;
     padding: 8px 12px;
-    background: rgba(255, 251, 235, 0.95);
+    background: var(--glass-bg);
     backdrop-filter: blur(12px) saturate(180%);
     -webkit-backdrop-filter: blur(12px) saturate(180%);
     border-bottom: 1px solid rgba(251, 191, 36, 0.2);
@@ -1476,7 +1394,7 @@ function getTabContent(index: number) {
     cursor: pointer;
     transition: all 0.2s ease;
     border-radius: 8px;
-    color: #92400E;
+    color: var(--glass-text);
     opacity: 0.6;
   }
 
@@ -1562,7 +1480,7 @@ function getTabContent(index: number) {
     border: none;
     background: rgba(0, 0, 0, 0.05);
     border-radius: 50%;
-    color: #92400E;
+    color: var(--glass-text);
     font-size: 16px;
     cursor: pointer;
     display: flex;
@@ -1595,6 +1513,45 @@ function getTabContent(index: number) {
 
   .mobile-modal-body.mode {
     max-height: 40vh;
+  }
+}
+
+/* R7：移动端底部三功能图标区——sticky 贴底、safe-area、≥44px 目标、不溢出 */
+@media screen and (max-width: 767px) {
+  .rule-entry-section {
+    position: sticky;
+    bottom: 0;
+    z-index: 110;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: var(--glass-bg-soft);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-top: 1px solid var(--glass-divider);
+  }
+
+  .rule-icon-row {
+    max-width: 480px;
+    margin: 0 auto;
+    gap: 10px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rule-icon-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rule-icon {
+    min-height: 52px;
+    justify-content: center;
+    padding: 8px 4px;
+    flex: 0 0 auto;
+    min-width: 92px;
+  }
+
+  .rule-icon-label {
+    font-size: 12px;
   }
 }
 </style>

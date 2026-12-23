@@ -2,3 +2,5 @@
 _lpk_content/
 output.lpk
 *.lpk
+# 下载缓存（musl node、alpine apk）
+_runtime_cache/

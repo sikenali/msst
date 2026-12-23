@@ -18,6 +18,15 @@
   --msst-text-primary: #78350f;
   --msst-text-muted: #92400e;
 
+  /* 玻璃/弹框 —— 浅色（更不透明，深色下文字清晰） */
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-bg-soft: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-text: #78350f;
+  --glass-text-muted: #92400e;
+  --glass-divider: rgba(253, 230, 138, 0.6);
+  --overlay-bg: rgba(0, 0, 0, 0.35);
+
   /* JADE & INK —— 浅色（宣纸）变体：RuleAnalysis / MethodDiagrams 继承 */
   --ink-bg: #f6efe0;
   --ink-surface: #fdf8ec;
@@ -55,6 +64,15 @@ html[data-theme='dark'] {
   --msst-surface-border: rgba(138, 117, 53, 0.35);
   --msst-text-primary: #e8e6e3;
   --msst-text-muted: #9492a0;
+
+  /* 玻璃/弹框 —— 深色（更不透明，背景对比强） */
+  --glass-bg: rgba(22, 26, 46, 0.94);
+  --glass-bg-soft: rgba(22, 26, 46, 0.86);
+  --glass-border: rgba(138, 117, 53, 0.35);
+  --glass-text: #e8e6e3;
+  --glass-text-muted: #9492a0;
+  --glass-divider: rgba(138, 117, 53, 0.3);
+  --overlay-bg: rgba(0, 0, 0, 0.5);
 
   /* JADE & INK —— 深色（墨色）变体 */
   --ink-bg: #0a0c15;

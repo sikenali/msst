@@ -47,7 +47,6 @@ function mountResultPage(overrides = {}) {
         CopperCoinIcon: true,
         BaguaFullIcon: true,
         Toast: true,
-        KillRulesModal: true,
       },
     },
   })
