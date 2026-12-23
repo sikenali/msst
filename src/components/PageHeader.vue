@@ -51,13 +51,13 @@ function handleHistory() {
         <!-- 右侧按钮组 -->
         <div class="header-actions">
           <!-- 主题切换按钮（深/浅） -->
-          <button v-lg class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
+          <button v-lg.nofocus class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
             <RiMoonLine v-if="themeMode === 'light'" class="history-icon-svg" />
             <RiSunLine v-else class="history-icon-svg" />
             <span class="header-tooltip">{{ themeMode === 'light' ? '深色' : '浅色' }}</span>
           </button>
           <!-- 关于按钮 -->
-          <button v-lg class="history-btn" @click="handleHistory">
+          <button v-lg.nofocus class="history-btn" @click="handleHistory">
             <RiInformationLine class="history-icon-svg" />
             <span class="header-tooltip">关于</span>
           </button>

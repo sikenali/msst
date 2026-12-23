@@ -29,6 +29,8 @@ interface Props {
   mode: 'single' | 'multiple' | 'dantuo'
   targetRedCount?: number
   targetBlueCount?: number
+  // 行内模式：直接在八卦图/按钮区域显示紧凑结果区（不弹框），注数多时内部滚动
+  inline?: boolean
   // 分享态：/result?shareId=<id> 深链时由路由包装从 localStorage 读出的完整结果
   sharedResult?: {
     numbers: any[]
@@ -42,7 +44,9 @@ interface Props {
   }
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  inline: false,
+})
 const emit = defineEmits<{
   (e: 'close'): void
   (e: 'regenerate'): void
@@ -86,6 +90,9 @@ const ticketTime = ref('')
 const ticketCode = ref('')
 
 const modeLabels = MODE_LABELS
+
+// 行内模式号码补零
+const pad2 = (n: number) => String(n).padStart(2, '0')
 
 const isFloatExpanded = ref(false)
 
@@ -352,9 +359,47 @@ function calculateTotalAmount(): number {
 </script>
 
 <template>
+  <!-- 行内模式：结果直接显示在八卦图/按钮区域（不弹框），行高与运式按钮一致，注数多时内部滚动 -->
   <div
+    v-if="inline && visible"
+    class="result-inline"
+    :class="{ 'result-inline--dlt': lotteryType === 'dlt' }"
+    ref="resultCardRef"
+  >
+    <div class="ri-head">
+      <div class="ri-issue">
+        <span class="ri-issue-label">第 {{ issueNumber }} 期 · {{ betTypeText }}</span>
+        <span class="ri-total">合计 {{ calculateTotalAmount() }} 元</span>
+      </div>
+      <div class="ri-actions">
+        <button v-lg.nofocus class="ri-btn" title="换一批" aria-label="换一批" @click="emit('regenerate')"><RiRefreshLine class="ri-btn-icon" /></button>
+        <button v-lg.nofocus class="ri-btn" title="复制号码" aria-label="复制号码" @click="handleCopyNumbers"><RiFileCopyLine class="ri-btn-icon" /></button>
+        <button v-lg.nofocus class="ri-btn" title="分享" aria-label="分享" @click="handleShare()"><RiShareForwardFill class="ri-btn-icon" /></button>
+        <button v-lg.nofocus class="ri-btn" title="保存图片" aria-label="保存图片" @click="handleSaveImage()"><RiDownload2Line class="ri-btn-icon" /></button>
+        <button v-lg.nofocus class="ri-btn" title="关闭" aria-label="关闭" @click="emit('close')"><RiCloseLine class="ri-btn-icon" /></button>
+      </div>
+    </div>
+    <div class="ri-notes">
+      <div v-for="(note, index) in numbers" :key="index" class="ri-note">
+        <span class="ri-note-index">第{{ index + 1 }}注</span>
+        <div v-if="lotteryType === 'ssq'" class="ri-balls">
+          <span v-for="n in note.red" :key="'r' + n" class="ri-ball ri-ball--red">{{ pad2(n) }}</span>
+          <span class="ri-sep">+</span>
+          <span v-for="n in note.blue" :key="'b' + n" class="ri-ball ri-ball--blue">{{ pad2(n) }}</span>
+        </div>
+        <div v-else class="ri-balls">
+          <span v-for="n in note.front" :key="'f' + n" class="ri-ball ri-ball--red">{{ pad2(n) }}</span>
+          <span class="ri-sep">+</span>
+          <span v-for="n in note.back" :key="'k' + n" class="ri-ball ri-ball--blue">{{ pad2(n) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹框模式（默认）：/result 深链等全屏弹框 -->
+  <div
+    v-else-if="visible"
     class="result-overlay"
-    v-if="visible"
     @click="emit('close')"
     role="dialog"
     aria-modal="true"
@@ -765,6 +810,173 @@ function calculateTotalAmount(): number {
 </template>
 
 <style scoped>
+/* 行内结果区（八卦图/按钮区域下方，不弹框） */
+.result-inline {
+  width: 100%;
+  max-width: 360px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  animation: result-inline-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes result-inline-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 头部行：与"运式"下组件按钮一致的高度（40px） */
+.ri-head {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(253, 230, 138, 0.35);
+  flex-shrink: 0;
+}
+
+.ri-issue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'SourceHanSans-Bold';
+  color: var(--glass-text);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.ri-total {
+  color: #DC2626;
+}
+
+.result-inline--dlt .ri-total {
+  color: #2563EB;
+}
+
+.ri-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ri-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.ri-btn:hover {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ri-btn-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--glass-text);
+}
+
+/* 注数列表：每行高度与"运式"下组件按钮一致（40px），注数多时出现纵向滚动条 */
+.ri-notes {
+  max-height: 200px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ri-notes::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ri-notes::-webkit-scrollbar-thumb {
+  background: #FCD34D;
+  border-radius: 3px;
+}
+
+.ri-note {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(253, 230, 138, 0.18);
+}
+
+.ri-note:last-child {
+  border-bottom: none;
+}
+
+.ri-note-index {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--glass-text-muted);
+  width: 34px;
+  flex-shrink: 0;
+}
+
+.ri-balls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.ri-ball {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'SourceHanSans-Bold';
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.ri-ball--red {
+  background: #DC2626;
+}
+
+.ri-ball--blue {
+  background: #2563EB;
+}
+
+.result-inline--dlt .ri-ball--blue {
+  background: #7C3AED;
+}
+
+.ri-sep {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--glass-text);
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-inline {
+    animation: none;
+  }
+}
+
 /* 弹框遮罩 */
 .result-overlay {
   position: fixed;

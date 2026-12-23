@@ -24,12 +24,13 @@ function switchTab(type: 'ssq' | 'dlt') {
   historyType.value = type
 }
 
-const visibleCount = computed(() => showAll.value ? 30 : 10)
+const visibleCount = computed(() => showAll.value ? 50 : 10)
 
 // history[0] = 最近一期；网格顶部行 = 最新开奖，不做反转
+// 界面只显示最近 50 期（不显示全部历史），日构建（data/*.json 全量）机制不变
 const displayData = computed(() => {
   const data = historyType.value === 'ssq' ? ssqHistoryData.value : dltHistoryData.value
-  return data.slice(0, 30)
+  return data.slice(0, 50)
 })
 
 // 号码区范围：ssq 前区 33 / 后区 16；dlt 前区 35 / 后区 12
@@ -113,7 +114,7 @@ function handleOverlayClick(e: MouseEvent) {
           <template #graphic>
             <div class="dhp-graphic">
               <div v-if="isLoading && displayData.length === 0" class="dhp-empty">加载中...</div>
-              <div v-else-if="displayData.length === 0" class="dhp-empty">暂无开奖数据</div>
+              <div v-else-if="displayData.length === 0" class="dhp-empty">暂无开奖数据，请点击右上角刷新重试</div>
               <div v-else class="dhp-scroll">
                 <table class="dhp-grid">
                   <thead>
@@ -152,7 +153,7 @@ function handleOverlayClick(e: MouseEvent) {
               {{ showAll ? '收起' : '展开全部' }}
               <span class="dhp-more-arrow">{{ showAll ? '↑' : '↓' }}</span>
             </button>
-            <span v-else class="dhp-footer-hint">当前仅显示最近 {{ displayData.length }} 期</span>
+            <span v-else class="dhp-footer-hint">当前显示最近 {{ displayData.length }} 期</span>
           </template>
         </FeaturePanelLayout>
       </div>

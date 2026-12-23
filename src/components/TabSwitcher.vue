@@ -21,7 +21,7 @@ function switchTab(type: 'ssq' | 'dlt') {
     <button
       v-for="tab in tabs"
       :key="tab.type"
-      v-lg.spotless
+      v-lg.spotless.nofocus
       class="tab-btn"
       :class="{ 'is-active': modelValue === tab.type }"
       role="tab"

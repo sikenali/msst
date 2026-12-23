@@ -521,7 +521,7 @@ function getTabContent(index: number) {
             <BaguaDiagram :theme="lotteryType" :spinning="isSpinning" :notes="notes" />
             <div class="generate-btn-wrapper">
               <button 
-                v-lg
+                v-lg.nofocus
                 class="generate-btn theme-btn" 
                 :style="{ background: buttonGradient }" 
                 @click="handleGenerate"
@@ -533,6 +533,18 @@ function getTabContent(index: number) {
                 <span class="generate-text">{{ buttonText }}</span>
               </button>
             </div>
+            <!-- 生成结果：直接显示在八卦图/按钮区域（不弹框），行高与运式按钮一致，注数多时滚动 -->
+            <ResultPage
+              inline
+              :visible="showResultModal"
+              :lottery-type="lotteryType"
+              :notes="resultModalData.notes"
+              :mode="resultModalData.mode"
+              :target-red-count="redCount"
+              :target-blue-count="blueCount"
+              @close="handleResultClose"
+              @regenerate="handleResultRegenerate"
+            />
           </div>
         </div>
       </div>
@@ -630,21 +642,21 @@ function getTabContent(index: number) {
           <!-- 三大功能：仅图标，hover 显示文字 -->
           <div class="rule-icon-row">
             <!-- 历史趋势 -->
-            <button v-lg class="rule-icon" @click="showTrendPanel = true">
+            <button v-lg.nofocus class="rule-icon" @click="showTrendPanel = true">
               <span class="rule-icon-emoji" style="color:#3B82F6">
                 <RiHistoryLine class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">历史趋势</span>
             </button>
             <!-- 每日一荐 -->
-            <button v-lg class="rule-icon" @click="showDailyRecommend = true">
+            <button v-lg.nofocus class="rule-icon" @click="showDailyRecommend = true">
               <span class="rule-icon-emoji" style="color:#F59E0B">
                 <RiStarLine class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">每日一荐</span>
             </button>
             <!-- 图阵秘术（3D 图阵） -->
-            <button v-lg class="rule-icon" @click="showTuZhen = true">
+            <button v-lg.nofocus class="rule-icon" @click="showTuZhen = true">
               <span class="rule-icon-emoji" style="color:#8B5CF6">
                 <RiGridFill class="rule-icon-svg" />
               </span>
@@ -660,18 +672,6 @@ function getTabContent(index: number) {
 
     <!-- Toast 提示组件 -->
     <Toast />
-
-    <!-- 生成结果弹框 -->
-    <ResultPage
-      :visible="showResultModal"
-      :lottery-type="lotteryType"
-      :notes="resultModalData.notes"
-      :mode="resultModalData.mode"
-      :target-red-count="redCount"
-      :target-blue-count="blueCount"
-      @close="handleResultClose"
-      @regenerate="handleResultRegenerate"
-    />
   </div>
 </template>
 
@@ -1090,12 +1090,13 @@ function getTabContent(index: number) {
   flex-shrink: 0;
 }
 
-/* 底部三组件：图标-only 圆形按钮，hover 上方显示文字 */
+/* 底部三组件：图标-only 圆形按钮，hover 上方显示文字；三图标统一 48×48 高度一致 */
 .rule-icon {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 48px;
   height: 48px;
   border-radius: 9999px;
@@ -1527,8 +1528,9 @@ function getTabContent(index: number) {
   }
 
   .rule-icon {
-    min-height: 48px;
-    min-width: 48px;
+    box-sizing: border-box;
+    width: 48px;
+    height: 48px;
     justify-content: center;
     padding: 0;
     flex: 0 0 auto;

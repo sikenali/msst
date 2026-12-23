@@ -86,41 +86,47 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
   try {
     const url = type === 'ssq' ? SSQ_API_URL : DLT_API_URL
     const cacheKey = type === 'ssq' ? SSQ_CACHE_KEY : DLT_CACHE_KEY
+    const cache = (() => {
+      try {
+        const raw = localStorage.getItem(cacheKey)
+        if (!raw) return null
+        return JSON.parse(raw)
+      } catch {
+        // 坏缓存：忽略，走网络重新拉取
+        return null
+      }
+    })()
 
-    
-    const cached = localStorage.getItem(cacheKey)
-    if (cached) {
-      const { data, timestamp } = JSON.parse(cached)
-      const age = Date.now() - timestamp
-      if (age < 3600000 && data.length > 0) {
+    if (cache && cache.data && cache.data.length > 0) {
+      const age = Date.now() - (cache.timestamp || 0)
+      if (age < 3600000) {
         if (type === 'ssq') {
-          ssqHistoryData.value = data
+          ssqHistoryData.value = cache.data
         } else {
-          dltHistoryData.value = data
+          dltHistoryData.value = cache.data
         }
-        const updatedStr = new Date(timestamp).toLocaleString('zh-CN')
+        const updatedStr = new Date(cache.timestamp).toLocaleString('zh-CN')
         if (type === 'ssq') lastUpdated.value = updatedStr
         else dltLastUpdated.value = updatedStr
         loading.value = false
         return
       }
-    } else {
     }
 
     const response = await fetchWithTimeout(url, 10000)
-    
-    
+
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`)
     }
-    
+
     const result = await response.json()
-    
-    
+
+
     if (result.success && result.data && result.data.length > 0) {
       const now = Date.now()
       localStorage.setItem(cacheKey, JSON.stringify({ data: result.data, timestamp: now }))
-      
+
       if (type === 'ssq') {
         ssqHistoryData.value = result.data
         lastUpdated.value = result.lastUpdated || new Date(now).toLocaleString('zh-CN')
@@ -131,6 +137,31 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
     }
   } catch (err) {
     console.error(`Failed to fetch ${type} history data:`, err)
+    // 网络失败时回退到已缓存的（即使过期）数据，避免面板空白
+    if (type === 'ssq' && ssqHistoryData.value.length === 0) {
+      const raw = localStorage.getItem(SSQ_CACHE_KEY)
+      if (raw) {
+        try {
+          const { data, timestamp } = JSON.parse(raw)
+          if (data && data.length > 0) {
+            ssqHistoryData.value = data
+            lastUpdated.value = new Date(timestamp || Date.now()).toLocaleString('zh-CN')
+          }
+        } catch { /* ignore */ }
+      }
+    }
+    if (type === 'dlt' && dltHistoryData.value.length === 0) {
+      const raw = localStorage.getItem(DLT_CACHE_KEY)
+      if (raw) {
+        try {
+          const { data, timestamp } = JSON.parse(raw)
+          if (data && data.length > 0) {
+            dltHistoryData.value = data
+            dltLastUpdated.value = new Date(timestamp || Date.now()).toLocaleString('zh-CN')
+          }
+        } catch { /* ignore */ }
+      }
+    }
   } finally {
     loading.value = false
   }

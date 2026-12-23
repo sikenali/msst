@@ -6,7 +6,11 @@ export const liquidGlass: Directive<HTMLElement> = {
   mounted(el, binding) {
     const before = !!binding.modifiers?.before
     const spotless = !!binding.modifiers?.spotless
+    const nofocus = !!binding.modifiers?.nofocus
     el.setAttribute('data-lg', before ? 'before' : '')
+    if (nofocus) {
+      el.classList.add('lg--no-focus')
+    }
     if (spotless) {
       el.classList.add('lg--spotless')
       return
