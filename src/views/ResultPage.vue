@@ -6,7 +6,6 @@ import {
   RiRefreshLine,
   RiShareForwardFill,
   RiMoneyCnyCircleFill,
-  RiSparkling2Fill,
   RiFileCopyLine,
 } from '@remixicon/vue'
 import RulesCard from '@/components/RulesCard.vue'
@@ -58,9 +57,6 @@ const lotteryType = computed(() => props.lotteryType)
 const notes = computed(() => props.notes)
 const mode = computed(() => props.mode)
 
-// 九字真言字符
-const mantraChars = ['临', '兵', '斗', '者', '皆', '列', '阵', '前', '行']
-
 // 背景雨特效
 const generateRain = (count: number, type: 'ssq' | 'dlt') => {
   return Array.from({ length: count }, (_, i) => ({
@@ -91,7 +87,6 @@ const ticketCode = ref('')
 
 const modeLabels = MODE_LABELS
 
-const showRulesModal = ref(false)
 const isFloatExpanded = ref(false)
 
 const floatIcons = computed(() => [
@@ -206,14 +201,6 @@ async function handleCopyNumbers() {
     document.body.removeChild(input)
     showToast('号码已复制到剪贴板！', 'success')
   }
-}
-
-function openRules() {
-  showRulesModal.value = true
-}
-
-function closeRules() {
-  showRulesModal.value = false
 }
 
 // 响应式计算
@@ -770,42 +757,6 @@ function calculateTotalAmount(): number {
       </div>
     </footer>
 
-    <!-- 规则弹窗 -->
-    <div 
-      class="modal-overlay" 
-      v-if="showRulesModal" 
-      @click="closeRules"
-      role="dialog"
-      aria-modal="true"
-      aria-label="玩法规则说明"
-    >
-      <div class="modal-content" @click.stop>
-        <div class="modal-tip-content">
-          <div class="tip-icon-wrapper">
-            <svg class="tip-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- 双手作揖 -->
-              <path d="M12 2C10 4 8 6 8 9C8 12 10 14 12 16C14 14 16 12 16 9C16 6 14 4 12 2Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.2"/>
-              <path d="M7 10C5 11 3 14 4 17C5 20 8 21 10 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-              <path d="M17 10C19 11 21 14 20 17C19 20 16 21 14 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-              <path d="M10 18L12 22L14 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </svg>
-          </div>
-          <p class="tip-copyright">©2099  彩友所有  主任的机(sui)制(ji)不如机智的我</p>
-          <div class="tip-text-wrapper">
-            <p class="tip-message">其实你有1000万存款，只不过你忘记了取款密码，每输入一次需要2元，一旦正确，钱就是你的，不着急，不放弃，心若在，梦就在。</p>
-
-            <!-- 九字真言 -->
-            <div class="nine-syllable-mantra">
-              <div class="mantra-item" v-for="(char, index) in mantraChars" :key="index">
-                <RiSparkling2Fill class="mantra-icon" />
-                <span class="mantra-char">{{ char }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Toast 提示组件 -->
     <Toast />
       </div>
@@ -961,211 +912,6 @@ function calculateTotalAmount(): number {
   100% { transform: rotate(360deg) scale(var(--rain-scale, 1)); }
 }
 
-/* 规则弹窗 */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--overlay-bg);
-  padding: 24px;
-}
-
-.modal-content {
-  width: 500px;
-  height: 320px;
-  overflow: hidden;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px) saturate(200%);
-  -webkit-backdrop-filter: blur(20px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.1);
-  padding: 16px;
-}
-
-.modal-tip-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.tip-icon-wrapper {
-  flex-shrink: 0;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #FCD34D;
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.2);
-}
-
-.tip-icon-svg {
-  width: 32px;
-  height: 32px;
-  color: #D97706;
-}
-
-.tip-text-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 4px;
-}
-
-.tip-message {
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--glass-text);
-  font-family: 'SourceHanSans-Medium';
-  margin: 0;
-  text-align: center;
-  padding: 12px 16px;
-  background: linear-gradient(135deg, rgba(254,243,199,0.5) 0%, rgba(255,251,235,0.8) 50%, rgba(254,243,199,0.5) 100%);
-  border-radius: 12px;
-  border: 1px solid var(--glass-divider);
-  box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.08);
-  letter-spacing: 0.3px;
-}
-
-.tip-copyright {
-  font-size: 13px;
-  color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Medium';
-  text-align: center;
-  margin: 0;
-  opacity: 0.85;
-  letter-spacing: 0.5px;
-}
-
-/* 九字真言 */
-.nine-syllable-mantra {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 12px 0 4px 0;
-}
-
-.mantra-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.mantra-icon {
-  width: 16px;
-  height: 16px;
-  color: #D97706;
-  opacity: 0.7;
-}
-
-.mantra-char {
-  font-size: 20px;
-  font-weight: 900;
-  color: var(--glass-text);
-  font-family: 'SourceHanSans-Black';
-  line-height: 1;
-}
-
-.close-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--glass-text);
-}
-
-.modal-divider {
-  margin: 16px 24px 0 24px;
-  height: 1px;
-  background: #FDE68A;
-}
-
-.modal-body {
-  padding: 24px 24px 24px 24px;
-}
-
-.rule-title {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
-  margin: 0 0 16px 0;
-}
-
-.rule-title::first-letter {
-  font-size: 20px;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
-}
-
-.rule-title--red {
-  color: #DC2626;
-  font-family: 'SourceHanSans-Bold';
-}
-
-.rule-title--blue {
-  color: #3B82F6;
-  font-family: 'SourceHanSans-Bold';
-  margin-top: 16px;
-}
-
-.rule-list {
-  padding: 0 0 0 12px;
-}
-
-.rule-item {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 12px;
-}
-
-.rule-num {
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 14px;
-  font-weight: 600;
-  font-family: 'SourceHanSans-SemiBold';
-}
-
-.rule-num--red {
-  background: #FEE2E2;
-  color: #DC2626;
-}
-
-.rule-num--blue {
-  background: #DBEAFE;
-  color: #2563EB;
-}
-
-.rule-num--gold {
-  background: #FEF3C7;
-  color: #D97706;
-}
-
-.rule-spacer {
-  width: 8px;
-}
-
-.rule-text {
-  flex: 1;
-  font-size: 16px;
-  line-height: 1.2;
-  color: #78350F;
-  font-family: 'SourceHanSans-Regular';
-  margin: 0;
-}
 
 /* 主内容区 */
 .result-main {
@@ -2571,92 +2317,4 @@ function calculateTotalAmount(): number {
 
 }
 
-/* 移动端适配修正：规则弹窗 */
-@media screen and (max-width: 767px) {
-  /* 规则弹窗移动端适配 */
-  .modal-overlay {
-    padding: 12px;
-  }
-
-  .modal-content {
-    max-height: 85vh;
-  }
-
-  .modal-header {
-    padding: 12px 12px 0 12px;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .modal-title {
-    font-size: 15px;
-    white-space: nowrap;
-    flex: 0 0 auto;
-  }
-
-  .modal-tip {
-    padding: 2px 6px;
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .modal-tip-text {
-    font-size: 10px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .modal-close {
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-    margin-left: auto;
-  }
-
-  .close-icon {
-    width: 16px;
-    height: 16px;
-  }
-
-  .modal-divider {
-    margin: 12px 16px 0 16px;
-  }
-
-  .modal-body {
-    padding: 16px 16px 20px 16px;
-  }
-
-  .rule-title {
-    font-size: 15px;
-    margin-bottom: 12px;
-  }
-
-  .rule-title::first-letter {
-    font-size: 16px;
-  }
-
-  .rule-list {
-    padding: 0 0 0 8px;
-  }
-
-  .rule-item {
-    margin-bottom: 8px;
-  }
-
-  .rule-num {
-    width: 20px;
-    height: 20px;
-    font-size: 12px;
-  }
-
-  .rule-spacer {
-    width: 6px;
-  }
-
-  .rule-text {
-    font-size: 13px;
-  }
-}
 </style>
