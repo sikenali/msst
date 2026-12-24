@@ -169,7 +169,7 @@ function handleOverlayClick(e: MouseEvent) {
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
@@ -229,7 +229,7 @@ function handleOverlayClick(e: MouseEvent) {
   cursor: pointer;
   text-align: left;
   transition: all 0.18s;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 .tz-method:hover {
@@ -325,7 +325,7 @@ function handleOverlayClick(e: MouseEvent) {
 }
 
 .tz-principle {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
   color: var(--glass-text-muted);
   margin: 0 0 12px;
@@ -367,9 +367,9 @@ function handleOverlayClick(e: MouseEvent) {
   background: transparent;
   color: var(--glass-text);
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   transition: all 0.2s;
 }
 

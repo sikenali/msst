@@ -40,9 +40,9 @@ const currentRules = computed(() => rules[props.lotteryType])
   >
     <!-- 标题 -->
     <div style="display: flex; align-items: center; padding: 24px 24px 0 24px;">
-      <RiLightbulbLine style="width: 22px; height: 28px; color: #D97706;" />
+      <RiLightbulbLine style="width: 22px; height: 28px; color: var(--color-amber-600);" />
       <div style="width: 8px;"></div>
-      <h2 style="font-size: 20px; font-weight: 700; line-height: 1.2; color: #92400E; font-family: 'SourceHanSans-Bold'">{{ title }}</h2>
+      <h2 style="font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--glass-text-muted); font-family: var(--font-cn)">{{ title }}</h2>
     </div>
 
     <!-- 间距 16px -->
@@ -61,13 +61,13 @@ const currentRules = computed(() => rules[props.lotteryType])
           :style="{ background: rule.bg }"
         >
           <span
-            style="font-size: 14px; font-weight: 600; line-height: 1.2; font-family: 'SourceHanSans-SemiBold';"
+            style="font-size: 14px; font-weight: 600; line-height: 1.2; font-family: var(--font-cn);"
             :style="{ color: rule.color }"
           >{{ rule.num }}</span>
         </div>
         <div style="width: 8px;"></div>
         <p
-          style="flex: 1; font-size: 16px; line-height: 1.2; color: #78350F; font-family: 'SourceHanSans-Regular'; margin: 0;"
+          style="flex: 1; font-size: 16px; line-height: 1.2; color: var(--glass-text); font-family: var(--font-cn); margin: 0;"
           :style="{ marginBottom: index < currentRules.length - 1 ? '8px' : '0' }"
         >
           {{ rule.text }}

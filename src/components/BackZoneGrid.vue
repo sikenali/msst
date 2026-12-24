@@ -119,8 +119,8 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
 .bz-row-label {
   width: 16px;
   font-size: 12px;
-  font-weight: 800;
-  font-family: 'SourceHanSans-Black';
+  font-weight: 900;
+  font-family: var(--font-cn);
   text-align: center;
   flex-shrink: 0;
 }
@@ -141,7 +141,7 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
   justify-content: center;
   font-size: 12px;
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   border: 1px solid;
   cursor: pointer;
   padding: 0;

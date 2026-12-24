@@ -142,14 +142,14 @@ function handleHistory() {
   font-weight: 800;
   line-height: 1.2;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-ExtraBold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
 .history-icon-svg {
   width: 18px;
   height: 18px;
-  color: #3B82F6;
+  color: var(--color-blue-500);
 }
 
 .header-actions {
@@ -168,7 +168,7 @@ function handleHistory() {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
   backdrop-filter: blur(8px) saturate(180%);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.12);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -202,7 +202,7 @@ function handleHistory() {
   visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .header-tooltip::before {
@@ -270,7 +270,7 @@ function handleHistory() {
   }
 
   .logo-text {
-    font-size: 15px;
+    font-size: 16px;
     max-width: 80px;
     overflow: hidden;
     white-space: nowrap;
@@ -331,7 +331,7 @@ function handleHistory() {
   .logo-svg {
     width: 14px;
     height: 18px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .logo-spacer {

@@ -68,7 +68,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
   backdrop-filter: blur(8px) saturate(180%);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.12);
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -126,7 +126,7 @@ function switchTab(type: 'ssq' | 'dlt') {
   visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   z-index: 3;
 }
 

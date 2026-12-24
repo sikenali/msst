@@ -170,7 +170,7 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
 .counter-icon {
   width: 24px;
   height: 24px;
-  color: #B45309;
+  color: var(--color-amber-700);
   flex-shrink: 0;
 }
 
@@ -181,7 +181,7 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   font-weight: 500;
   line-height: 1.2;
   color: #92400E;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   background: transparent;
   border: none;
   outline: none;
@@ -205,14 +205,14 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   backdrop-filter: blur(8px) saturate(180%);
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 .note-counter.compact .counter-icon {
   width: 16px;
   height: 16px;
 }
 .note-counter.compact .counter-value-input {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* Mobile Responsive */

@@ -43,7 +43,7 @@ import { toasts } from './toast'
   border-radius: 12px;
   font-size: 14px;
   font-weight: 500;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

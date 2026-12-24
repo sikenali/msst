@@ -80,7 +80,7 @@ const modes = [
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   font-size: 14px;
   transition: all 0.2s ease;
 }
@@ -91,9 +91,9 @@ const modes = [
 }
 
 .icon-item.active {
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   border: 1px solid transparent;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .icon-emoji {

@@ -261,7 +261,7 @@ function formatIssue(issue: string): string {
   font-weight: 700;
   color: var(--glass-text);
   margin: 0;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
 }
 
 .trend-actions {
@@ -318,7 +318,7 @@ function formatIssue(issue: string): string {
   font-weight: 600;
   color: var(--glass-text-muted);
   background: transparent;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   transition: color 0.25s, background 0.2s, border-color 0.2s;
   text-align: left;
 }
@@ -369,18 +369,18 @@ function formatIssue(issue: string): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: white;
 }
 
 .rec-ball--red {
-  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  background: linear-gradient(135deg, var(--color-red-600) 0%, #B91C1C 100%);
   box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
 }
 
 .rec-ball--blue {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
 }
 
@@ -401,7 +401,7 @@ function formatIssue(issue: string): string {
   font-weight: 700;
   color: var(--glass-text);
   margin-bottom: 10px;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
 }
 
 .refresh-time {
@@ -422,7 +422,7 @@ function formatIssue(issue: string): string {
 .trend-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .trend-table th {
@@ -443,8 +443,8 @@ function formatIssue(issue: string): string {
   text-align: center;
   vertical-align: middle;
   font-size: 12px;
-  font-weight: 600;
-  font-family: 'SourceHanSans-Bold';
+  font-weight: 700;
+  font-family: var(--font-cn);
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
 }
 
@@ -456,7 +456,7 @@ function formatIssue(issue: string): string {
 }
 
 .trend-table th.blue-h {
-  color: #2563EB;
+  color: var(--color-blue-600);
 }
 
 .row-first td {
@@ -487,23 +487,23 @@ function formatIssue(issue: string): string {
   height: 24px;
   border-radius: 50%;
   font-size: 12px;
-  font-weight: 600;
-  font-family: 'SourceHanSans-Bold';
+  font-weight: 700;
+  font-family: var(--font-cn);
   line-height: 1;
 }
 
 .num-ball--red {
-  color: #DC2626;
+  color: var(--color-red-600);
   background: rgba(239, 68, 68, 0.08);
 }
 
 .num-ball--blue {
-  color: #2563EB;
+  color: var(--color-blue-600);
   background: rgba(59, 130, 246, 0.08);
 }
 
 .trend-rule-desc {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -520,16 +520,16 @@ function formatIssue(issue: string): string {
   background: transparent;
   color: var(--glass-text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   transition: all 0.2s;
 }
 
 .period-tab.active {
-  background: #F59E0B;
+  background: var(--color-amber-500);
   color: white;
-  border-color: #F59E0B;
+  border-color: var(--color-amber-500);
 }
 
 .trend-modal-enter-active,
@@ -555,7 +555,7 @@ function formatIssue(issue: string): string {
   .rec-ball {
     width: 32px;
     height: 32px;
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .trend-table {

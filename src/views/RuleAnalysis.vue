@@ -900,7 +900,7 @@ const dltSteps: StepDef[] = [
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
   font-family: var(--font-body);
   cursor: pointer;
   border-radius: 6px;
@@ -924,11 +924,11 @@ const dltSteps: StepDef[] = [
   align-items: center;
   gap: 6px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .top-diagrams-link {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--gold);
   text-decoration: none;
   padding: 4px 10px;
@@ -988,7 +988,7 @@ const dltSteps: StepDef[] = [
   cursor: pointer;
   width: 100%;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   font-family: var(--font-body);
   transition: all 0.15s;
   white-space: nowrap;
@@ -1149,7 +1149,7 @@ const dltSteps: StepDef[] = [
 
 .group-title {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-secondary);
   margin: 0 0 12px;
@@ -1163,7 +1163,7 @@ const dltSteps: StepDef[] = [
   padding: 1px 6px;
   background: rgba(201, 168, 76, 0.12);
   color: var(--gold);
-  border-radius: 4px;
+  border-radius: 6px;
   font-family: var(--font-mono);
 }
 
@@ -1198,7 +1198,7 @@ const dltSteps: StepDef[] = [
 }
 
 .method-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -1219,7 +1219,7 @@ const dltSteps: StepDef[] = [
 .kill-tag {
   font-size: 11px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 6px;
   background: rgba(217, 79, 79, 0.1);
   color: var(--vermillion);
   font-family: var(--font-mono);
@@ -1265,7 +1265,7 @@ const dltSteps: StepDef[] = [
   width: 32px;
   height: 18px;
   background: var(--ink-soft-8);
-  border-radius: 9px;
+  border-radius: 10px;
   position: relative;
   transition: background 0.2s;
   border: 1px solid var(--ink-border);
@@ -1304,7 +1304,7 @@ const dltSteps: StepDef[] = [
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   margin-bottom: 10px;
 }
@@ -1586,7 +1586,7 @@ const dltSteps: StepDef[] = [
 }
 
 .blue-list-header {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-secondary);
   margin-bottom: 12px;
@@ -1654,7 +1654,7 @@ const dltSteps: StepDef[] = [
   gap: 6px;
   margin-bottom: 14px;
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .star-card.active .star-label {
@@ -1683,7 +1683,7 @@ const dltSteps: StepDef[] = [
 .star-badge {
   font-size: 11px;
   padding: 3px 10px;
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--ink-soft-4);
   color: var(--text-dim);
 }
@@ -1737,7 +1737,7 @@ const dltSteps: StepDef[] = [
 
 .matrix-label {
   width: 60px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-dim);
 }
 
@@ -1761,7 +1761,7 @@ const dltSteps: StepDef[] = [
 }
 
 .slider-label {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -1803,7 +1803,7 @@ const dltSteps: StepDef[] = [
   color: #fff;
   border: none;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-family: var(--font-body);
   cursor: pointer;
   transition: all 0.15s;
@@ -1843,7 +1843,7 @@ const dltSteps: StepDef[] = [
 }
 
 .filter-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -1906,7 +1906,7 @@ const dltSteps: StepDef[] = [
   border-radius: 50%;
   background: var(--jade);
   color: #fff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   font-family: var(--font-mono);
   display: flex;
@@ -1938,7 +1938,7 @@ const dltSteps: StepDef[] = [
 }
 
 .step-title {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text-primary);
   font-family: var(--font-display);
@@ -1950,7 +1950,7 @@ const dltSteps: StepDef[] = [
 }
 
 .step-desc {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
   margin: 4px 0 10px;
 }
@@ -2080,14 +2080,14 @@ const dltSteps: StepDef[] = [
   flex: 1;
   height: 10px;
   background: var(--ink-soft-3);
-  border-radius: 5px;
+  border-radius: 6px;
   overflow: hidden;
 }
 
 .dist-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--jade-dark), var(--jade-light));
-  border-radius: 5px;
+  border-radius: 6px;
 }
 
 .dist-count {

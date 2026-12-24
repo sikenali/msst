@@ -379,7 +379,7 @@ const sloganImg = '/msst.png'
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.6);
   padding: 3px;
@@ -408,7 +408,7 @@ const sloganImg = '/msst.png'
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
   line-height: 1.2;
   margin: 0;
 }
@@ -425,7 +425,7 @@ const sloganImg = '/msst.png'
   width: 42px;
   height: 42px;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.55);
   border: 1px solid rgba(255, 255, 255, 0.6);
   padding: 3px;
@@ -470,7 +470,7 @@ const sloganImg = '/msst.png'
   font-size: 12px;
   font-weight: 500;
   color: #1F2937;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .issue-num-value {
@@ -481,7 +481,7 @@ const sloganImg = '/msst.png'
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
 }
 
 .issue-num-value--dlt {
@@ -495,7 +495,7 @@ const sloganImg = '/msst.png'
 .date-text {
   font-size: 10px;
   color: #4B5563;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -503,19 +503,19 @@ const sloganImg = '/msst.png'
 
 .date-label {
   font-weight: 500;
-  color: #6B7280;
+  color: var(--color-slate-500);
 }
 
 .date-value {
   font-weight: 700;
   color: #1F2937;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
 }
 
 .code-text {
   font-size: 10px;
-  color: #6B7280;
-  font-family: 'SourceHanSans-Regular';
+  color: var(--color-slate-500);
+  font-family: var(--font-cn);
 }
 
 /* 投注信息区 */
@@ -539,7 +539,7 @@ const sloganImg = '/msst.png'
   font-size: 12px;
   font-weight: 500;
   color: #1F2937;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .bet-value {
@@ -550,7 +550,7 @@ const sloganImg = '/msst.png'
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
 }
 
 .bet-value--dlt {
@@ -571,17 +571,17 @@ const sloganImg = '/msst.png'
   font-size: 10px;
   margin-right: 3px;
   border-radius: 50%;
-  background: #10B981;
+  background: var(--color-emerald-500);
   color: #FFFFFF;
   font-weight: 700;
 }
 
 .bet-type-group:has(.bet-mode-icon:nth-child(2)) .bet-mode-icon {
-  background: #F59E0B;
+  background: var(--color-amber-500);
 }
 
 .bet-type-group:has(.bet-mode-icon:nth-child(3)) .bet-mode-icon {
-  background: #EF4444;
+  background: var(--color-red-500);
 }
 
 /* 组合注数行 */
@@ -594,12 +594,12 @@ const sloganImg = '/msst.png'
 .bet-combo-count {
   font-size: 12px;
   font-weight: 700;
-  color: #D97706;
-  font-family: 'SourceHanSans-Bold';
+  color: var(--color-amber-600);
+  font-family: var(--font-cn);
 }
 
 .bet-combo-total {
-  color: #DC2626;
+  color: var(--color-red-600);
 }
 
 .bet-combo-separator {
@@ -612,8 +612,8 @@ const sloganImg = '/msst.png'
 }
 
 .bet-overlimit-text {
-  color: #DC2626;
-  font-size: 13px;
+  color: var(--color-red-600);
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -640,7 +640,7 @@ const sloganImg = '/msst.png'
   font-size: 10px;
   line-height: 1.5;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 .amount-row {
@@ -666,7 +666,7 @@ const sloganImg = '/msst.png'
   transition: all 0.2s ease;
   padding: 0;
   margin-left: 8px;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .copy-btn:hover {
@@ -694,7 +694,7 @@ const sloganImg = '/msst.png'
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   padding: 6px 12px;
   border-radius: 8px;
@@ -703,7 +703,7 @@ const sloganImg = '/msst.png'
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .copy-btn-tooltip::after {
@@ -729,7 +729,7 @@ const sloganImg = '/msst.png'
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
 }
 
 .amount-text--dlt {
@@ -780,18 +780,18 @@ const sloganImg = '/msst.png'
 }
 
 .ball--red {
-  background: #DC2626;
+  background: var(--color-red-600);
 }
 
 .ball--blue {
-  background: #2563EB;
+  background: var(--color-blue-600);
 }
 
 .ball-text {
   font-size: 10px;
   font-weight: 700;
   color: #FFFFFF;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   text-align: center;
   line-height: 1;
   display: flex;
@@ -807,9 +807,9 @@ const sloganImg = '/msst.png'
 /* 胆码球样式 */
 .ball-banker {
   position: relative;
-  border: 3px solid #F59E0B !important;
+  border: 3px solid var(--color-amber-500) !important;
   box-shadow: 0 0 8px rgba(245, 158, 11, 0.5), 0 2px 4px rgba(0, 0, 0, 0.15);
-  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  background: linear-gradient(135deg, var(--color-red-600) 0%, #B91C1C 100%);
 }
 
 /* 拖码球样式 */
@@ -831,24 +831,24 @@ const sloganImg = '/msst.png'
   border-radius: 3px;
   line-height: 1.2;
   color: #FFFFFF;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   z-index: 1;
 }
 
 .ball-tag--banker {
-  background: #F59E0B;
+  background: var(--color-amber-500);
 }
 
 .ball-tag--drag {
-  background: #6B7280;
+  background: var(--color-slate-500);
 }
 
 .note-separator {
   font-size: 14px;
   font-weight: 700;
   color: #1F2937;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0 6px; /* Explicit spacing around separator */
   flex-shrink: 0;
 }
@@ -870,7 +870,7 @@ const sloganImg = '/msst.png'
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
   font-weight: 900;
   display: flex;
   align-items: center;
@@ -903,9 +903,9 @@ const sloganImg = '/msst.png'
 
 .station-text,
 .time-text {
-  font-size: 9px;
-  color: #6B7280;
-  font-family: 'SourceHanSans-Regular';
+  font-size: 10px;
+  color: var(--color-slate-500);
+  font-family: var(--font-cn);
 }
 
 .station-row {
@@ -933,8 +933,8 @@ const sloganImg = '/msst.png'
 
 .barcode-text {
   font-size: 10px;
-  color: #6B7280;
-  font-family: 'SourceHanSans-Regular';
+  color: var(--color-slate-500);
+  font-family: var(--font-cn);
   letter-spacing: 1px;
   margin-top: 4px;
   text-align: center;

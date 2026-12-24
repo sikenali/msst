@@ -335,11 +335,11 @@ function resetView() {
 .type-btn {
   padding: 6px 14px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
   transition: all 0.18s;
 }
@@ -361,12 +361,12 @@ function resetView() {
 }
 
 .top-title {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
 .top-back {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--jade-light);
   text-decoration: none;
   padding: 6px 12px;
@@ -458,7 +458,7 @@ function resetView() {
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
   transition: all 0.16s;
@@ -499,7 +499,7 @@ function resetView() {
   flex-shrink: 0;
   font-size: 10px;
   padding: 1px 5px;
-  border-radius: 5px;
+  border-radius: 6px;
   border: 1px solid rgba(217, 79, 79, 0.45);
   color: var(--vermillion);
   background: rgba(217, 79, 79, 0.08);
@@ -564,7 +564,7 @@ function resetView() {
   bottom: 14px;
   padding: 6px 12px;
   border: 1px solid var(--ink-border);
-  border-radius: 7px;
+  border-radius: 8px;
   background: rgba(17, 20, 34, 0.8);
   color: var(--text-secondary);
   font-family: var(--font-body);
@@ -616,7 +616,7 @@ function resetView() {
 .kind-tag {
   font-size: 11px;
   padding: 1px 7px;
-  border-radius: 5px;
+  border-radius: 6px;
   border: 1px solid rgba(59, 168, 115, 0.45);
   color: var(--jade-light);
   background: rgba(59, 168, 115, 0.08);
@@ -625,7 +625,7 @@ function resetView() {
 .exclusive-badge {
   font-size: 11px;
   padding: 1px 7px;
-  border-radius: 5px;
+  border-radius: 6px;
   border: 1px solid rgba(217, 79, 79, 0.45);
   color: var(--vermillion);
   background: rgba(217, 79, 79, 0.08);
@@ -637,7 +637,7 @@ function resetView() {
 
 .principle {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
   color: var(--text-secondary);
 }
@@ -696,7 +696,7 @@ function resetView() {
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 

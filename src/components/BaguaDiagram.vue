@@ -221,8 +221,8 @@ const trigrams = [
 
 @keyframes bagua-spin {
   0% { transform: rotate(0deg); filter: drop-shadow(0 0 0px transparent); }
-  30% { filter: drop-shadow(0 0 15px var(--glow-color, #F59E0B)); }
-  100% { transform: rotate(calc(var(--spin-rotations, 3) * 360deg)) scale(1.1); filter: drop-shadow(0 0 25px var(--glow-color, #F59E0B)); }
+  30% { filter: drop-shadow(0 0 15px var(--glow-color, var(--color-amber-500))); }
+  100% { transform: rotate(calc(var(--spin-rotations, 3) * 360deg)) scale(1.1); filter: drop-shadow(0 0 25px var(--glow-color, var(--color-amber-500))); }
 }
 
 .bagua-glow {
@@ -237,8 +237,8 @@ const trigrams = [
 
 .shichen-tip {
   margin-top: 24px;
-  font-size: 13px;
-  color: #B45309;
+  font-size: 14px;
+  color: var(--color-amber-700);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -256,7 +256,7 @@ const trigrams = [
   font-weight: 600;
   text-align: center;
   margin-top: 12px;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   transition: all 0.3s;
 }
 

@@ -29,7 +29,7 @@ defineProps<{ id: string }>()
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 /* 辉光：径向光晕，位于徽章后方，像八卦那样呼吸 */
@@ -66,7 +66,7 @@ defineProps<{ id: string }>()
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 14px;
+  border-radius: 16px;
   object-fit: cover;
   transform-origin: center;
   will-change: transform, opacity;

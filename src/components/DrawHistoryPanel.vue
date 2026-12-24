@@ -219,7 +219,7 @@ function handleOverlayClick(e: MouseEvent) {
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
@@ -284,7 +284,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-update-time {
   font-size: 11px;
   color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
   white-space: nowrap;
 }
 
@@ -323,7 +323,7 @@ function handleOverlayClick(e: MouseEvent) {
   font-weight: 600;
   color: var(--glass-text-muted);
   background: transparent;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   transition: color 0.25s, background 0.2s, border-color 0.2s;
   text-align: left;
 }
@@ -371,7 +371,7 @@ function handleOverlayClick(e: MouseEvent) {
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 .dhp-grid-row {
@@ -398,7 +398,7 @@ function handleOverlayClick(e: MouseEvent) {
 }
 
 .dhp-cell--head {
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   font-weight: 600;
   color: var(--glass-text);
   border-bottom: 1px solid var(--glass-divider);
@@ -408,7 +408,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-cell--head-back { color: #1D4ED8; }
 
 .dhp-cell--issue {
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   font-weight: 700;
   color: var(--glass-text);
   text-align: left;
@@ -423,8 +423,8 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-omit {
   display: inline-block;
   min-width: 20px;
-  color: #D97706;
-  font-family: 'SourceHanSans-Regular';
+  color: var(--color-amber-600);
+  font-family: var(--font-cn);
 }
 
 .dhp-cell--hit {
@@ -436,25 +436,25 @@ function handleOverlayClick(e: MouseEvent) {
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   line-height: 1;
   transition: transform 0.15s;
 }
 .dhp-cell--hit:hover { transform: scale(1.12); }
 
 .dhp-hit--front {
-  background: linear-gradient(135deg, #F87171, #DC2626);
+  background: linear-gradient(135deg, #F87171, var(--color-red-600));
   color: #fff;
   box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
 }
 .dhp-hit--back {
-  background: linear-gradient(135deg, #60A5FA, #2563EB);
+  background: linear-gradient(135deg, #60A5FA, var(--color-blue-600));
   color: #fff;
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
 }
 
 .dhp-rule-desc {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.7;
 }
 
@@ -464,8 +464,8 @@ function handleOverlayClick(e: MouseEvent) {
   border-radius: 9999px;
   background: rgba(255, 251, 235, 0.3);
   cursor: pointer;
-  font-size: 13px; font-weight: 600;
-  font-family: 'SourceHanSans-SemiBold';
+  font-size: 14px; font-weight: 600;
+  font-family: var(--font-cn);
   color: var(--glass-text-muted);
   transition: all 0.2s;
 }
@@ -483,7 +483,7 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-empty {
   text-align: center; padding: 30px 0;
   font-size: 14px; color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 /* 大乐透主题：后区高亮转紫 */

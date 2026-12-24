@@ -212,7 +212,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
   font-weight: 700;
   line-height: 1.2;
   color: #92400E;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
@@ -252,28 +252,28 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 }
 
 .picker-hint {
-  font-size: 13px;
+  font-size: 14px;
   color: #92400E;
   text-align: center;
   margin: 0 0 10px 0;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 .picker-hint .blue-ball {
-  color: #2563EB;
+  color: var(--color-blue-600);
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
 }
 
 .picker-hint .red-ball {
-  color: #DC2626;
+  color: var(--color-red-600);
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
 }
 
 .picker-hint-selected {
-  color: #B45309;
-  font-size: 13px;
+  color: var(--color-amber-700);
+  font-size: 14px;
 }
 
 /* 号码网格 */
@@ -300,7 +300,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
   color: #374151;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -317,16 +317,16 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 /* 红球 */
 .number-ball.ball--red.ball--selected {
-  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
-  border-color: #DC2626;
+  background: linear-gradient(135deg, var(--color-red-600) 0%, #B91C1C 100%);
+  border-color: var(--color-red-600);
   color: #FFFFFF;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(220, 38, 38, 0.3);
 }
 
 /* 蓝球 */
 .number-ball.ball--blue.ball--selected {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  border-color: #2563EB;
+  background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
+  border-color: var(--color-blue-600);
   color: #FFFFFF;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.3);
 }
@@ -346,7 +346,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .picker-btn:active {
@@ -355,7 +355,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 .picker-btn--clear {
   background: #FEF2F2;
-  color: #DC2626;
+  color: var(--color-red-600);
 }
 
 .picker-btn--clear:hover {
@@ -364,7 +364,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 .picker-btn--cancel {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78));
-  color: #6B7280;
+  color: var(--color-slate-500);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
@@ -377,12 +377,12 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 }
 
 .picker-btn--confirm.ball--red {
-  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  background: linear-gradient(135deg, var(--color-red-600) 0%, #B91C1C 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(220, 38, 38, 0.25);
 }
 
 .picker-btn--confirm.ball--blue {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 
@@ -407,7 +407,7 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 18px;
   }
 
   .picker-body {

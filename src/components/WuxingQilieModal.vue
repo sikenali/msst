@@ -179,7 +179,7 @@ watch(() => props.lotteryType, (newType) => {
 
 .wq-title {
   font-size: 16px; font-weight: 700; color: #92400E;
-  font-family: 'SourceHanSans-Bold'; margin: 0;
+  font-family: var(--font-cn); margin: 0;
 }
 
 .wq-close {
@@ -203,15 +203,15 @@ watch(() => props.lotteryType, (newType) => {
 .wq-tab {
   flex: 1; padding: 8px 0; border: none; cursor: pointer;
   font-size: 14px; font-weight: 600;
-  color: #B45309; background: transparent;
-  font-family: 'SourceHanSans-SemiBold';
+  color: var(--color-amber-700); background: transparent;
+  font-family: var(--font-cn);
   transition: color 0.2s;
   position: relative;
 }
 .wq-tab.active { color: #92400E; }
 .wq-tab.active::after {
   content: ''; position: absolute; bottom: -1px; left: 20%; right: 20%;
-  height: 2px; background: #F59E0B; border-radius: 1px;
+  height: 2px; background: var(--color-amber-500); border-radius: 1px;
 }
 
 .wq-body {
@@ -228,8 +228,8 @@ watch(() => props.lotteryType, (newType) => {
   justify-content: center;
 }
 .wq-row-label {
-  width: 24px; font-size: 14px; font-weight: 800;
-  font-family: 'SourceHanSans-Black'; text-align: center; flex-shrink: 0;
+  width: 24px; font-size: 14px; font-weight: 900;
+  font-family: var(--font-cn); text-align: center; flex-shrink: 0;
 }
 .wq-row-numbers {
   display: flex; gap: 4px; flex-wrap: wrap;
@@ -237,11 +237,11 @@ watch(() => props.lotteryType, (newType) => {
 .wq-cell {
   width: 36px; height: 32px; border-radius: 6px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700; font-family: 'SourceHanSans-Bold';
+  font-size: 12px; font-weight: 700; font-family: var(--font-cn);
   border: 1px solid; transition: all 0.2s;
 }
 .wq-icon-cell {
-  color: #3B82F6;
+  color: var(--color-blue-500);
 }
 .wq-icon {
   width: 18px;
@@ -265,17 +265,17 @@ watch(() => props.lotteryType, (newType) => {
   display: flex; align-items: center; justify-content: space-between; cursor: pointer;
 }
 .wq-control-name {
-  font-size: 14px; font-weight: 700; color: #92400E; font-family: 'SourceHanSans-Bold';
+  font-size: 14px; font-weight: 700; color: #92400E; font-family: var(--font-cn);
 }
 .wq-control-desc {
-  font-size: 11px; color: #B45309; font-family: 'SourceHanSans-Regular'; margin: 4px 0 0 0;
+  font-size: 11px; color: var(--color-amber-700); font-family: var(--font-cn); margin: 4px 0 0 0;
 }
 
 .wq-note {
   text-align: center; padding: 8px; margin-bottom: 8px;
   background: rgba(254, 243, 199, 0.4); border-radius: 8px;
 }
-.wq-note p { font-size: 12px; color: #B45309; font-family: 'SourceHanSans-Regular'; margin: 0; }
+.wq-note p { font-size: 12px; color: var(--color-amber-700); font-family: var(--font-cn); margin: 0; }
 
 /* Toggle */
 .wq-toggle { position: relative; display: inline-block; width: 36px; height: 20px; flex-shrink: 0; }
@@ -289,18 +289,18 @@ watch(() => props.lotteryType, (newType) => {
   width: 16px; height: 16px; background: #fff; border-radius: 50%;
   transition: 0.3s;
 }
-.wq-toggle input:checked + .wq-toggle-slider { background: #8B5CF6; }
+.wq-toggle input:checked + .wq-toggle-slider { background: var(--color-violet-500); }
 .wq-toggle input:checked + .wq-toggle-slider::before { transform: translateX(16px); }
 
 /* Rules tab */
 .wq-rules-header {
   display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
 }
-.wq-rules-count { font-size: 13px; color: #92400E; font-family: 'SourceHanSans-Regular'; }
+.wq-rules-count { font-size: 14px; color: #92400E; font-family: var(--font-cn); }
 .wq-toggle-all {
   padding: 4px 12px; border-radius: 6px; border: 1px solid #FCD34D;
   background: transparent; color: #92400E; font-size: 12px; font-weight: 600; cursor: pointer;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .wq-rules-list { display: flex; flex-direction: column; gap: 10px; }
@@ -313,8 +313,8 @@ watch(() => props.lotteryType, (newType) => {
   border: 1px solid rgba(253, 230, 138, 0.4);
 }
 .wq-rule-info { display: flex; flex-direction: column; gap: 2px; }
-.wq-rule-name { font-size: 14px; font-weight: 700; color: #92400E; font-family: 'SourceHanSans-Bold'; }
-.wq-rule-desc { font-size: 11px; color: #B45309; font-family: 'SourceHanSans-Regular'; }
+.wq-rule-name { font-size: 14px; font-weight: 700; color: #92400E; font-family: var(--font-cn); }
+.wq-rule-desc { font-size: 11px; color: var(--color-amber-700); font-family: var(--font-cn); }
 
 /* Actions */
 .wq-actions {
@@ -323,10 +323,10 @@ watch(() => props.lotteryType, (newType) => {
 .wq-btn {
   flex: 1; height: 38px; border-radius: 8px; border: none;
   font-size: 14px; font-weight: 600; cursor: pointer;
-  font-family: 'SourceHanSans-SemiBold'; transition: all 0.2s;
+  font-family: var(--font-cn); transition: all 0.2s;
 }
 .wq-btn:active { transform: scale(0.96); }
-.wq-btn--cancel { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)); color: #6B7280; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06); }
+.wq-btn--cancel { background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.78)); color: var(--color-slate-500); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -1px 1px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06); }
 .wq-btn--cancel:hover { background: #E5E7EB; }
 .wq-btn--apply {
   background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
@@ -334,10 +334,10 @@ watch(() => props.lotteryType, (newType) => {
 }
 
 /* DLT theme */
-.wq-dlt .wq-tab.active::after { background: #3B82F6; }
-.wq-dlt .wq-toggle input:checked + .wq-toggle-slider { background: #3B82F6; }
+.wq-dlt .wq-tab.active::after { background: var(--color-blue-500); }
+.wq-dlt .wq-toggle input:checked + .wq-toggle-slider { background: var(--color-blue-500); }
 .wq-dlt .wq-btn--apply {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.15), 0 4px 12px rgba(37, 99, 235, 0.25);
 }
 

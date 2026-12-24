@@ -76,7 +76,7 @@ defineSlots<{
   min-height: 0;
   overflow-y: auto;
   padding: 8px 12px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.7;
   color: var(--glass-text-muted, rgba(245, 242, 238, 0.75));
   border-top: 1px solid var(--glass-divider, rgba(255, 255, 255, 0.08));

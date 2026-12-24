@@ -54,6 +54,49 @@
   --font-display: 'Noto Serif SC', 'SourceHanSerifSC', serif;
   --font-body: 'Noto Sans SC', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ===== 语义 token（收敛高频裸值，保持既有 --glass-* / --ink-* / --msst-* 命名不变） ===== */
+
+  /* 字体：系统栈 + 精确字重（项目未内嵌字体文件，声明族会静默回退，改用栈消除回退差异） */
+  --font-cn: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* 语义色（对应高频裸 hex） */
+  --color-red-600: #dc2626;
+  --color-red-500: #ef4444;
+  --color-blue-600: #2563eb;
+  --color-blue-500: #3b82f6;
+  --color-amber-700: #b45309;
+  --color-amber-600: #d97706;
+  --color-amber-500: #f59e0b;
+  --color-emerald-500: #10b981;
+  --color-violet-500: #8b5cf6;
+  --color-indigo-500: #6366f1;
+  --color-slate-500: #6b7280;
+
+  /* 圆角：三档 + 胶囊（统一 50%/9999px） */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* 阴影：三档（统一散乱 shadow） */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 16px rgba(120, 80, 20, 0.1);
+  --shadow-lg: 0 8px 24px rgba(120, 80, 20, 0.14), 0 20px 40px rgba(0, 0, 0, 0.08);
+
+  /* 字号：四档（收敛 6~28px 的散乱值） */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
 }
 
 body {

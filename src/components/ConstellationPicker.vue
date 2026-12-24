@@ -106,7 +106,7 @@ function handleConfirm() {
 .cp-item.selected {
   border-color: var(--cp-text);
   background: var(--cp-hover);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .cp-symbol {
@@ -157,15 +157,15 @@ function handleConfirm() {
   font-size: 10px;
   font-weight: 600;
   color: #92400E;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   white-space: nowrap;
   margin-top: 1px;
 }
 
 .cp-lucky {
   font-size: 8px;
-  color: #B45309;
-  font-family: 'SourceHanSans-Regular';
+  color: var(--color-amber-700);
+  font-family: var(--font-cn);
   white-space: nowrap;
 }
 
@@ -185,7 +185,7 @@ function handleConfirm() {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .picker-btn:active {
@@ -194,7 +194,7 @@ function handleConfirm() {
 
 .picker-btn--cancel {
   background: #F3F4F6;
-  color: #6B7280;
+  color: var(--color-slate-500);
 }
 
 .picker-btn--cancel:hover {
@@ -202,7 +202,7 @@ function handleConfirm() {
 }
 
 .picker-btn--confirm {
-  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, #B45309 100%));
+  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, var(--color-amber-700) 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
 }

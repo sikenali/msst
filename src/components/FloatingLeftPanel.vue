@@ -102,7 +102,7 @@ function handleIconClick(type: string) {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   padding: 6px 12px;
   border-radius: 8px;
@@ -112,7 +112,7 @@ function handleIconClick(type: string) {
   transition: opacity 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
   z-index: 150;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .icon-item-tooltip::before {

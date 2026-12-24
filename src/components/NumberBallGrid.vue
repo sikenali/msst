@@ -111,14 +111,14 @@ const themeColors = computed(() => {
   transition: all 0.15s;
   padding: 0;
   outline: none;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   user-select: none;
   -webkit-user-select: none;
 }
 
 .grid-ball:hover:not(:disabled) {
   transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 
 .grid-ball:active:not(:disabled) {

@@ -254,7 +254,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
   font-weight: 700;
   line-height: 1.2;
   color: #92400E;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
@@ -329,7 +329,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .picker-btn:active {
@@ -338,7 +338,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
 
 .picker-btn--cancel {
   background: #F3F4F6;
-  color: #6B7280;
+  color: var(--color-slate-500);
 }
 
 .picker-btn--cancel:hover {
@@ -346,7 +346,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
 }
 
 .picker-btn--confirm {
-  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, #B45309 100%));
+  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, var(--color-amber-700) 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
 }
@@ -357,7 +357,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
 
 /* 大乐透蓝色主题 */
 .modal-content.theme-dlt {
-  --confirm-gradient: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  --confirm-gradient: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   --confirm-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
   --confirm-hover-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
 }
@@ -377,14 +377,14 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
   font-weight: 600;
   color: #92400E;
   margin: 0 0 8px 0;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .placeholder-desc {
   font-size: 14px;
-  color: #B45309;
+  color: var(--color-amber-700);
   margin: 0;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 /* 移动端适配 */
@@ -402,7 +402,7 @@ function handleLuckyNumberConfirm(data: { type: string; numbers: number[] }) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 18px;
   }
 
   .modal-body {

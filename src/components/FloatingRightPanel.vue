@@ -103,7 +103,7 @@ function handleIconClick(type: string) {
 .icon-item-tooltip {
   font-size: 14px;
   font-weight: 600;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   color: inherit;
   white-space: nowrap;
 }

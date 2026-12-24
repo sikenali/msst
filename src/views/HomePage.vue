@@ -376,10 +376,10 @@ function reload() {
 }
 
 const mobileTabs = [
-  { label: '红佛女', color: '#EF4444' },
-  { label: '蓝若寺', color: '#3B82F6' },
-  { label: '运数', color: '#EF4444' },
-  { label: '运式', color: '#3B82F6' },
+  { label: '红佛女', color: '#DC2626' },
+  { label: '蓝若寺', color: '#2563EB' },
+  { label: '运数', color: '#DC2626' },
+  { label: '运式', color: '#2563EB' },
 ]
 
 function openMobileModal(index: number) {
@@ -488,7 +488,7 @@ function getTabContent(index: number) {
           <!-- 选号面板 -->
           <div class="panel section--selection" id="section-selection">
             <div class="inline-section" id="section-wuxing">
-              <div class="inline-section__title" style="color:#EF4444">红佛女</div>
+              <div class="inline-section__title" style="color:var(--color-red-500)">红佛女</div>
               <WuxingNumberGrid
                 v-model="userRedNumbers"
                 :lottery-type="lotteryType"
@@ -498,7 +498,7 @@ function getTabContent(index: number) {
               />
             </div>
             <div class="inline-section" id="section-backzone">
-              <div class="inline-section__title" style="color:#3B82F6">蓝若寺</div>
+              <div class="inline-section__title" style="color:var(--color-blue-500)">蓝若寺</div>
               <BackZoneGrid
                 v-model="userBlueNumbers"
                 :lottery-type="lotteryType"
@@ -511,14 +511,14 @@ function getTabContent(index: number) {
           <!-- 参数面板 -->
           <div class="panel section--params" id="section-params">
             <div class="inline-section" id="section-counter">
-              <div class="inline-section__title" style="color:#EF4444">运数</div>
+              <div class="inline-section__title" style="color:var(--color-red-500)">运数</div>
               <div class="counter-row">
                 <div class="counter-item">
-                  <span class="counter-item__title" style="color:#EF4444">红佛女</span>
+                  <span class="counter-item__title" style="color:var(--color-red-500)">红佛女</span>
                   <NoteCounter v-model="redCount" :theme="lotteryType" compact />
                 </div>
                 <div class="counter-item">
-                  <span class="counter-item__title" style="color:#3B82F6">蓝若寺</span>
+                  <span class="counter-item__title" style="color:var(--color-blue-500)">蓝若寺</span>
                   <NoteCounter v-model="blueCount" :theme="lotteryType" compact />
                 </div>
                 <div class="counter-item">
@@ -529,7 +529,7 @@ function getTabContent(index: number) {
               <span v-if="homeOverLimit" class="overlimit-hint">注数过多，请减少选号（≤200）</span>
             </div>
             <div class="inline-section" id="section-mode">
-              <div class="inline-section__title" style="color:#3B82F6">运式</div>
+              <div class="inline-section__title" style="color:var(--color-blue-500)">运式</div>
               <div class="mode-row">
                 <div class="mode-item">
                   <span class="mode-item__label">单式</span>
@@ -623,11 +623,11 @@ function getTabContent(index: number) {
           <template v-else-if="mobileModalIndex === 2">
             <div class="counter-row">
               <div class="counter-item">
-                <span class="counter-item__title" style="color:#EF4444">红佛女</span>
+                <span class="counter-item__title" style="color:var(--color-red-500)">红佛女</span>
                 <NoteCounter v-model="redCount" :theme="lotteryType" compact />
               </div>
               <div class="counter-item">
-                <span class="counter-item__title" style="color:#3B82F6">蓝若寺</span>
+                <span class="counter-item__title" style="color:var(--color-blue-500)">蓝若寺</span>
                 <NoteCounter v-model="blueCount" :theme="lotteryType" compact />
               </div>
               <div class="counter-item">
@@ -684,21 +684,21 @@ function getTabContent(index: number) {
           <div class="rule-icon-row">
             <!-- 历史趋势 -->
             <button v-lg.nofocus.spotless class="rule-icon" @click="showTrendPanel = true">
-              <span class="rule-icon-emoji" style="color:#3B82F6">
+              <span class="rule-icon-emoji" style="color:var(--color-blue-500)">
                 <RiHistoryLine class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">历史趋势</span>
             </button>
             <!-- 每日一荐 -->
             <button v-lg.nofocus.spotless class="rule-icon" @click="showDailyRecommend = true">
-              <span class="rule-icon-emoji" style="color:#F59E0B">
+              <span class="rule-icon-emoji" style="color:var(--color-amber-500)">
                 <RiStarLine class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">每日一荐</span>
             </button>
             <!-- 图阵秘术（3D 图阵） -->
             <button v-lg.nofocus.spotless class="rule-icon" @click="showTuZhen = true">
-              <span class="rule-icon-emoji" style="color:#8B5CF6">
+              <span class="rule-icon-emoji" style="color:var(--color-violet-500)">
                 <RiGridFill class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">图阵秘术</span>
@@ -750,7 +750,7 @@ function getTabContent(index: number) {
 .rain-icon {
   width: 24px;
   height: 24px;
-  color: #B45309; /* 双色球金色 */
+  color: var(--color-amber-700); /* 双色球金色 */
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
 }
 
@@ -816,7 +816,7 @@ function getTabContent(index: number) {
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
@@ -886,17 +886,17 @@ function getTabContent(index: number) {
   font-size: 16px;
   font-weight: 800;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-ExtraBold';
+  font-family: var(--font-cn);
   letter-spacing: 0.5px;
 }
 
 .tip-message {
   width: 100%;
   box-sizing: border-box;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.8;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   margin: 0;
   text-align: center;
   padding: 12px 16px;
@@ -908,9 +908,9 @@ function getTabContent(index: number) {
 }
 
 .tip-copyright {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   text-align: center;
   margin: 0;
   opacity: 0.85;
@@ -937,7 +937,7 @@ function getTabContent(index: number) {
 .mantra-icon {
   width: 16px;
   height: 16px;
-  color: #D97706;
+  color: var(--color-amber-600);
   opacity: 0.7;
 }
 
@@ -945,7 +945,7 @@ function getTabContent(index: number) {
   font-size: 20px;
   font-weight: 900;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
   line-height: 1;
 }
 
@@ -1009,7 +1009,7 @@ function getTabContent(index: number) {
 .inline-section__title {
   font-size: 12px;
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin-bottom: 4px;
   text-align: left;
 }
@@ -1035,7 +1035,7 @@ function getTabContent(index: number) {
   display: block;
   width: 100%;
   text-align: center;
-  color: #DC2626;
+  color: var(--color-red-600);
   font-size: 12px;
   font-weight: 700;
   margin-top: 4px;
@@ -1043,7 +1043,7 @@ function getTabContent(index: number) {
 .counter-item__title {
   font-size: 11px;
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   white-space: nowrap;
   text-align: center;
   width: 100%;
@@ -1100,7 +1100,7 @@ function getTabContent(index: number) {
 .mode-item__label {
   font-size: 11px;
   font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   white-space: nowrap;
   text-align: center;
 }
@@ -1123,7 +1123,7 @@ function getTabContent(index: number) {
 }
 .mode-selector-btn.active {
   border: 1px solid transparent;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
 .mode-icon-emoji {
   display: flex;
@@ -1135,11 +1135,11 @@ function getTabContent(index: number) {
 .die {
   font-size: 24px;
   line-height: 1;
-  color: #DC2626;
+  color: var(--color-red-600);
 }
-.die--1 { color: #EF4444; }
-.die--2 { color: #F59E0B; }
-.die--3 { color: #8B5CF6; }
+.die--1 { color: var(--color-red-500); }
+.die--2 { color: var(--color-amber-500); }
+.die--3 { color: var(--color-violet-500); }
 .bagua-card-wrapper {
   display: flex;
   flex-direction: column;
@@ -1183,7 +1183,7 @@ function getTabContent(index: number) {
   font-weight: 800;
   line-height: 1.2;
   color: #FFFFFF;
-  font-family: 'SourceHanSans-ExtraBold';
+  font-family: var(--font-cn);
 }
 
 /* 三大功能图标行（footer 居中，仅图标，hover 显示文字） */
@@ -1247,7 +1247,7 @@ function getTabContent(index: number) {
   visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   line-height: 1.4;
 }
 
@@ -1314,10 +1314,10 @@ function getTabContent(index: number) {
 }
 
 .footer-brand {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-ExtraBold';
+  font-family: var(--font-cn);
   white-space: nowrap;
 }
 
@@ -1342,8 +1342,9 @@ function getTabContent(index: number) {
   font-size: 14px;
   line-height: 1.4;
   text-align: right;
-  color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Regular';
+  /* 版权文字：muted 在浅黄底上对比度临界，加深一档保证可读 */
+  color: #78350f;
+  font-family: var(--font-cn);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -1398,11 +1399,11 @@ function getTabContent(index: number) {
   }
 
   .footer-brand {
-    font-size: 13px;
+    font-size: 14px;
   }
 
   .footer-text {
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1473,7 +1474,7 @@ function getTabContent(index: number) {
     padding: 8px 4px;
     font-size: 14px;
     font-weight: 700;
-    font-family: 'SourceHanSans-Bold';
+    font-family: var(--font-cn);
     border: none;
     background: transparent;
     cursor: pointer;
@@ -1556,7 +1557,7 @@ function getTabContent(index: number) {
   .mobile-modal-title {
     font-size: 16px;
     font-weight: 700;
-    font-family: 'SourceHanSans-Bold';
+    font-family: var(--font-cn);
   }
 
   .mobile-modal-close {

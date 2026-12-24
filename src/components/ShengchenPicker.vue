@@ -183,7 +183,7 @@ function handleCancel() {
   font-size: 12px;
   font-weight: 600;
   color: #92400E;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .bp-control {
@@ -221,7 +221,7 @@ function handleCancel() {
   font-size: 16px;
   font-weight: 600;
   color: #92400E;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
   background: transparent;
   border: none;
   outline: none;
@@ -253,23 +253,23 @@ function handleCancel() {
   font-weight: 600;
   color: #92400E;
   min-width: 36px;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .bio-value {
   font-size: 16px;
   font-weight: 700;
   color: var(--bp-border);
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
 }
 
 .bio-lucky {
   margin-top: 4px;
   font-size: 12px;
   font-weight: 500;
-  color: #B45309;
+  color: var(--color-amber-700);
   text-align: center;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .birth-info-empty {
@@ -277,7 +277,7 @@ function handleCancel() {
   padding: 12px;
   font-size: 12px;
   color: #9CA3AF;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
 }
 
 .bp-actions {
@@ -295,16 +295,16 @@ function handleCancel() {
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 .picker-btn:active { transform: scale(0.96); }
 
-.picker-btn--cancel { background: #F3F4F6; color: #6B7280; }
+.picker-btn--cancel { background: #F3F4F6; color: var(--color-slate-500); }
 .picker-btn--cancel:hover { background: #E5E7EB; }
 
 .picker-btn--confirm {
-  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, #B45309 100%));
+  background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, var(--color-amber-700) 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
 }

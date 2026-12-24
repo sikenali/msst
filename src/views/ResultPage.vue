@@ -590,7 +590,7 @@ function calculateTotalAmount(): number {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.45);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -648,19 +648,19 @@ function calculateTotalAmount(): number {
 }
 
 .ri-float-main-text {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
-  background: linear-gradient(135deg, #DC2626 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, var(--color-red-600) 0%, var(--color-amber-500) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
   line-height: 1;
 }
 
 .ri-float-main-text--dlt {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -689,7 +689,7 @@ function calculateTotalAmount(): number {
   border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.5);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -725,7 +725,7 @@ function calculateTotalAmount(): number {
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 500;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
   padding: 3px 8px;
   border-radius: 6px;
   white-space: nowrap;
@@ -837,7 +837,7 @@ function calculateTotalAmount(): number {
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
-  font-family: 'SourceHanSans-Bold';
+  font-family: var(--font-cn);
   margin: 0;
 }
 
@@ -909,7 +909,7 @@ function calculateTotalAmount(): number {
 .rain-icon {
   width: 24px;
   height: 24px;
-  color: #B45309; /* 双色球金色 */
+  color: var(--color-amber-700); /* 双色球金色 */
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
 }
 
@@ -979,7 +979,7 @@ function calculateTotalAmount(): number {
   font-size: 16px;
   line-height: 1.2;
   color: #78350F;
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
   margin: 0;
   text-align: center;
 }
@@ -1056,17 +1056,17 @@ function calculateTotalAmount(): number {
 .result-btn-text {
   font-size: 28px;
   font-weight: 900;
-  background: linear-gradient(135deg, #DC2626 0%, #F59E0B 100%);
+  background: linear-gradient(135deg, var(--color-red-600) 0%, var(--color-amber-500) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  font-family: 'SourceHanSans-Black';
+  font-family: var(--font-cn);
   line-height: 1;
 }
 
 .result-btn-text--dlt {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -1092,7 +1092,7 @@ function calculateTotalAmount(): number {
   visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .result-main-btn-tooltip::before {
@@ -1198,14 +1198,14 @@ function calculateTotalAmount(): number {
   font-size: 11px;
   font-weight: 500;
   padding: 3px 8px;
-  border-radius: 5px;
+  border-radius: 6px;
   white-space: nowrap;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
   z-index: 150;
-  font-family: 'SourceHanSans-Medium';
+  font-family: var(--font-cn);
 }
 
 .result-icon-item-tooltip-h::before {
@@ -1264,7 +1264,7 @@ function calculateTotalAmount(): number {
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.8);
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   padding: 6px 12px;
   border-radius: 6px;
@@ -1304,7 +1304,7 @@ function calculateTotalAmount(): number {
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.8);
   color: #FFFFFF;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   padding: 6px 12px;
   border-radius: 6px;
@@ -1343,7 +1343,7 @@ function calculateTotalAmount(): number {
   font-weight: 600;
   line-height: 1.2;
   color: #FFFFFF;
-  font-family: 'SourceHanSans-SemiBold';
+  font-family: var(--font-cn);
 }
 
 /* 底部间距 */
@@ -1375,7 +1375,7 @@ function calculateTotalAmount(): number {
   line-height: 1.4;
   text-align: center;
   color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Regular';
+  font-family: var(--font-cn);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -1398,7 +1398,7 @@ function calculateTotalAmount(): number {
   .result-panel {
     max-width: 100%;
     max-height: calc(100vh - 24px);
-    border-radius: 14px;
+    border-radius: 16px;
   }
 
   /* 浮动按钮移动端适配 - 居中显示 */
@@ -1570,7 +1570,7 @@ function calculateTotalAmount(): number {
     height: 20px !important;
   }
   .note-row:has(.ball:nth-child(n+12)) .ball-text {
-    font-size: 9px !important;
+    font-size: 10px !important;
   }
   .note-row:has(.ball:nth-child(n+12)) .ball-spacer {
     width: 2px !important;
@@ -1591,7 +1591,7 @@ function calculateTotalAmount(): number {
   }
 
   .action-text {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .action-buttons {
@@ -1742,7 +1742,7 @@ function calculateTotalAmount(): number {
     margin: 0 auto;
     width: 100%;
     box-sizing: border-box;
-    border-radius: 20px;
+    border-radius: 18px;
     padding-top: 8px;
     padding-bottom: 8px;
   }

@@ -142,12 +142,12 @@ function selectMethod(i: number) {
 }
 
 .top-title {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
 .top-back {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--jade-light);
   text-decoration: none;
   padding: 6px 12px;
@@ -287,7 +287,7 @@ function selectMethod(i: number) {
 }
 
 .panel-principle {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.75;
   color: var(--text-secondary);
   margin: 0 0 18px;
@@ -347,7 +347,7 @@ function selectMethod(i: number) {
   color: var(--text-secondary);
   background: var(--ink-soft-5);
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 @media (max-width: 900px) {
