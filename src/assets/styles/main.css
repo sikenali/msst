@@ -8,7 +8,7 @@
   }
 }
 
-/* 主题 CSS 变量：浅色默认 + 深色覆盖（由 useTheme 切换 html[data-theme]） */
+/* 主题 CSS 变量：固定浅色（宣纸）主题 */
 :root {
   --msst-bg-start: #fef3c7;
   --msst-bg-mid: #fffbf0;
@@ -18,7 +18,7 @@
   --msst-text-primary: #78350f;
   --msst-text-muted: #92400e;
 
-  /* 玻璃/弹框 —— 浅色（更不透明，深色下文字清晰） */
+  /* 玻璃/弹框 —— 浅色（更不透明，保证文字清晰） */
   --glass-bg: rgba(255, 255, 255, 0.9);
   --glass-bg-soft: rgba(255, 255, 255, 0.72);
   --glass-border: rgba(255, 255, 255, 0.6);
@@ -54,50 +54,6 @@
   --font-display: 'Noto Serif SC', 'SourceHanSerifSC', serif;
   --font-body: 'Noto Sans SC', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
-}
-
-html[data-theme='dark'] {
-  --msst-bg-start: #0a0c15;
-  --msst-bg-mid: #0f1220;
-  --msst-bg-end: #161a2e;
-  --msst-surface: rgba(22, 26, 46, 0.85);
-  --msst-surface-border: rgba(138, 117, 53, 0.35);
-  --msst-text-primary: #e8e6e3;
-  --msst-text-muted: #9492a0;
-
-  /* 玻璃/弹框 —— 深色（更不透明，背景对比强） */
-  --glass-bg: rgba(22, 26, 46, 0.94);
-  --glass-bg-soft: rgba(22, 26, 46, 0.86);
-  --glass-border: rgba(138, 117, 53, 0.35);
-  --glass-text: #e8e6e3;
-  --glass-text-muted: #9492a0;
-  --glass-divider: rgba(138, 117, 53, 0.3);
-  --overlay-bg: rgba(0, 0, 0, 0.5);
-
-  /* JADE & INK —— 深色（墨色）变体 */
-  --ink-bg: #0a0c15;
-  --ink-surface: #111422;
-  --ink-card: #161a2e;
-  --ink-border: #1e2440;
-  --ink-hover: #1c2340;
-  --ink-soft-2: rgba(255, 255, 255, 0.02);
-  --ink-soft-3: rgba(255, 255, 255, 0.03);
-  --ink-soft-4: rgba(255, 255, 255, 0.04);
-  --ink-soft-5: rgba(255, 255, 255, 0.05);
-  --ink-soft-6: rgba(255, 255, 255, 0.06);
-  --ink-soft-8: rgba(255, 255, 255, 0.08);
-  --ink-overlay: rgba(10, 12, 21, 0.7);
-  --jade: #3ba873;
-  --jade-glow: rgba(59, 168, 115, 0.25);
-  --jade-light: #5ddb92;
-  --jade-dark: #2d8a5e;
-  --gold: #c9a84c;
-  --gold-dim: #8a7535;
-  --vermillion: #d94f4f;
-  --vermillion-dim: #8a3030;
-  --text-primary: #e8e6e3;
-  --text-secondary: #9492a0;
-  --text-dim: #5c5a6a;
 }
 
 body {

@@ -91,9 +91,10 @@ const modeLabels = MODE_LABELS
 const isFloatExpanded = ref(false)
 
 const floatIcons = computed(() => [
-  { type: 'save', label: '普渡众生', icon: RiDownload2Line, color: '#F59E0B' },
-  { type: 'regenerate', label: lotteryType.value === 'ssq' ? '和气生财' : '道亦有道', icon: RiRefreshLine, color: '#10B981' },
-  { type: 'share', label: '好运连连', icon: RiShareForwardFill, color: '#3B82F6' },
+  { type: 'regenerate', label: '换一批', icon: RiRefreshLine, color: '#10B981' },
+  { type: 'copy', label: '复制号码', icon: RiFileCopyLine, color: '#6366F1' },
+  { type: 'share', label: '分享', icon: RiShareForwardFill, color: '#3B82F6' },
+  { type: 'save', label: '保存图片', icon: RiDownload2Line, color: '#F59E0B' },
 ])
 
 function toggleFloat() {
@@ -107,6 +108,8 @@ function handleFloatIconClick(type: string) {
     emit('regenerate')
   } else if (type === 'share') {
     handleShare()
+  } else if (type === 'copy') {
+    handleCopyNumbers()
   }
 }
 
@@ -341,6 +344,7 @@ async function handleSaveImage() {
     link.download = `妙手神透-${lotteryName.value}-${Date.now()}.png`
     link.href = canvas.toDataURL('image/png')
     link.click()
+    showToast('票面已保存', 'success')
   } catch (e) {
     showToast('保存图片失败，请长按截图', 'error')
   }
@@ -365,12 +369,37 @@ function calculateTotalAmount(): number {
         <span class="ri-issue-label">第 {{ issueNumber }} 期 · {{ betTypeText }}</span>
         <span class="ri-total">合计 {{ calculateTotalAmount() }} 元</span>
       </div>
+      <!-- 单图标展开操作：点击主按钮展开 换一批/复制/分享/下载 -->
       <div class="ri-actions">
-        <button v-lg.nofocus class="ri-btn" title="换一批" aria-label="换一批" @click="emit('regenerate')"><RiRefreshLine class="ri-btn-icon" /></button>
-        <button v-lg.nofocus class="ri-btn" title="复制号码" aria-label="复制号码" @click="handleCopyNumbers"><RiFileCopyLine class="ri-btn-icon" /></button>
-        <button v-lg.nofocus class="ri-btn" title="分享" aria-label="分享" @click="handleShare()"><RiShareForwardFill class="ri-btn-icon" /></button>
-        <button v-lg.nofocus class="ri-btn" title="保存图片" aria-label="保存图片" @click="handleSaveImage()"><RiDownload2Line class="ri-btn-icon" /></button>
-        <button v-lg.nofocus class="ri-btn" title="关闭" aria-label="关闭" @click="emit('close')"><RiCloseLine class="ri-btn-icon" /></button>
+        <div class="ri-float" :class="{ 'ri-float--open': isFloatExpanded }">
+          <div class="ri-float-icons" :class="{ show: isFloatExpanded }">
+            <div
+              v-for="(icon, index) in floatIcons"
+              :key="icon.type"
+              v-lg.nofocus
+              class="ri-float-icon"
+              :class="{ show: isFloatExpanded }"
+              :style="{ transitionDelay: isFloatExpanded ? `${(index + 1) * 0.06}s` : '0s' }"
+              @click="handleFloatIconClick(icon.type)"
+              role="button"
+              :aria-label="icon.label"
+              tabindex="0"
+              @keydown.enter="handleFloatIconClick(icon.type)"
+            >
+              <component :is="icon.icon" class="ri-float-icon-svg" :style="{ color: icon.color }" />
+            </div>
+          </div>
+          <button
+            v-lg.nofocus
+            class="ri-float-main"
+            @click="toggleFloat"
+            :aria-label="isFloatExpanded ? '收起操作菜单' : '展开操作菜单'"
+            :aria-expanded="isFloatExpanded"
+          >
+            <RiRefreshLine v-if="!isFloatExpanded" class="ri-float-main-icon" />
+            <RiCloseLine v-else class="ri-float-main-icon" />
+          </button>
+        </div>
       </div>
     </div>
     <div class="ri-scroll">
@@ -571,33 +600,93 @@ function calculateTotalAmount(): number {
 
 .ri-actions {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
+  align-items: center;
 }
 
-.ri-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  border: none;
-  background: rgba(255, 255, 255, 0.4);
+/* 单图标展开操作：主按钮 + 水平展开的 4 个图标 */
+.ri-float {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  gap: 6px;
+}
+
+.ri-float-main {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   flex-shrink: 0;
-  transition: background 0.2s;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
-.ri-btn:hover {
-  background: rgba(255, 255, 255, 0.7);
+.ri-float-main:hover {
+  transform: scale(1.08);
 }
 
-.ri-btn-icon {
+.ri-float-main-icon {
   width: 14px;
   height: 14px;
   color: var(--glass-text);
+}
+
+.ri-float-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ri-float-icons.show {
+  max-width: 160px;
+  opacity: 1;
+}
+
+.ri-float-icon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+.ri-float-icon.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ri-float-icon:hover {
+  transform: scale(1.12);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ri-float-icon-svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* 注数列表：显示完整票面，注数多时出现纵向滚动条 */
@@ -1065,6 +1154,7 @@ function calculateTotalAmount(): number {
 .result-icon-item-h:nth-child(1) { transition-delay: 0.05s; }
 .result-icon-item-h:nth-child(2) { transition-delay: 0.1s; }
 .result-icon-item-h:nth-child(3) { transition-delay: 0.15s; }
+.result-icon-item-h:nth-child(4) { transition-delay: 0.2s; }
 
 /* 确保 hover 时显示 tooltip */
 .result-icon-item-h:hover {

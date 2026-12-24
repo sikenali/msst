@@ -28,12 +28,14 @@ defineProps<{ id: string }>()
 .method-diagram {
   position: relative;
   width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
 }
 
 /* 辉光：径向光晕，位于徽章后方，像八卦那样呼吸 */
 .md-glow {
   position: absolute;
-  inset: -12%;
+  inset: -8%;
   border-radius: 50%;
   background: radial-gradient(
     circle,
@@ -69,6 +71,7 @@ defineProps<{ id: string }>()
   transform-origin: center;
   will-change: transform, opacity;
   box-shadow: 0 0 24px rgba(59, 130, 246, 0.1);
+  background: #0a0c15;
 }
 
 /* ───────────── 逐 id 专属动画（映射到徽章，静态图上为透明度/位移/旋转） ───────────── */

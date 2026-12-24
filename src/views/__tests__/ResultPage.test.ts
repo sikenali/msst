@@ -96,8 +96,8 @@ describe('ResultPage 弹框', () => {
   it('浮标「再生成」emit regenerate', async () => {
     const w = mountResultPage()
     const icons = w.findAll('.result-icon-item-h')
-    expect(icons.length).toBe(3)
-    await icons[1].trigger('click') // save / regenerate / share
+    expect(icons.length).toBe(4) // 换一批 / 复制 / 分享 / 保存
+    await icons[0].trigger('click') // 换一批 → regenerate
     expect(w.emitted('regenerate')).toBeTruthy()
   })
 })

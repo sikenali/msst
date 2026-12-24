@@ -49,7 +49,7 @@ watch(() => props.visible, (val) => {
   if (val) {
     Promise.all([fetchHistoryData('ssq'), fetchHistoryData('dlt')])
   }
-})
+}, { immediate: true })
 
 function redBalls(item: any): number[] {
   return 'red' in item ? item.red : item.front

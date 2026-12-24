@@ -1,139 +1,107 @@
-import { ref } from 'vue'
+import { SSQ_HISTORY_FALLBACK, DLT_HISTORY_FALLBACK } from '@/data/historyFallback'
 
-interface DrawRecord {
+export interface DrawRecord {
   issue: string
   reds: number[]
   blues: number[]
   date: string
 }
 
-// 500.com 历史开奖数据接口基础地址（可用 VITE_LOTTERY_HISTORY_BASE 覆盖，如自建代理）
-const HISTORY_API_BASE = import.meta.env.VITE_LOTTERY_HISTORY_BASE || 'https://datachart.500.com'
+// 与历史趋势/后端接口保持同源：/api/ssq、/api/dlt（可被 VITE_API_BASE_URL 覆盖）
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
+const cacheKey = (type: 'ssq' | 'dlt', count: number) => `msst_trend_v2_${type}_${count}`
 
-const cacheKey = (type: 'ssq' | 'dlt', count: number) => `msst_${type}_${count}`
-
-// Parse the HTML table data from 500.com
-function parseHistoryHtml(html: string, type: 'ssq' | 'dlt'): DrawRecord[] {
-  const records: DrawRecord[] = []
-  // Match tbody rows
-  const tbodyMatch = html.match(/id="tdata"[^>]*>([\s\S]*?)<\/tbody>/i)
-  if (!tbodyMatch) return generateFallbackData(type, 10)
-
-  const rows = tbodyMatch[1].match(/<tr[^>]*>([\s\S]*?)<\/tr>/gi) || []
-  
-  for (const row of rows) {
-    // Extract issue number
-    const issueMatch = row.match(/<(td|th)[^>]*>(\d{5,7})\s*<\/(td|th)>/i)
-    if (!issueMatch) continue
-    const issue = issueMatch[2]
-
-    // Extract ball cells with specific class names
-    // SSQ: chartBall01 for selected red balls, chartBall02 for selected blue balls
-    const redMatches = [...row.matchAll(/class="chartBall01"[^>]*>\s*([\d]+)\s*</g)]
-    const blueMatches = [...row.matchAll(/class="chartBall02"[^>]*>\s*([\d]+)\s*</g)]
-    
-    const reds = redMatches.map(m => parseInt(m[1], 10)).sort((a, b) => a - b)
-    const blues = blueMatches.map(m => parseInt(m[1], 10)).sort((a, b) => a - b)
-
-    if (reds.length > 0 && blues.length > 0) {
-      records.push({
-        issue,
-        reds,
-        blues,
-        date: '',
-      })
-    }
-  }
-
-  // Sort by issue descending (most recent first)
-  records.sort((a, b) => b.issue.localeCompare(a.issue))
-  return records
+/** 统一期号为 5 位展示格式（cwl 7 位 2026146 → 26146；已是 5 位则原样返回） */
+export function normalizeIssue(issue: string): string {
+  const s = String(issue || '').trim()
+  return s.length > 5 ? s.slice(-5) : s
 }
 
-async function fetchAndParse(type: 'ssq' | 'dlt', start: string, end: string): Promise<DrawRecord[]> {
-  const url = `${HISTORY_API_BASE}/${type}/history/newinc/history.php?start=${start}&end=${end}`
-  const res = await fetch(url)
-  const html = await res.text()
-  return parseHistoryHtml(html, type)
+function toRecord(type: 'ssq' | 'dlt', item: any): DrawRecord | null {
+  if (!item || typeof item !== 'object') return null
+  const issue = normalizeIssue(item.issue)
+  if (!issue) return null
+  if (type === 'ssq') {
+    const reds = Array.isArray(item.red) ? item.red : Array.isArray(item.reds) ? item.reds : []
+    const blues = Array.isArray(item.blue)
+      ? item.blue
+      : Array.isArray(item.blues)
+        ? item.blues
+        : typeof item.blue === 'number'
+          ? [item.blue]
+          : []
+    if (reds.length < 6 || blues.length < 1) return null
+    return { issue, reds: reds.slice(0, 6), blues: blues.slice(0, 1), date: item.date || '' }
+  }
+  const reds = Array.isArray(item.front) ? item.front : Array.isArray(item.reds) ? item.reds : []
+  const blues = Array.isArray(item.back) ? item.back : Array.isArray(item.blues) ? item.blues : []
+  if (reds.length < 5 || blues.length < 2) return null
+  return { issue, reds: reds.slice(0, 5), blues: blues.slice(0, 2), date: item.date || '' }
+}
+
+function getFallbackData(type: 'ssq' | 'dlt', count: number): DrawRecord[] {
+  if (type === 'ssq') {
+    return SSQ_HISTORY_FALLBACK.map(item => ({
+      issue: normalizeIssue(item.issue),
+      reds: [...item.red],
+      blues: [item.blue],
+      date: '',
+    })).slice(0, count)
+  }
+  return DLT_HISTORY_FALLBACK.map(item => ({
+    issue: normalizeIssue(item.issue),
+    reds: [...item.front],
+    blues: [...item.back],
+    date: '',
+  })).slice(0, count)
+}
+
+async function fetchFromApi(type: 'ssq' | 'dlt'): Promise<DrawRecord[]> {
+  const res = await fetch(`${API_BASE_URL}/${type}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const result = await res.json()
+  if (!result || !result.success || !Array.isArray(result.data)) {
+    throw new Error('Invalid history payload')
+  }
+  return result.data.map((item: any) => toRecord(type, item)).filter(Boolean) as DrawRecord[]
 }
 
 export async function getHistoryData(type: 'ssq' | 'dlt', count: number): Promise<DrawRecord[]> {
+  const safeCount = Math.max(1, Math.min(50, Number(count) || 10))
+  const key = cacheKey(type, safeCount)
+
   try {
-    // Try cache first
-    const cached = localStorage.getItem(cacheKey(type, count))
+    const cached = localStorage.getItem(key)
     if (cached) {
       const parsed = JSON.parse(cached)
-      fetchAndCache(type, count).catch(() => {})
-      return parsed
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const records = parsed
+          .map((item: any) => toRecord(type, item))
+          .filter(Boolean) as DrawRecord[]
+        if (records.length > 0) return records.slice(0, safeCount)
+      }
     }
-    return await fetchAndCache(type, count)
   } catch {
-    return generateFallbackData(type, count)
+    /* 坏缓存/隐私模式：忽略，走网络或兜底 */
   }
-}
 
-async function fetchAndCache(type: 'ssq' | 'dlt', count: number): Promise<DrawRecord[]> {
-  // Fetch all available data first to get latest issue
-  let data: DrawRecord[] = []
   try {
-    // Try fetching with wide range
-    data = await fetchAndParse(type, '00001', '99999')
+    const records = await fetchFromApi(type)
+    if (records.length > 0) {
+      const sliced = records.slice(0, safeCount)
+      try {
+        localStorage.setItem(key, JSON.stringify(sliced))
+      } catch {
+        /* 仅跳过本地缓存 */
+      }
+      return sliced
+    }
   } catch {
-    data = generateFallbackData(type, count)
-  }
-  
-  if (data.length === 0) {
-    return generateFallbackData(type, count)
+    /* 网络/接口不可用：使用内置最近 50 期历史，期号保持 26 开头 */
   }
 
-  // Take most recent N records
-  data = data.slice(0, count)
-  
-  // Cache for 30 minutes
-  localStorage.setItem(cacheKey(type, count), JSON.stringify(data))
-  return data
-}
-
-function generateFallbackData(type: 'ssq' | 'dlt', count: number): DrawRecord[] {
-  const records: DrawRecord[] = []
-  const totalRed = type === 'ssq' ? 33 : 35
-  const totalBlue = type === 'ssq' ? 16 : 12
-  const redCount = type === 'ssq' ? 6 : 5
-  const now = new Date()
-  
-  // Find nearest known issue prefix based on current date
-  const year = now.getFullYear().toString().slice(-2)
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  const baseIssue = year + month + day
-
-  for (let i = 0; i < count; i++) {
-    const date = new Date(now.getTime() - i * (type === 'ssq' ? 86400000 * 3 : 86400000 * 2))
-    const y = date.getFullYear().toString().slice(-2)
-    const m = String(date.getMonth() + 1).padStart(2, '0')
-    const d = String(date.getDate()).padStart(2, '0')
-    const issue = y + m + d + String(i + 1).padStart(2, '0')
-    
-    const reds: number[] = []
-    while (reds.length < redCount) {
-      const n = Math.floor(Math.random() * totalRed) + 1
-      if (!reds.includes(n)) reds.push(n)
-    }
-    reds.sort((a, b) => a - b)
-    
-    const blues: number[] = []
-    while (blues.length < 1) {
-      const n = Math.floor(Math.random() * totalBlue) + 1
-      if (!blues.includes(n)) blues.push(n)
-    }
-    blues.sort((a, b) => a - b)
-    
-    records.push({
-      issue,
-      reds,
-      blues,
-      date: `${date.getFullYear()}-${m}-${d}`,
-    })
-  }
-  return records
+  return getFallbackData(type, safeCount)
 }

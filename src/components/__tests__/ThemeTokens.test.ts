@@ -6,13 +6,14 @@ import { resolve } from 'node:path'
 const css = readFileSync(resolve(process.cwd(), 'src/assets/styles/main.css'), 'utf-8')
 
 describe('glass tokens', () => {
-  it('定义浅色与深色 token', () => {
+  it('定义浅色 glass token', () => {
     expect(css).toMatch(/--glass-bg:/)
-    expect(css).toMatch(/html\[data-theme='dark'\]\s*\{[\s\S]*--glass-bg:/)
+    expect(css).toMatch(/--glass-text:\s*#78350f/)
+    expect(css).toMatch(/--msst-bg-start:\s*#fef3c7/)
   })
 
-  it('深色 token 文字为浅色', () => {
-    const dark = css.match(/html\[data-theme='dark'\]\s*\{([\s\S]*?)\}/)![1]
-    expect(dark).toMatch(/--glass-text:\s*#e8e6e3/)
+  it('不再包含深色主题覆盖', () => {
+    expect(css).not.toMatch(/data-theme/)
+    expect(css).not.toMatch(/--glass-text:\s*#e8e6e3/)
   })
 })

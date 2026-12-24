@@ -357,7 +357,7 @@ const sloganImg = '/msst.png'
 }
 
 .ticket-container {
-  padding: 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -366,25 +366,31 @@ const sloganImg = '/msst.png'
 /* 顶部品牌区 */
 .brand-header {
   width: 100%;
-  height: 72px;
+  height: 36px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .ticket-logo-area {
-  width: 60px;
-  height: 60px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 3px;
+  box-sizing: border-box;
 }
 
 .logo-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border-radius: 6px;
 }
 
 .title-area {
@@ -395,7 +401,7 @@ const sloganImg = '/msst.png'
 }
 
 .lottery-title {
-  font-size: 28px;
+  font-size: 18px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
@@ -416,15 +422,21 @@ const sloganImg = '/msst.png'
 }
 
 .slogan-area {
-  width: 57px;
-  height: 57px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  padding: 3px;
+  box-sizing: border-box;
 }
 
 .slogan-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  border-radius: 6px;
 }
 
 /* 分隔线和间距 */
@@ -434,14 +446,14 @@ const sloganImg = '/msst.png'
   background: #D1D5DB;
 }
 
-.spacer-h4 { height: 4px; width: 100%; }
-.spacer-h8 { height: 8px; width: 100%; }
-.spacer-h12 { height: 12px; width: 100%; }
-.spacer-h16 { height: 16px; width: 100%; }
-.spacer-h20 { height: 20px; width: 100%; }
-.spacer-h24 { height: 24px; width: 100%; }
-.spacer-w8 { width: 8px; flex-shrink: 0; }
-.spacer-w16 { width: 16px; flex-shrink: 0; }
+.spacer-h4 { height: 2px; width: 100%; }
+.spacer-h8 { height: 3px; width: 100%; }
+.spacer-h12 { height: 4px; width: 100%; }
+.spacer-h16 { height: 6px; width: 100%; }
+.spacer-h20 { height: 6px; width: 100%; }
+.spacer-h24 { height: 8px; width: 100%; }
+.spacer-w8 { width: 6px; flex-shrink: 0; }
+.spacer-w16 { width: 10px; flex-shrink: 0; }
 
 /* 期次开奖信息区 */
 .issue-section {
@@ -455,14 +467,14 @@ const sloganImg = '/msst.png'
 }
 
 .issue-num {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   color: #1F2937;
   font-family: 'SourceHanSans-Medium';
 }
 
 .issue-num-value {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
@@ -481,7 +493,7 @@ const sloganImg = '/msst.png'
 }
 
 .date-text {
-  font-size: 12px;
+  font-size: 10px;
   color: #4B5563;
   font-family: 'SourceHanSans-Regular';
   display: flex;
@@ -501,7 +513,7 @@ const sloganImg = '/msst.png'
 }
 
 .code-text {
-  font-size: 12px;
+  font-size: 10px;
   color: #6B7280;
   font-family: 'SourceHanSans-Regular';
 }
@@ -524,14 +536,14 @@ const sloganImg = '/msst.png'
 }
 
 .bet-label {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   color: #1F2937;
   font-family: 'SourceHanSans-Medium';
 }
 
 .bet-value {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
@@ -554,10 +566,10 @@ const sloganImg = '/msst.png'
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  font-size: 12px;
-  margin-right: 4px;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  margin-right: 3px;
   border-radius: 50%;
   background: #10B981;
   color: #FFFFFF;
@@ -574,13 +586,13 @@ const sloganImg = '/msst.png'
 
 /* 组合注数行 */
 .bet-combo-row {
-  margin-top: 4px;
+  margin-top: 2px;
   flex-wrap: wrap;
   gap: 4px 8px;
 }
 
 .bet-combo-count {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
   color: #D97706;
   font-family: 'SourceHanSans-Bold';
@@ -609,9 +621,9 @@ const sloganImg = '/msst.png'
 .dantuo-tip {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
-  margin-top: 8px;
-  padding: 8px 12px;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 5px 8px;
   background: rgba(254, 243, 199, 0.6);
   border-radius: 8px;
   border: 1px solid rgba(253, 230, 138, 0.8);
@@ -619,13 +631,13 @@ const sloganImg = '/msst.png'
 
 .dantuo-tip-icon {
   flex-shrink: 0;
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
 .dantuo-tip-text {
   flex: 1;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1.5;
   color: var(--glass-text);
   font-family: 'SourceHanSans-Regular';
@@ -640,8 +652,8 @@ const sloganImg = '/msst.png'
 
 .copy-btn {
   position: relative;
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   border-radius: 8px;
   border: none;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.22));
@@ -667,15 +679,15 @@ const sloganImg = '/msst.png'
 }
 
 .copy-icon {
-  width: 18px;
-  height: 18px;
+  width: 15px;
+  height: 15px;
   color: var(--glass-text);
 }
 
 /* 复制按钮 Tooltip - 显示在上方，与其他组件一致 */
 .copy-btn-tooltip {
   position: absolute;
-  top: -36px;
+  top: -32px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.75);
@@ -710,7 +722,7 @@ const sloganImg = '/msst.png'
 }
 
 .amount-text {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
@@ -739,10 +751,10 @@ const sloganImg = '/msst.png'
   align-items: center;
   justify-content: flex-start; /* 左对齐，避免居中导致溢出 */
   gap: 0;
-  margin-bottom: 12px;
+  margin-bottom: 4px;
   flex-wrap: wrap; /* 允许换行 */
   width: 100%;
-  padding: 2px 0;
+  padding: 0;
 }
 
 .note-row:last-child {
@@ -758,8 +770,8 @@ const sloganImg = '/msst.png'
 }
 
 .ball {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   border-radius: 9999px;
   display: flex;
   align-items: center;
@@ -776,7 +788,7 @@ const sloganImg = '/msst.png'
 }
 
 .ball-text {
-  font-size: 14px;
+  font-size: 11px;
   font-weight: 700;
   color: #FFFFFF;
   font-family: 'SourceHanSans-Bold';
@@ -788,7 +800,7 @@ const sloganImg = '/msst.png'
 }
 
 .ball-spacer {
-  width: 8px; /* Explicit spacing between balls */
+  width: 4px; /* Explicit spacing between balls */
   flex-shrink: 0;
 }
 
@@ -811,11 +823,11 @@ const sloganImg = '/msst.png'
 /* 胆拖标签 */
 .ball-tag {
   position: absolute;
-  top: 2px;
-  right: 2px;
-  font-size: 8px;
+  top: 0;
+  right: 0;
+  font-size: 7px;
   font-weight: 900;
-  padding: 0px 3px;
+  padding: 0px 2px;
   border-radius: 3px;
   line-height: 1.2;
   color: #FFFFFF;
@@ -833,16 +845,16 @@ const sloganImg = '/msst.png'
 }
 
 .note-separator {
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
   color: #1F2937;
   font-family: 'SourceHanSans-Bold';
-  margin: 0 8px; /* Explicit spacing around separator */
+  margin: 0 4px; /* Explicit spacing around separator */
   flex-shrink: 0;
 }
 
 .spacer-w8 {
-  width: 12px; /* Explicit spacing between groups */
+  width: 8px; /* Explicit spacing between groups */
   flex-shrink: 0;
 }
 
@@ -852,7 +864,7 @@ const sloganImg = '/msst.png'
 }
 
 .charity-text {
-  font-size: 12px;
+  font-size: 11px;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -891,7 +903,7 @@ const sloganImg = '/msst.png'
 
 .station-text,
 .time-text {
-  font-size: 10px;
+  font-size: 9px;
   color: #6B7280;
   font-family: 'SourceHanSans-Regular';
 }
@@ -909,22 +921,22 @@ const sloganImg = '/msst.png'
 }
 
 .barcode-visual {
-  height: 40px;
+  height: 28px;
   width: 100%;
 }
 
 .barcode-svg {
   width: 100%;
-  height: 40px;
+  height: 28px;
   display: block;
 }
 
 .barcode-text {
-  font-size: 12px;
+  font-size: 10px;
   color: #6B7280;
   font-family: 'SourceHanSans-Regular';
   letter-spacing: 1px;
-  margin-top: 8px;
+  margin-top: 4px;
   text-align: center;
   width: 100%;
 }

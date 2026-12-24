@@ -1,27 +1,50 @@
 /* ============================================================
-   液态玻璃交互 —— 全站按钮统一打磨
-   五层玻璃规律 + 统一反馈态 + 可访问性/性能降级
-   依赖 v-lg 指令（src/directives/liquidGlass.ts）写入 --lg-x/--lg-y
+   液态玻璃交互 —— 全站按钮统一材质与反馈
+   参考液态玻璃要点：
+   1. backdrop-filter 模糊 + 提高饱和度
+   2. 半透明渐变底色，透出底层内容
+   3. inset 边缘内高光 + 柔和外阴影，模拟玻璃厚度
+   4. 鼠标跟随 radial-gradient 高光（--mouse-x / --mouse-y）
+   5. hover 抬升、active 按压
+   6. 不支持 backdrop-filter / prefers-reduced-motion 时降级
+   依赖 v-lg 指令（src/directives/liquidGlass.ts）写入鼠标坐标
    ============================================================ */
 
 [data-lg] {
   position: relative;
   isolation: isolate;
+  border-radius: inherit;
+  -webkit-tap-highlight-color: transparent;
+  outline: none !important;
   transition:
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.18s ease,
     background-color 0.18s ease,
     border-color 0.18s ease,
     filter 0.18s ease;
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* 仅非 spotless 元素提升合成层：spotless 网格格子上百个，常驻 will-change 浪费内存 */
+/* 玻璃本体：spotless（选号格/开关等大量小元素）不套材质，避免性能开销与覆盖原有配色 */
 [data-lg]:not(.lg--spotless) {
+  --lg-blur: 16px;
+  --lg-saturate: 180%;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.12) 46%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+  backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate));
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.68),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
+    0 4px 16px rgba(120, 80, 20, 0.08);
   will-change: transform;
 }
 
-/* 跟手光斑：位置由 CSS 变量控制，rAF 节流写入 */
+/* 鼠标跟随高光：位置由 --mouse-x/--mouse-y（兼容 --lg-x/--lg-y）控制，rAF 节流写入 */
 [data-lg]::after {
   content: '';
   position: absolute;
@@ -31,14 +54,14 @@
   z-index: 2;
   opacity: 0;
   background: radial-gradient(
-    circle 150px at var(--lg-x, 50%) var(--lg-y, 0%),
-    rgba(255, 255, 255, 0.33),
-    rgba(255, 255, 255, 0) 72%
+    circle 140px at var(--mouse-x, var(--lg-x, 50%)) var(--mouse-y, var(--lg-y, 50%)),
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0) 70%
   );
   transition: opacity 0.25s ease;
 }
 
-/* before 变体：用于 wq-tab / km-tab（active 下划线占用了 ::after） */
+/* before 变体：用于 active 下划线占用了 ::after 的标签 */
 [data-lg='before']::before {
   content: '';
   position: absolute;
@@ -48,9 +71,9 @@
   z-index: 2;
   opacity: 0;
   background: radial-gradient(
-    circle 150px at var(--lg-x, 50%) var(--lg-y, 0%),
-    rgba(255, 255, 255, 0.33),
-    rgba(255, 255, 255, 0) 72%
+    circle 140px at var(--mouse-x, var(--lg-x, 50%)) var(--mouse-y, var(--lg-y, 50%)),
+    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0) 70%
   );
   transition: opacity 0.25s ease;
 }
@@ -61,6 +84,10 @@
 /* hover 抬升 + 光斑淡入（spotless 不抬升；disabled 不抬升不发光） */
 [data-lg]:not(.lg--spotless):not(:disabled):hover {
   transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
+    0 8px 24px rgba(120, 80, 20, 0.14);
 }
 [data-lg]:not(:disabled):hover::after,
 [data-lg='before']:not(:disabled):hover::before {
@@ -72,23 +99,24 @@
   transform: translateY(0) scale(0.97);
 }
 
-/* 键盘焦点可见（多数按钮原本 outline:none，这里统一补上，!important 确保压过 scoped outline:none） */
-[data-lg]:focus-visible {
-  outline: 2px solid var(--jade, #2d8a5e) !important;
-  outline-offset: 2px;
-}
-
-/* nofocus 修饰符：图标-only 按钮点击/聚焦后不显示外圈焦点环（仅保留图标） */
+/* 去掉所有按钮/可点击元素的 active/focus 外框（用户明确要求，不显示焦点环） */
+[data-lg]:focus,
+[data-lg]:focus-visible,
+[data-lg]:focus-within,
+[data-lg].lg--no-focus,
 [data-lg].lg--no-focus:focus,
 [data-lg].lg--no-focus:focus-visible,
-[data-lg].lg--no-focus:focus-within {
+[data-lg].lg--no-focus:focus-within,
+button:focus,
+button:focus-visible,
+button:focus-within,
+button:active,
+[role='button']:focus,
+[role='button']:focus-visible,
+[role='button']:focus-within,
+[role='button']:active {
   outline: none !important;
-}
-
-/* label 包裹开关时焦点在内层 input 上：用 focus-within 显示开关焦点环 */
-[data-lg]:focus-within {
-  outline: 2px solid var(--jade, #2d8a5e) !important;
-  outline-offset: 2px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* disabled 置灰 */
@@ -97,22 +125,29 @@
   cursor: not-allowed;
 }
 
-/* spotless（切换格子/开关滑块）：不挂光斑，保留按压 + 焦点环 */
+/* spotless（切换格子/开关滑块）：不挂光斑，保留按压反馈 */
 .lg--spotless::after,
 .lg--spotless::before,
 .lg--static::after,
 .lg--static::before {
   display: none;
 }
+.lg--spotless {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  will-change: auto;
+}
 
 /* 不支持 backdrop-filter 的环境：玻璃底退回实色，保持可读 */
 @supports not (backdrop-filter: blur(1px)) {
-  [data-lg].lg--glass {
-    background: rgba(30, 45, 80, 0.94);
+  [data-lg]:not(.lg--spotless) {
+    background-image: none;
+    background-color: rgba(255, 249, 235, 0.96);
+    box-shadow: 0 4px 14px rgba(120, 80, 20, 0.14);
   }
 }
 
-/* 减少动态效果：关闭过渡与光斑，避免眩晕 */
+/* 减少动态效果：关闭过渡、光斑与位移动画，避免眩晕 */
 @media (prefers-reduced-motion: reduce) {
   [data-lg],
   [data-lg]::after,

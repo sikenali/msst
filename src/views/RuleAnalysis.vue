@@ -798,7 +798,7 @@ const dltSteps: StepDef[] = [
 <style scoped>
 /* ═══════════════════════════════════════
    JADE & INK — Rule Analysis Theme
-   变量全局定义于 main.css（浅色/深色两套，随 data-theme 切换）
+   变量全局定义于 main.css（固定浅色宣纸主题）
    ═══════════════════════════════════════ */
 
 .rule-analysis {

@@ -1,11 +1,12 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { SSQ_HISTORY_FALLBACK, DLT_HISTORY_FALLBACK } from '@/data/historyFallback'
 
 // 使用环境变量配置 API 基础 URL，生产环境可配置实际后端地址
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 const SSQ_API_URL = `${API_BASE_URL}/ssq`
 const DLT_API_URL = `${API_BASE_URL}/dlt`
-const SSQ_CACHE_KEY = 'msst_ssq_history'
-const DLT_CACHE_KEY = 'msst_dlt_history'
+const SSQ_CACHE_KEY = 'msst_ssq_history_v2'
+const DLT_CACHE_KEY = 'msst_dlt_history_v2'
 const DEFAULT_DISPLAY_COUNT = 30
 
 export interface SSQHistoryEntry {
@@ -97,7 +98,7 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
       }
     })()
 
-    if (cache && cache.data && cache.data.length > 0) {
+    if (cache && isValidHistoryData(cache.data)) {
       const age = Date.now() - (cache.timestamp || 0)
       if (age < 3600000) {
         if (type === 'ssq') {
@@ -139,33 +140,39 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
         dltHistoryData.value = result.data
         dltLastUpdated.value = result.lastUpdated || new Date(now).toLocaleString('zh-CN')
       }
+    } else if (type === 'ssq' && ssqHistoryData.value.length === 0) {
+      applyFallback('ssq')
+    } else if (type === 'dlt' && dltHistoryData.value.length === 0) {
+      applyFallback('dlt')
     }
   } catch (err) {
     console.error(`Failed to fetch ${type} history data:`, err)
-    // 网络失败时回退到已缓存的（即使过期）数据，避免面板空白
+    // 网络失败时回退到已缓存的（即使过期）数据，避免面板空白；无缓存则用内置最近 50 期
     if (type === 'ssq' && ssqHistoryData.value.length === 0) {
-      const raw = localStorage.getItem(SSQ_CACHE_KEY)
-      if (raw) {
-        try {
+      try {
+        const raw = localStorage.getItem(SSQ_CACHE_KEY)
+        if (raw) {
           const { data, timestamp } = JSON.parse(raw)
           if (data && data.length > 0) {
             ssqHistoryData.value = data
             lastUpdated.value = new Date(timestamp || Date.now()).toLocaleString('zh-CN')
           }
-        } catch { /* ignore */ }
-      }
+        }
+      } catch { /* ignore */ }
+      if (ssqHistoryData.value.length === 0) applyFallback('ssq')
     }
     if (type === 'dlt' && dltHistoryData.value.length === 0) {
-      const raw = localStorage.getItem(DLT_CACHE_KEY)
-      if (raw) {
-        try {
+      try {
+        const raw = localStorage.getItem(DLT_CACHE_KEY)
+        if (raw) {
           const { data, timestamp } = JSON.parse(raw)
           if (data && data.length > 0) {
             dltHistoryData.value = data
             dltLastUpdated.value = new Date(timestamp || Date.now()).toLocaleString('zh-CN')
           }
-        } catch { /* ignore */ }
-      }
+        }
+      } catch { /* ignore */ }
+      if (dltHistoryData.value.length === 0) applyFallback('dlt')
     }
   } finally {
     loading.value = false
@@ -219,6 +226,23 @@ export function useHistoryData() {
   }
 }
 
+function applyFallback(type: 'ssq' | 'dlt') {
+  if (type === 'ssq') {
+    ssqHistoryData.value = SSQ_HISTORY_FALLBACK.slice(0, 50)
+    if (!lastUpdated.value) lastUpdated.value = '内置数据'
+  } else {
+    dltHistoryData.value = DLT_HISTORY_FALLBACK.slice(0, 50)
+    if (!dltLastUpdated.value) dltLastUpdated.value = '内置数据'
+  }
+}
+
+// 防御：拒绝期号全部相同的坏缓存（避免历史趋势整列显示同一期）
+function isValidHistoryData(data: any): boolean {
+  if (!Array.isArray(data) || data.length === 0) return false
+  const issues = new Set(data.map((d: any) => String(d?.issue ?? '')))
+  return issues.size > 1
+}
+
 function loadCachedData() {
   try {
     const ssqCached = localStorage.getItem(SSQ_CACHE_KEY)
@@ -226,16 +250,23 @@ function loadCachedData() {
     
     if (ssqCached) {
       const { data, timestamp } = JSON.parse(ssqCached)
-      ssqHistoryData.value = data
-      lastUpdated.value = new Date(timestamp).toLocaleString('zh-CN')
+      if (isValidHistoryData(data)) {
+        ssqHistoryData.value = data
+        lastUpdated.value = new Date(timestamp).toLocaleString('zh-CN')
+      }
     }
     
     if (dltCached) {
       const { data, timestamp } = JSON.parse(dltCached)
-      dltHistoryData.value = data
-      dltLastUpdated.value = new Date(timestamp).toLocaleString('zh-CN')
+      if (isValidHistoryData(data)) {
+        dltHistoryData.value = data
+        dltLastUpdated.value = new Date(timestamp).toLocaleString('zh-CN')
+      }
     }
   } catch (error) {
     console.error('Failed to load cached data:', error)
   }
+  // 无缓存时先展示内置最近 50 期，网络返回后自动覆盖，避免弹框空白
+  if (ssqHistoryData.value.length === 0) applyFallback('ssq')
+  if (dltHistoryData.value.length === 0) applyFallback('dlt')
 }

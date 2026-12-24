@@ -85,7 +85,7 @@ function selectMethod(i: number) {
 </template>
 
 <style scoped>
-/* 变量全局定义于 main.css（浅色/深色两套，随 data-theme 切换） */
+/* 变量全局定义于 main.css（固定浅色宣纸主题） */
 .diagram-page {
   min-height: 100vh;
   background: var(--ink-bg);

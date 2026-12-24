@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { RiMoneyCnyCircleFill, RiSunLine, RiMoonLine, RiInformationLine } from '@remixicon/vue'
-import { useTheme } from '@/composables/useTheme'
+import { RiMoneyCnyCircleFill, RiInformationLine } from '@remixicon/vue'
 import TabSwitcher from './TabSwitcher.vue'
 
 interface Props {
@@ -20,8 +19,6 @@ const emit = defineEmits<Emits>()
 
 // 彩种切换（顶栏）：父级 v-model:lottery-type
 const lotteryType = defineModel<'ssq' | 'dlt'>('lotteryType', { default: 'ssq' })
-
-const { themeMode, toggle } = useTheme()
 
 function handleLogoClick() {
   emit('logo-click')
@@ -50,12 +47,6 @@ function handleHistory() {
 
         <!-- 右侧按钮组 -->
         <div class="header-actions">
-          <!-- 主题切换按钮（深/浅） -->
-          <button v-lg.nofocus class="history-btn" @click="toggle" :aria-label="themeMode === 'light' ? '切换到深色主题' : '切换到浅色主题'">
-            <RiMoonLine v-if="themeMode === 'light'" class="history-icon-svg" />
-            <RiSunLine v-else class="history-icon-svg" />
-            <span class="header-tooltip">{{ themeMode === 'light' ? '深色' : '浅色' }}</span>
-          </button>
           <!-- 关于按钮 -->
           <button v-lg.nofocus class="history-btn" @click="handleHistory">
             <RiInformationLine class="history-icon-svg" />

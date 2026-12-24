@@ -273,12 +273,16 @@ function handleOverlayClick(e: MouseEvent) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0a0c15;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2));
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.35));
   border-radius: 12px;
+  overflow: hidden;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
 .tz-diagram-wrap :deep(.method-diagram) {
-  width: min(100%, 60vh, 560px);
+  width: min(100%, 56vh, 520px);
   flex-shrink: 0;
 }
 

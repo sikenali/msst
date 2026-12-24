@@ -24,12 +24,19 @@ export const liquidGlass: Directive<HTMLElement> = {
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         const rect = el.getBoundingClientRect()
-        el.style.setProperty('--lg-x', `${e.clientX - rect.left}px`)
-        el.style.setProperty('--lg-y', `${e.clientY - rect.top}px`)
+        const x = `${e.clientX - rect.left}px`
+        const y = `${e.clientY - rect.top}px`
+        el.style.setProperty('--mouse-x', x)
+        el.style.setProperty('--mouse-y', y)
+        // 保留旧变量名兼容既有样式/消费者
+        el.style.setProperty('--lg-x', x)
+        el.style.setProperty('--lg-y', y)
       })
     }
     const onLeave = () => {
       cancelAnimationFrame(frame)
+      el.style.removeProperty('--mouse-x')
+      el.style.removeProperty('--mouse-y')
       el.style.removeProperty('--lg-x')
       el.style.removeProperty('--lg-y')
     }

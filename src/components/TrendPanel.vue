@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
-import { getHistoryData } from '@/composables/useTrendData'
+import { getHistoryData, normalizeIssue } from '@/composables/useTrendData'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 interface Props {
@@ -69,7 +69,8 @@ const recommendation = computed(() => {
     }
   }
   const blueSorted = Array.from(bfreq.entries()).sort((a, b) => b[1] - a[1])
-  const blues = blueSorted.map(e => e[0]).slice(0, 1)
+  const blueCount = activeLottery.value === 'ssq' ? 1 : 2
+  const blues = blueSorted.map(e => e[0]).slice(0, blueCount)
 
   return { red: reds.sort((a, b) => a - b), blue: blues.sort((a, b) => a - b) }
 })
@@ -80,6 +81,10 @@ function handleOverlayClick(e: MouseEvent) {
 
 function pad(n: number): string {
   return String(n).padStart(2, '0')
+}
+
+function formatIssue(issue: string): string {
+  return normalizeIssue(issue)
 }
 </script>
 
@@ -149,13 +154,17 @@ function pad(n: number): string {
                     <tr>
                       <th>期号</th>
                       <th v-for="i in (activeLottery === 'ssq' ? 6 : 5)" :key="'h1'+i">#{{i}}</th>
-                      <th v-if="activeLottery === 'ssq'" class="blue-h">蓝</th>
-                      <th v-else v-for="i in 2" :key="'h2'+i">#{{i}}</th>
+                      <template v-if="activeLottery === 'ssq'">
+                        <th class="blue-h">蓝</th>
+                      </template>
+                      <template v-else>
+                        <th v-for="i in 2" :key="'h2'+i" class="blue-h">#{{i}}</th>
+                      </template>
                     </tr>
                   </thead>
                   <tbody>
                     <tr v-for="(r, ri) in records" :key="r.issue" :class="{ 'row-first': ri === 0 }">
-                      <td class="issue-cell">{{ r.issue.slice(-5) }}</td>
+                      <td class="issue-cell">{{ formatIssue(r.issue) }}</td>
                       <td v-for="n in r.reds" :key="'r'+n" class="num-cell num-red">{{ pad(n) }}</td>
                       <template v-if="activeLottery === 'ssq'">
                         <td v-for="n in r.blues" :key="'b'+n" class="num-cell num-blue">{{ pad(n) }}</td>

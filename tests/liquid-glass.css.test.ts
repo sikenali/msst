@@ -10,8 +10,16 @@ const here = dirname(fileURLToPath(import.meta.url))
 const css = readFileSync(resolve(here, '../src/assets/styles/liquid-glass.css'), 'utf-8')
 
 describe('liquid-glass.css 契约', () => {
+  it('玻璃本体包含 backdrop-filter 模糊 + saturate 与半透明渐变', () => {
+    expect(css).toMatch(/\[data-lg\]:not\(\.lg--spotless\)\s*\{[^}]*backdrop-filter:\s*blur\([^;]*\)\s*saturate\(/)
+    expect(css).toMatch(/\[data-lg\]:not\(\.lg--spotless\)\s*\{[^}]*linear-gradient\(/)
+  })
+  it('inset 边缘高光与阴影在玻璃本体中', () => {
+    expect(css).toMatch(/box-shadow:[^;]*inset 0 1px 1px/)
+  })
   it('跟手光斑 ::after 存在且 pointer-events:none（不遮点击/tooltip）', () => {
     expect(css).toMatch(/\[data-lg\]::after\s*\{[^}]*pointer-events:\s*none/)
+    expect(css).toMatch(/\[data-lg\]::after\s*\{[^}]*var\(--mouse-x/)
   })
   it('before 变体光斑走 ::before', () => {
     expect(css).toMatch(/\[data-lg='before'\]::before/)
@@ -25,8 +33,16 @@ describe('liquid-glass.css 契约', () => {
     expect(css).toMatch(/\[data-lg\]:not\(:disabled\):hover::after/)
     expect(css).toMatch(/\[data-lg='before'\]:not\(:disabled\):hover::before/)
   })
-  it('focus-visible 焦点环', () => {
-    expect(css).toMatch(/\[data-lg\]:focus-visible\s*\{[^}]*outline/)
+  it('focus/focus-visible/focus-within 不显示外框（outline:none）', () => {
+    expect(css).toMatch(/\[data-lg\]:focus-visible/)
+    expect(css).toMatch(/\[data-lg\]:focus-within/)
+    expect(css).not.toMatch(/outline:\s*2px/)
+    expect(css).toMatch(/outline:\s*none\s*!important/)
+  })
+  it('所有按钮/role=button 也去掉 focus/active 外框', () => {
+    expect(css).toMatch(/button:focus-visible/)
+    expect(css).toMatch(/button:active/)
+    expect(css).toMatch(/\[role='button'\]:focus-visible/)
   })
   it('disabled 置灰', () => {
     expect(css).toMatch(/\[data-lg\]:disabled\s*\{[^}]*cursor:\s*not-allowed/)

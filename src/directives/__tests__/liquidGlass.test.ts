@@ -37,6 +37,8 @@ describe('v-lg 指令', () => {
     await new Promise(r => requestAnimationFrame(() => r(null)))
     expect(btn.style.getPropertyValue('--lg-x')).toBe('40px')
     expect(btn.style.getPropertyValue('--lg-y')).toBe('20px')
+    expect(btn.style.getPropertyValue('--mouse-x')).toBe('40px')
+    expect(btn.style.getPropertyValue('--mouse-y')).toBe('20px')
     w.unmount()
   })
 
@@ -49,6 +51,8 @@ describe('v-lg 指令', () => {
     btn.dispatchEvent(new MouseEvent('pointerleave'))
     expect(btn.style.getPropertyValue('--lg-x')).toBe('')
     expect(btn.style.getPropertyValue('--lg-y')).toBe('')
+    expect(btn.style.getPropertyValue('--mouse-x')).toBe('')
+    expect(btn.style.getPropertyValue('--mouse-y')).toBe('')
     w.unmount()
   })
 
