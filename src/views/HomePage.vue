@@ -1173,16 +1173,21 @@ function getTabContent(index: number) {
   box-sizing: border-box;
   width: 48px;
   height: 48px;
-  border: none;
-  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
   padding: 0;
   cursor: pointer;
   flex: 0 0 auto;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
 }
 
 .rule-icon:hover {
   transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
 }
 
 .rule-icon-emoji {

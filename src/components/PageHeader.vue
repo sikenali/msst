@@ -162,8 +162,12 @@ function handleHistory() {
   position: relative;
   width: 32px;
   height: 32px;
-  border: none;
-  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,7 +175,11 @@ function handleHistory() {
   padding: 0;
   flex-shrink: 0;
   z-index: 1;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.history-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
 }
 
 .header-tooltip {
