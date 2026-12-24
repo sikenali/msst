@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch, computed, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiHistoryLine, RiStarLine, RiGridFill } from '@remixicon/vue'
+import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiHistoryLine, RiStarLine, RiGridFill, RiCloseLine } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
 import { setCurrentLotteryType } from '@/composables/useLottery'
 import Toast from '@/components/Toast.vue'
@@ -397,34 +397,42 @@ function getTabContent(index: number) {
       @update:lottery-type="setLotteryType"
     />
 
-    <!-- 规则弹窗 -->
-    <div class="modal-overlay" v-if="showRulesModal" @click="closeRules">
-      <div class="modal-content" @click.stop>
-        <div class="modal-tip-content">
-          <div class="tip-icon-wrapper">
-            <svg class="tip-icon-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- 双手作揖 -->
-              <path d="M12 2C10 4 8 6 8 9C8 12 10 14 12 16C14 14 16 12 16 9C16 6 14 4 12 2Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.2"/>
-              <path d="M7 10C5 11 3 14 4 17C5 20 8 21 10 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-              <path d="M17 10C19 11 21 14 20 17C19 20 16 21 14 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-              <path d="M10 18L12 22L14 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            </svg>
+    <!-- 关于弹窗（与其他功能弹框统一） -->
+    <Transition name="about-modal">
+      <div class="modal-overlay" v-if="showRulesModal" @click="closeRules">
+        <div class="modal-content" @click.stop>
+          <div class="about-header">
+            <h3 class="about-title">关于</h3>
+            <button v-lg class="about-close" @click="closeRules" aria-label="关闭">
+              <RiCloseLine class="about-close-icon" />
+            </button>
           </div>
-          <p class="tip-copyright">©2099  彩友所有  主任的机(sui)制(ji)不如机智的我</p>
-          <div class="tip-text-wrapper">
-            <p class="tip-message">其实你有1000万存款，只不过你忘记了取款密码，每输入一次需要2元，一旦正确，钱就是你的，不着急，不放弃，心若在，梦就在。</p>
+          <div class="about-body">
+            <!-- 顶部：统一 Logo（羊角符号） -->
+            <div class="about-logo">
+              <div class="about-logo-icon">
+                <RiMoneyCnyCircleFill class="about-logo-svg" />
+              </div>
+              <span class="about-logo-text">妙手神透</span>
+            </div>
 
-            <!-- 九字真言 -->
+            <!-- 中间：九字真言 -->
             <div class="nine-syllable-mantra">
               <div class="mantra-item" v-for="(char, index) in mantraChars" :key="index">
                 <RiSparkling2Fill class="mantra-icon" />
                 <span class="mantra-char">{{ char }}</span>
               </div>
             </div>
+
+            <!-- 文案 -->
+            <p class="tip-message">其实你有1000万存款，只不过你忘记了取款密码，每输入一次需要2元，一旦正确，钱就是你的，不着急，不放弃，心若在，梦就在。</p>
+
+            <!-- 底部：版权 -->
+            <p class="tip-copyright">©2099  彩友所有  主任的机(sui)制(ji)不如机智的我</p>
           </div>
         </div>
       </div>
-    </div>
+    </Transition>
 
     <!-- 移动端顶部横排标签栏（纯CSS控制显隐） -->
     <div class="mobile-tab-bar">
@@ -730,7 +738,16 @@ function getTabContent(index: number) {
   100% { transform: rotate(360deg) scale(var(--rain-scale, 1)); }
 }
 
-/* 规则弹窗 */
+/* 关于弹窗（与其他功能弹框统一） */
+.about-modal-enter-active { transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+.about-modal-leave-active { transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1); }
+.about-modal-enter-active .modal-content { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+.about-modal-leave-active .modal-content { transition: transform 0.25s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s cubic-bezier(0.4, 0, 1, 1); }
+.about-modal-enter-from,
+.about-modal-leave-to { opacity: 0; }
+.about-modal-enter-from .modal-content { transform: scale(0.88) translateY(30px); opacity: 0; }
+.about-modal-leave-to .modal-content { transform: scale(0.92) translateY(15px); opacity: 0; }
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -744,44 +761,107 @@ function getTabContent(index: number) {
 
 .modal-content {
   width: 500px;
-  height: 320px;
+  max-width: 96vw;
+  max-height: 90vh;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(200%);
-  -webkit-backdrop-filter: blur(20px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.1);
-  padding: 16px;
-}
-
-.modal-tip-content {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
 }
 
-.tip-icon-wrapper {
-  flex-shrink: 0;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(254,243,199,1) 0%, rgba(255,251,235,1) 100%);
+.about-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 0 16px;
+}
+
+.about-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--glass-text);
+  font-family: 'SourceHanSans-Bold';
+  margin: 0;
+}
+
+.about-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #FCD34D;
-  box-shadow: 0 4px 12px rgba(251, 191, 36, 0.2);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  background: transparent;
+  transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tip-icon-svg {
-  width: 32px;
-  height: 32px;
-  color: #D97706;
+.about-close:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.about-close-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--glass-text);
+}
+
+.about-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px 18px;
+  margin-top: 12px;
+  border-top: 1px solid var(--glass-divider);
+}
+
+/* 顶部：统一 Logo（羊角符号） */
+.about-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.about-logo-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(239, 68, 68, 1) 0%, rgba(245, 158, 11, 1) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+}
+
+.about-logo-svg {
+  width: 30px;
+  height: 30px;
+  color: #FFFFFF;
+}
+
+.about-logo-text {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--glass-text);
+  font-family: 'SourceHanSans-ExtraBold';
+  letter-spacing: 0.5px;
 }
 
 .tip-message {
+  width: 100%;
+  box-sizing: border-box;
   font-size: 15px;
   line-height: 1.8;
   color: var(--glass-text);
@@ -796,14 +876,6 @@ function getTabContent(index: number) {
   letter-spacing: 0.3px;
 }
 
-.tip-text-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 4px;
-}
-
 .tip-copyright {
   font-size: 13px;
   color: var(--glass-text-muted);
@@ -814,14 +886,14 @@ function getTabContent(index: number) {
   letter-spacing: 0.5px;
 }
 
-/* 九字真言 */
+/* 九字真言（居中显示） */
 .nine-syllable-mantra {
   display: flex;
   justify-content: center;
   align-items: flex-end;
   gap: 12px;
-  margin-top: 8px;
-  padding: 12px 0 4px 0;
+  width: 100%;
+  padding: 4px 0;
 }
 
 .mantra-item {
@@ -1328,14 +1400,17 @@ function getTabContent(index: number) {
     padding: 12px 12px;
   }
 
-  /* 规则弹窗移动端适配 */
+  /* 关于弹窗移动端适配 */
   .modal-overlay {
     padding: 12px;
   }
 
   .modal-content {
-    width: 500px;
-    height: 400px;
+    width: 100%;
+  }
+
+  .about-body {
+    padding: 12px 16px 16px;
   }
 
   /* 隐藏左栏实际内容，移动端显示 tab 标签+弹窗 */
