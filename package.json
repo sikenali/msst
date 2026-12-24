@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "fetch-history": "node scripts/fetch-history.mjs",
+    "generate-history-fallback": "node scripts/generate-history-fallback.mjs",
     "vercel-build": "npm run build",
     "generate-picks": "tsx scripts/generate-picks.ts"
   },

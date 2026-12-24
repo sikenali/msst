@@ -15,12 +15,15 @@ jobs:
         with: { node-version: '22' }
       - run: npm ci
       - run: node scripts/fetch-history.mjs
+      # 内置离线兜底与 data/*.json 保持同源：不重新生成会导致历史趋势在无网络时落后一期（如缺 26147）
+      - run: node scripts/generate-history-fallback.mjs
       - run: npx tsx scripts/generate-picks.ts
       - name: Commit data
         run: |
           git config user.name "GitHub Action"
           git config user.email "action@github.com"
           git add data/
+          git add src/data/historyFallback.ts
           git commit -m "chore: daily lottery data & picks" || echo "No changes to commit"
           git push
         env:
