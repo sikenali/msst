@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
 import { getHistoryData, getCachedTrend, normalizeIssue } from '@/composables/useTrendData'
+import { useDailyPicks } from '@/composables/useDailyPicks'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 interface Props {
@@ -82,6 +83,34 @@ const recommendation = computed(() => {
   return { red: reds.sort((a, b) => a - b), blue: blues.sort((a, b) => a - b) }
 })
 
+// 每日推荐：优先用后端 /api/picks（每日自动生成的 5 注），无数据则回退客户端众数/热号单注
+const { dailyPicks, fetchDailyPicks } = useDailyPicks()
+
+// 后端每日一荐按彩种映射为统一 { red[], blue[] }（ssq: red/blue，dlt: front/back → red/blue）
+const backendSets = computed<{ red: number[]; blue: number[] }[]>(() => {
+  const data = dailyPicks.value
+  if (!data) return []
+  if (activeLottery.value === 'ssq') {
+    return (data.ssq?.sets ?? []).map(s => ({
+      red: [...s.red].sort((a, b) => a - b),
+      blue: [s.blue],
+    }))
+  }
+  return (data.dlt?.sets ?? []).map(s => ({
+    red: [...s.front].sort((a, b) => a - b),
+    blue: [...s.back].sort((a, b) => a - b),
+  }))
+})
+
+// 展示的推荐集合：后端 5 注优先，否则客户端单注
+const recSets = computed(() => backendSets.value.length ? backendSets.value : [recommendation.value])
+const recFromBackend = computed(() => backendSets.value.length > 0)
+
+onMounted(() => {
+  // 后端每日一荐（同日内幂等，有缓存则不重复请求）
+  fetchDailyPicks()
+})
+
 function handleOverlayClick(e: MouseEvent) {
   if (e.target === e.currentTarget) emit('close')
 }
@@ -127,20 +156,22 @@ function formatIssue(issue: string): string {
             <div class="trend-graphic">
               <!-- 推荐号码 -->
               <div class="recommendation">
-                <div class="rec-label">今日推荐</div>
+                <div class="rec-label">今日推荐{{ recFromBackend ? ' · 5 注' : '' }}</div>
                 <div class="rec-balls">
-                  <span
-                    v-for="n in recommendation.red"
-                    :key="'r' + n"
-                    class="rec-ball rec-ball--red"
-                  >{{ pad(n) }}</span>
-                  <span
-                    v-for="n in recommendation.blue"
-                    :key="'b' + n"
-                    class="rec-ball rec-ball--blue"
-                  >{{ pad(n) }}</span>
+                  <div v-for="(set, i) in recSets" :key="i" class="rec-set">
+                    <span
+                      v-for="n in set.red"
+                      :key="'r' + n"
+                      class="rec-ball rec-ball--red"
+                    >{{ pad(n) }}</span>
+                    <span
+                      v-for="n in set.blue"
+                      :key="'b' + n"
+                      class="rec-ball rec-ball--blue"
+                    >{{ pad(n) }}</span>
+                  </div>
                 </div>
-                <div class="rec-source">基于近 {{ activeTab }} 期走势分析</div>
+                <div class="rec-source">{{ recFromBackend ? '每日自动生成 · 基于 data/picks.json' : '基于近 ' + activeTab + ' 期走势分析' }}</div>
               </div>
 
               <!-- 走势表格 -->
@@ -192,7 +223,7 @@ function formatIssue(issue: string): string {
 
           <template #desc>
             <div class="trend-rule-desc">
-              生成规则：统计近 {{ activeTab }} 期各号码出现频率，取红球/前区热号（双色球 6 枚、大乐透 5 枚）与蓝球/后区最高频号组成推荐。号码概率每期均等，推荐仅供结构参考。
+              {{ recFromBackend ? '每日推荐由后端每日自动生成（data/picks.json，每彩种 5 注），基于历史走势与组合规则。' : '生成规则：统计近 ' + activeTab + ' 期各号码出现频率，取红球/前区热号（双色球 6 枚、大乐透 5 枚）与蓝球/后区最高频号组成推荐。号码概率每期均等，推荐仅供结构参考。' }}
             </div>
           </template>
 
@@ -358,6 +389,13 @@ function formatIssue(issue: string): string {
   font-weight: 600;
 
 }.rec-balls {
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+
+}.rec-set {
 
   display: flex;
   justify-content: center;
