@@ -26,7 +26,7 @@ min_os_version: 1.5.0
 unsupported_platforms:
   - ios
 locales:
-  zh-CN:
+  zh:
     name: 妙手神透
     description: 自托管彩票选号分析工具，支持双色球/大乐透
   en:
