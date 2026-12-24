@@ -396,8 +396,9 @@ function calculateTotalAmount(): number {
             :aria-label="isFloatExpanded ? '收起操作菜单' : '展开操作菜单'"
             :aria-expanded="isFloatExpanded"
           >
-            <RiRefreshLine v-if="!isFloatExpanded" class="ri-float-main-icon" />
-            <RiCloseLine v-else class="ri-float-main-icon" />
+            <span class="ri-float-main-text" :class="lotteryType === 'dlt' ? 'ri-float-main-text--dlt' : ''">
+              {{ lotteryType === 'ssq' ? '福' : '财' }}
+            </span>
           </button>
         </div>
       </div>
@@ -635,10 +636,24 @@ function calculateTotalAmount(): number {
   transform: scale(1.08);
 }
 
-.ri-float-main-icon {
-  width: 14px;
-  height: 14px;
-  color: var(--glass-text);
+.ri-float-main-text {
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #DC2626 0%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-family: 'SourceHanSans-Black';
+  line-height: 1;
+}
+
+.ri-float-main-text--dlt {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .ri-float-icons {

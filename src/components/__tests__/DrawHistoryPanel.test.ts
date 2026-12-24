@@ -54,4 +54,22 @@ describe('DrawHistoryPanel 网格', () => {
     expect(wrapper.find('.dhp-close').exists()).toBe(true)
     expect(wrapper.find('.dhp-refresh').exists()).toBe(true)
   })
+
+  it('大乐透：切到 DLT 后前区/后区命中列正确', async () => {
+    dltHistoryData.value = [
+      { issue: '26146', front: [2, 11, 15, 21, 25], back: [2, 12] },
+      { issue: '26145', front: [13, 16, 17, 25, 29], back: [1, 10] },
+    ]
+    const wrapper = mount(DrawHistoryPanel, { props: { visible: true } })
+    await nextTick()
+    await wrapper.findAll('.dhp-tab')[1].trigger('click')
+    await nextTick()
+
+    // 表头 + 2 数据行；第 1 数据行为最近一期 26146
+    const rows = wrapper.findAll('.dhp-grid-row')
+    const firstData = rows[1]
+    expect(firstData.findAll('.dhp-cell--issue').map(e => e.text())).toEqual(['26146'])
+    expect(firstData.findAll('.dhp-hit--front').map(e => e.text())).toEqual(['02', '11', '15', '21', '25'])
+    expect(firstData.findAll('.dhp-hit--back').map(e => e.text())).toEqual(['02', '12'])
+  })
 })

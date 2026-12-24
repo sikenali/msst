@@ -23,6 +23,43 @@ export interface DLTHistoryEntry {
 
 export const ssqHistoryData = ref<SSQHistoryEntry[]>([])
 export const dltHistoryData = ref<DLTHistoryEntry[]>([])
+
+// 期号归一为 5 位展示（7 位 2026146 → 26146）
+function normalizeIssue(issue: any): string {
+  const s = String(issue ?? '').trim()
+  return s.length > 5 ? s.slice(-5) : s
+}
+
+// 防御：把任意来源（API / 缓存）的条目归一为应用所需结构，
+// 避免坏数据导致大乐透前后区错位或期号异常。
+function normalizeEntry(type: 'ssq' | 'dlt', item: any): SSQHistoryEntry | DLTHistoryEntry | null {
+  if (!item || typeof item !== 'object') return null
+  const issue = normalizeIssue(item.issue)
+  if (!issue) return null
+  if (type === 'ssq') {
+    const red = Array.isArray(item.red) ? item.red : Array.isArray(item.reds) ? item.reds : []
+    const blue = Array.isArray(item.blue)
+      ? item.blue[0]
+      : typeof item.blue === 'number'
+        ? item.blue
+        : Array.isArray(item.blues)
+          ? item.blues[0]
+          : 0
+    if (red.length < 6 || !(blue >= 1 && blue <= 16)) return null
+    return { issue, red: red.slice(0, 6), blue }
+  }
+  const front = Array.isArray(item.front) ? item.front : Array.isArray(item.reds) ? item.reds : []
+  const back = Array.isArray(item.back) ? item.back : Array.isArray(item.blues) ? item.blues : []
+  if (front.length < 5 || back.length < 2) return null
+  return { issue, front: front.slice(0, 5), back: back.slice(0, 2) }
+}
+
+function normalizeList(type: 'ssq' | 'dlt', data: any): (SSQHistoryEntry | DLTHistoryEntry)[] {
+  if (!Array.isArray(data)) return []
+  return data
+    .map((item: any) => normalizeEntry(type, item))
+    .filter(Boolean) as (SSQHistoryEntry | DLTHistoryEntry)[]
+}
 // 按彩种分别跟踪加载态：ssq 与 dlt 可并发请求，互不阻塞
 export const ssqLoading = ref(false)
 export const dltLoading = ref(false)
@@ -102,9 +139,9 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
       const age = Date.now() - (cache.timestamp || 0)
       if (age < 3600000) {
         if (type === 'ssq') {
-          ssqHistoryData.value = cache.data
+          ssqHistoryData.value = normalizeList('ssq', cache.data) as SSQHistoryEntry[]
         } else {
-          dltHistoryData.value = cache.data
+          dltHistoryData.value = normalizeList('dlt', cache.data) as DLTHistoryEntry[]
         }
         const updatedStr = new Date(cache.timestamp).toLocaleString('zh-CN')
         if (type === 'ssq') lastUpdated.value = updatedStr
@@ -126,19 +163,22 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
 
     if (result.success && result.data && result.data.length > 0) {
       const now = Date.now()
-      // 隐私模式/存储受限时 setItem 会抛错：不能因此中断内存赋值
-      try {
-        localStorage.setItem(cacheKey, JSON.stringify({ data: result.data, timestamp: now }))
-      } catch {
-        /* 仅跳过本地缓存，内存照常展示 */
-      }
+      const normalized = normalizeList(type, result.data)
+      if (normalized.length > 0) {
+        // 隐私模式/存储受限时 setItem 会抛错：不能因此中断内存赋值
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ data: normalized, timestamp: now }))
+        } catch {
+          /* 仅跳过本地缓存，内存照常展示 */
+        }
 
-      if (type === 'ssq') {
-        ssqHistoryData.value = result.data
-        lastUpdated.value = result.lastUpdated || new Date(now).toLocaleString('zh-CN')
-      } else {
-        dltHistoryData.value = result.data
-        dltLastUpdated.value = result.lastUpdated || new Date(now).toLocaleString('zh-CN')
+        if (type === 'ssq') {
+          ssqHistoryData.value = normalized as SSQHistoryEntry[]
+          lastUpdated.value = result.lastUpdated || new Date(now).toLocaleString('zh-CN')
+        } else {
+          dltHistoryData.value = normalized as DLTHistoryEntry[]
+          dltLastUpdated.value = result.lastUpdated || new Date(now).toLocaleString('zh-CN')
+        }
       }
     } else if (type === 'ssq' && ssqHistoryData.value.length === 0) {
       applyFallback('ssq')
@@ -251,7 +291,7 @@ function loadCachedData() {
     if (ssqCached) {
       const { data, timestamp } = JSON.parse(ssqCached)
       if (isValidHistoryData(data)) {
-        ssqHistoryData.value = data
+        ssqHistoryData.value = normalizeList('ssq', data) as SSQHistoryEntry[]
         lastUpdated.value = new Date(timestamp).toLocaleString('zh-CN')
       }
     }
@@ -259,7 +299,7 @@ function loadCachedData() {
     if (dltCached) {
       const { data, timestamp } = JSON.parse(dltCached)
       if (isValidHistoryData(data)) {
-        dltHistoryData.value = data
+        dltHistoryData.value = normalizeList('dlt', data) as DLTHistoryEntry[]
         dltLastUpdated.value = new Date(timestamp).toLocaleString('zh-CN')
       }
     }
