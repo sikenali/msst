@@ -715,7 +715,22 @@ function calculateTotalAmount(): number {
   height: 14px;
 }
 
-/* hover 显示文字（气泡） */
+/* hover 显示文字（气泡）+ 指向图标的小箭头 */
+.ri-float-icon::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-bottom-color: rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  z-index: 5;
+}
+
 .ri-float-icon::after {
   content: attr(data-label);
   position: absolute;
@@ -740,7 +755,9 @@ function calculateTotalAmount(): number {
 }
 
 .ri-float-icon:hover::after,
-.ri-float-icon:focus-visible::after {
+.ri-float-icon:focus-visible::after,
+.ri-float-icon:hover::before,
+.ri-float-icon:focus-visible::before {
   opacity: 1;
   visibility: visible;
 }
