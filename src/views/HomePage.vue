@@ -1269,6 +1269,8 @@ function getTabContent(index: number) {
 
 .home-footer {
   width: 100%;
+  /* width:100% + 水平 padding 在 content-box 下会把底栏撑出视口，版权文字与右端图标被裁切 */
+  box-sizing: border-box;
   background: transparent;
   padding: 8px 0;
   position: relative;
@@ -1632,6 +1634,8 @@ function getTabContent(index: number) {
     max-width: none;
     margin: 0;
     padding: 0 20px;
+    /* content-box 时 width:100% + padding 会溢出视口 40px，最后一枚图标被裁切 */
+    box-sizing: border-box;
   }
 
   .rule-icon {

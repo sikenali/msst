@@ -243,7 +243,8 @@ function handleHistory() {
     width: 100%;
     gap: 8px;
     align-items: center;
-    justify-content: space-around;
+    /* 左 logo / 右操作按钮分居两端，避免与绝对居中的彩种切换 TabSwitcher 重叠 */
+    justify-content: space-between;
     padding: 12px 8px;
     box-sizing: border-box;
   }
