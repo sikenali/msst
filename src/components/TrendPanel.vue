@@ -466,7 +466,9 @@ function formatIssue(issue: string): string {
 .issue-cell {
   font-size: 11px !important;
   color: var(--glass-text-muted);
-  min-width: 48px;
+  /* 期号列宽度 = 5 位数字宽度，显示更窄 */
+  min-width: 40px;
+  max-width: 40px;
   white-space: nowrap;
 }
 

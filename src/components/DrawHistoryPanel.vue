@@ -413,7 +413,8 @@ function handleOverlayClick(e: MouseEvent) {
   color: var(--glass-text);
   text-align: left;
   padding-left: 6px;
-  min-width: 64px;
+  /* 期号列宽度 = 5 位数字宽度 */
+  min-width: 44px;
 }
 
 .dhp-cell--front { border-right: 1px dashed rgba(253, 230, 138, 0.4); }
