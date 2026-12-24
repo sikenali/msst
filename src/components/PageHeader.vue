@@ -68,7 +68,9 @@ function handleHistory() {
   box-shadow: none;
   position: relative;
   z-index: 10;
-  top: -12px;
+  top: 0;
+  /* webview 刘海/状态栏遮挡：顶部留出安全区 */
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .header-inner {

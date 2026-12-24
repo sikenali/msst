@@ -379,7 +379,6 @@ function calculateTotalAmount(): number {
               v-lg.nofocus
               class="ri-float-icon"
               :class="{ show: isFloatExpanded }"
-              :data-label="icon.label"
               :style="{ transitionDelay: isFloatExpanded ? `${(index + 1) * 0.06}s` : '0s' }"
               @click="handleFloatIconClick(icon.type)"
               role="button"
@@ -388,6 +387,7 @@ function calculateTotalAmount(): number {
               @keydown.enter="handleFloatIconClick(icon.type)"
             >
               <component :is="icon.icon" class="ri-float-icon-svg" :style="{ color: icon.color }" />
+              <span class="ri-float-icon-tooltip">{{ icon.label }}</span>
             </div>
           </div>
           <button
@@ -715,31 +715,13 @@ function calculateTotalAmount(): number {
   height: 14px;
 }
 
-/* hover 显示文字（气泡）+ 指向图标的小箭头 */
-.ri-float-icon::before {
-  content: '';
-  position: absolute;
-  top: calc(100% + 2px);
-  left: 50%;
-  transform: translateX(-50%);
-  border: 4px solid transparent;
-  border-bottom-color: rgba(0, 0, 0, 0.75);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.2s, visibility 0.2s;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.ri-float-icon::after {
-  content: attr(data-label);
+/* hover 显示文字（气泡）：用真实 span（伪元素 ::after 在动效容器内 Chromium 不绘制文字） */
+.ri-float-icon-tooltip {
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   color: #FFFFFF;
   font-size: 11px;
   font-weight: 500;
@@ -754,10 +736,19 @@ function calculateTotalAmount(): number {
   z-index: 5;
 }
 
-.ri-float-icon:hover::after,
-.ri-float-icon:focus-visible::after,
-.ri-float-icon:hover::before,
-.ri-float-icon:focus-visible::before {
+/* 指向图标的小箭头 */
+.ri-float-icon-tooltip::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-bottom-color: rgba(0, 0, 0, 0.75);
+}
+
+.ri-float-icon:hover .ri-float-icon-tooltip,
+.ri-float-icon:focus-visible .ri-float-icon-tooltip {
   opacity: 1;
   visibility: visible;
 }

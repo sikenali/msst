@@ -36,8 +36,8 @@ describe('inline 结果区布局', () => {
     await w.vm.$nextTick()
     const icons = w.findAll('.ri-float-icon')
     expect(icons.length).toBe(4)
-    // 每个图标带 hover 文字（data-label 气泡）
-    const labels = icons.map(i => i.attributes('data-label'))
+    // 每个图标带 hover 文字（tooltip span）
+    const labels = icons.map(i => i.find('.ri-float-icon-tooltip').text())
     expect(labels).toEqual(['换一批', '复制号码', '分享', '保存图片'])
     // 换一批（第一个）→ regenerate
     await icons[0].trigger('click')
