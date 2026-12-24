@@ -25,8 +25,8 @@ import { toasts } from './toast'
   </Teleport>
 </template>
 
-<style scoped>
-.toast-container {
+<style scoped>.toast-container {
+
   position: fixed;
   top: 24px;
   left: 50%;
@@ -36,9 +36,9 @@ import { toasts } from './toast'
   flex-direction: column;
   gap: 12px;
   pointer-events: none;
-}
 
-.toast {
+}.toast {
+
   padding: 12px 24px;
   border-radius: 12px;
   font-size: 14px;
@@ -51,38 +51,39 @@ import { toasts } from './toast'
   max-width: 90vw;
   text-align: center;
   white-space: nowrap;
-}
 
-.toast--success {
+}.toast--success {
+
   background: rgba(34, 197, 94, 0.9);
   color: #FFFFFF;
-}
 
-.toast--error {
+}.toast--error {
+
   background: rgba(239, 68, 68, 0.9);
   color: #FFFFFF;
-}
 
-.toast--info {
+}.toast--info {
+
   background: rgba(59, 130, 246, 0.9);
   color: #FFFFFF;
-}
 
-.toast-enter-active {
+}.toast-enter-active {
+
   transition: all 0.3s ease;
-}
 
-.toast-leave-active {
+}.toast-leave-active {
+
   transition: all 0.3s ease;
-}
 
-.toast-enter-from {
+}.toast-enter-from {
+
   opacity: 0;
   transform: translateY(-20px);
-}
 
-.toast-leave-to {
+}.toast-leave-to {
+
   opacity: 0;
   transform: translateY(-20px);
+
 }
 </style>

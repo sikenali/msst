@@ -87,32 +87,36 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
   </div>
 </template>
 
-<style scoped>
-.wuxing-grid {
+<style scoped>.wuxing-grid {
+
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.wuxing-row {
+
+}.wuxing-row {
+
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.wuxing-row-label {
+
+}.wuxing-row-label {
+
   width: 16px;
   font-size: 12px;
   font-weight: 900;
   font-family: var(--font-cn);
   text-align: center;
   flex-shrink: 0;
-}
-.wuxing-row-numbers {
+
+}.wuxing-row-numbers {
+
   display: flex;
   gap: 6px;
   justify-content: space-between;
   flex: 1;
-}
-.wuxing-cell {
+
+}.wuxing-cell {
+
   width: 34px;
   height: 34px;
   box-sizing: border-box;
@@ -132,46 +136,59 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
   -webkit-user-select: none;
   transition: all 0.15s;
   line-height: 1;
-}
-.wuxing-cell:hover:not(:disabled) {
+
+}@media (hover: hover) and (pointer: fine) {
+  .wuxing-cell:hover:not(:disabled) {
+
   transform: scale(1.08);
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-}
-.wuxing-cell:active:not(:disabled) {
+
+  }
+}.wuxing-cell:active:not(:disabled) {
+
   transform: scale(0.95);
-}
-.wuxing-cell:disabled {
+
+}.wuxing-cell:disabled {
+
   opacity: 0.4;
   cursor: not-allowed;
-}
-.wuxing-cell--selected {
+
+}.wuxing-cell--selected {
+
   box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-}
-.wuxing-cell--empty {
+
+}.wuxing-cell--empty {
+
   cursor: default;
   pointer-events: none;
   opacity: 0.6;
-}
-.wuxing-cell--empty .coin-icon {
+
+}.wuxing-cell--empty .coin-icon {
+
   width: 18px;
   height: 18px;
-}
 
-@media screen and (max-width: 767px) {
-  .wuxing-cell {
+}@media screen and (max-width: 767px) {
+.wuxing-cell {
+
     width: 28px;
     height: 28px;
     font-size: 11px;
-  }
-  .wuxing-row-label {
+  
+}.wuxing-row-label {
+
     width: 18px;
     font-size: 12px;
-  }
-  .wuxing-row {
+  
+}.wuxing-row {
+
     gap: 4px;
-  }
-  .wuxing-row-numbers {
+  
+}.wuxing-row-numbers {
+
     gap: 2px;
-  }
+  
+}
+
 }
 </style>

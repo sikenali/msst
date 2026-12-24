@@ -58,9 +58,9 @@ function handleHistory() {
     </header>
 </template>
 
-<style scoped>
-/* 顶部导航栏 - 悬浮透明背景 */
+<style scoped>/* 顶部导航栏 - 悬浮透明背景 */
 .home-header {
+
   width: 100%;
   padding: 0;
   margin: 0;
@@ -71,34 +71,34 @@ function handleHistory() {
   top: 0;
   /* webview 刘海/状态栏遮挡：顶部留出安全区（env 为 0 时兜底 12px） */
   padding-top: max(env(safe-area-inset-top, 0px), 12px);
-}
 
-.header-inner {
+}.header-inner {
+
   padding: 0;
   max-width: none;
   margin: 0;
   width: 100%;
-}
 
-.header-content {
+}.header-content {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
   padding: 10px 0;
-}
 
-/* 彩种切换：水平/垂直双居中 */
+}/* 彩种切换：水平/垂直双居中 */
 .header-lottery {
+
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   z-index: 2;
-}
 
-/* 极浅分隔线 */
+}/* 极浅分隔线 */
 .header-content::after {
+
   content: '';
   position: absolute;
   bottom: 0;
@@ -106,16 +106,16 @@ function handleHistory() {
   right: 24px;
   height: 1px;
   background: rgba(0, 0, 0, 0.05);
-}
 
-.logo-area {
+}.logo-area {
+
   display: flex;
   align-items: center;
   z-index: 1;
   margin-left: 12px;
-}
 
-.logo-icon {
+}.logo-icon {
+
   width: 28px;
   height: 28px;
   border-radius: 9999px;
@@ -124,43 +124,43 @@ function handleHistory() {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
 
-.logo-svg {
+}.logo-svg {
+
   width: 16px;
   height: 20px;
   font-size: 14px;
   color: #FFFFFF;
-}
 
-.logo-spacer {
+}.logo-spacer {
+
   width: 6px;
-}
 
-.logo-text {
+}.logo-text {
+
   font-size: 16px;
   font-weight: 800;
   line-height: 1.2;
   color: var(--glass-text);
   font-family: var(--font-cn);
   margin: 0;
-}
 
-.history-icon-svg {
+}.history-icon-svg {
+
   width: 18px;
   height: 18px;
   color: var(--color-blue-500);
-}
 
-.header-actions {
+}.header-actions {
+
   display: flex;
   align-items: center;
   gap: 4px;
   position: relative;
   z-index: 1;
-}
 
-.history-btn {
+}.history-btn {
+
   position: relative;
   width: 32px;
   height: 32px;
@@ -178,13 +178,15 @@ function handleHistory() {
   flex-shrink: 0;
   z-index: 1;
   transition: transform 0.2s ease, background 0.2s ease;
-}
 
-.history-btn:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .history-btn:hover {
+
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
-}
 
-.header-tooltip {
+  }
+}.header-tooltip {
+
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -203,9 +205,9 @@ function handleHistory() {
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
   font-family: var(--font-cn);
-}
 
-.header-tooltip::before {
+}.header-tooltip::before {
+
   content: '';
   position: absolute;
   bottom: 100%;
@@ -213,19 +215,23 @@ function handleHistory() {
   transform: translateX(-50%);
   border: 5px solid transparent;
   border-bottom-color: rgba(0, 0, 0, 0.75);
-}
 
-.history-btn:hover .header-tooltip {
+}@media (hover: hover) and (pointer: fine) {
+  .history-btn:hover .header-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-.history-btn:hover {
+  }
+}@media (hover: hover) and (pointer: fine) {
+  .history-btn:hover {
+
   transform: translateY(-1px);
-}
 
-/* 移动端适配 */
+  }
+}/* 移动端适配 */
 @media screen and (max-width: 767px) {
+
   .home-header {
     top: -8px;
     padding: 8px 0;
@@ -287,10 +293,10 @@ function handleHistory() {
     width: 16px;
     height: 16px;
   }
-}
 
-/* 平板适配 */
+}/* 平板适配 */
 @media screen and (min-width: 768px) {
+
   .header-inner {
     padding: 0 32px;
     max-width: 1158px;
@@ -303,10 +309,10 @@ function handleHistory() {
     padding: 12px 0;
     justify-content: space-between;
   }
-}
 
-/* 桌面端适配 */
+}/* 桌面端适配 */
 @media screen and (min-width: 1024px) {
+
   .home-header {
     padding: 10px 0;
   }
@@ -351,5 +357,6 @@ function handleHistory() {
     width: 18px;
     height: 18px;
   }
+
 }
 </style>

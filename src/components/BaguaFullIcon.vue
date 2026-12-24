@@ -33,10 +33,11 @@
 <script setup lang="ts">
 </script>
 
-<style scoped>
-.bagua-full-icon {
+<style scoped>.bagua-full-icon {
+
   width: 100%;
   height: 100%;
   color: currentColor;
+
 }
 </style>

@@ -32,8 +32,8 @@ defineSlots<{
   </div>
 </template>
 
-<style scoped>
-.fpl {
+<style scoped>.fpl {
+
   display: grid;
   grid-template-columns: 200px 1fr;
   grid-template-rows: 1fr auto;
@@ -50,17 +50,18 @@ defineSlots<{
   border-radius: 16px;
   color: var(--glass-text, #f5f2ee);
   overflow: hidden;
-}
 
-.fpl-left {
+}.fpl-left {
+
   grid-area: left;
   min-height: 0;
   overflow-y: auto;
   padding: 12px;
   border-right: 1px solid var(--glass-divider, rgba(255, 255, 255, 0.08));
-}
+  overscroll-behavior: contain;
 
-.fpl-graphic {
+}.fpl-graphic {
+
   grid-area: graphic;
   min-height: 0;
   min-width: 0;
@@ -69,9 +70,10 @@ defineSlots<{
   display: flex;
   align-items: flex-start;
   justify-content: center;
-}
+  overscroll-behavior: contain;
 
-.fpl-desc {
+}.fpl-desc {
+
   grid-area: desc;
   min-height: 0;
   overflow-y: auto;
@@ -80,9 +82,10 @@ defineSlots<{
   line-height: 1.7;
   color: var(--glass-text-muted, rgba(245, 242, 238, 0.75));
   border-top: 1px solid var(--glass-divider, rgba(255, 255, 255, 0.08));
-}
+  overscroll-behavior: contain;
 
-.fpl-footer {
+}.fpl-footer {
+
   grid-area: footer;
   padding: 10px 12px;
   border-top: 1px solid var(--glass-divider, rgba(255, 255, 255, 0.08));
@@ -91,10 +94,10 @@ defineSlots<{
   justify-content: center;
   gap: 8px;
   flex-wrap: wrap;
-}
 
-@media (max-width: 640px) {
-  .fpl {
+}@media (max-width: 640px) {
+.fpl {
+
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto auto;
     grid-template-areas:
@@ -102,11 +105,14 @@ defineSlots<{
       'graphic'
       'desc'
       'footer';
-  }
-  .fpl-left {
+  
+}.fpl-left {
+
     border-right: none;
     border-bottom: 1px solid var(--glass-divider, rgba(255, 255, 255, 0.08));
     overflow-x: auto;
-  }
+  
+}
+
 }
 </style>

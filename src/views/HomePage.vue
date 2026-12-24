@@ -716,8 +716,8 @@ function getTabContent(index: number) {
   </div>
 </template>
 
-<style scoped>
-.home-page {
+<style scoped>.home-page {
+
   height: 100vh;
   height: 100dvh; /* 移动端动态视口，避免 100vh 超出可视区产生滚动条 */
   overflow: hidden;
@@ -725,61 +725,72 @@ function getTabContent(index: number) {
   flex-direction: column;
   background: transparent;
   position: relative;
-}
 
-/* PC 端隐藏移动端标签栏 */
+}/* PC 端隐藏移动端标签栏 */
 .mobile-tab-bar {
-  display: none;
-}
 
-/* 背景雨动画 */
+  display: none;
+
+}/* 背景雨动画 */
 .rain-bg {
+
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-}
 
-.rain-drop {
+}.rain-drop {
+
   position: absolute;
   top: -10%;
   animation: rain-fall linear infinite, spin linear infinite;
-}
 
-.rain-icon {
+}.rain-icon {
+
   width: 24px;
   height: 24px;
   color: var(--color-amber-700); /* 双色球金色 */
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
-}
 
-.rain-icon.dlt-rain {
+}.rain-icon.dlt-rain {
+
   color: #1D4ED8; /* 大乐透蓝色 */
+
+}@keyframes rain-fall {
+0% {
+ top: -10%; 
+}100% {
+ top: 110%; 
 }
 
-@keyframes rain-fall {
-  0% { top: -10%; }
-  100% { top: 110%; }
+}@keyframes spin {
+0% {
+ transform: rotate(0deg) scale(var(--rain-scale, 1)); 
+}50% {
+ transform: rotate(180deg) scale(var(--rain-scale, 1)); 
+}100% {
+ transform: rotate(360deg) scale(var(--rain-scale, 1)); 
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg) scale(var(--rain-scale, 1)); }
-  50% { transform: rotate(180deg) scale(var(--rain-scale, 1)); }
-  100% { transform: rotate(360deg) scale(var(--rain-scale, 1)); }
-}
+}/* 关于弹窗（与其他功能弹框统一） */
+.about-modal-enter-active {
+ transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); 
+}.about-modal-leave-active {
+ transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1); 
+}.about-modal-enter-active .modal-content {
+ transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); 
+}.about-modal-leave-active .modal-content {
+ transition: transform 0.25s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s cubic-bezier(0.4, 0, 1, 1); 
+}.about-modal-enter-from,
+.about-modal-leave-to {
+ opacity: 0; 
+}.about-modal-enter-from .modal-content {
+ transform: scale(0.88) translateY(30px); opacity: 0; 
+}.about-modal-leave-to .modal-content {
+ transform: scale(0.92) translateY(15px); opacity: 0; 
+}.modal-overlay {
 
-/* 关于弹窗（与其他功能弹框统一） */
-.about-modal-enter-active { transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
-.about-modal-leave-active { transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1); }
-.about-modal-enter-active .modal-content { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
-.about-modal-leave-active .modal-content { transition: transform 0.25s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s cubic-bezier(0.4, 0, 1, 1); }
-.about-modal-enter-from,
-.about-modal-leave-to { opacity: 0; }
-.about-modal-enter-from .modal-content { transform: scale(0.88) translateY(30px); opacity: 0; }
-.about-modal-leave-to .modal-content { transform: scale(0.92) translateY(15px); opacity: 0; }
-
-.modal-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -788,9 +799,9 @@ function getTabContent(index: number) {
   justify-content: center;
   background: var(--overlay-bg);
   padding: 24px;
-}
 
-.modal-content {
+}.modal-content {
+
   width: 500px;
   max-width: 96vw;
   max-height: 90vh;
@@ -803,24 +814,24 @@ function getTabContent(index: number) {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
-}
 
-.about-header {
+}.about-header {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px 0 16px;
-}
 
-.about-title {
+}.about-title {
+
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
   font-family: var(--font-cn);
   margin: 0;
-}
 
-.about-close {
+}.about-close {
+
   width: 28px;
   height: 28px;
   border-radius: 9999px;
@@ -832,19 +843,21 @@ function getTabContent(index: number) {
   padding: 0;
   background: transparent;
   transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-.about-close:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .about-close:hover {
+
   background: rgba(0, 0, 0, 0.05);
-}
 
-.about-close-icon {
+  }
+}.about-close-icon {
+
   width: 18px;
   height: 18px;
   color: var(--glass-text);
-}
 
-.about-body {
+}.about-body {
+
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -855,17 +868,18 @@ function getTabContent(index: number) {
   padding: 16px 20px 18px;
   margin-top: 12px;
   border-top: 1px solid var(--glass-divider);
-}
+  overscroll-behavior: contain;
 
-/* 顶部：统一 Logo（羊角符号） */
+}/* 顶部：统一 Logo（羊角符号） */
 .about-logo {
+
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-}
 
-.about-logo-icon {
+}.about-logo-icon {
+
   width: 56px;
   height: 56px;
   border-radius: 9999px;
@@ -874,23 +888,23 @@ function getTabContent(index: number) {
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
-}
 
-.about-logo-svg {
+}.about-logo-svg {
+
   width: 30px;
   height: 30px;
   color: #FFFFFF;
-}
 
-.about-logo-text {
+}.about-logo-text {
+
   font-size: 16px;
   font-weight: 800;
   color: var(--glass-text);
   font-family: var(--font-cn);
   letter-spacing: 0.5px;
-}
 
-.tip-message {
+}.tip-message {
+
   width: 100%;
   box-sizing: border-box;
   font-size: 16px;
@@ -905,9 +919,9 @@ function getTabContent(index: number) {
   border: 1px solid var(--glass-divider);
   box-shadow: inset 0 1px 3px rgba(180, 83, 9, 0.08);
   letter-spacing: 0.3px;
-}
 
-.tip-copyright {
+}.tip-copyright {
+
   font-size: 14px;
   color: var(--glass-text-muted);
   font-family: var(--font-cn);
@@ -915,42 +929,42 @@ function getTabContent(index: number) {
   margin: 0;
   opacity: 0.85;
   letter-spacing: 0.5px;
-}
 
-/* 九字真言（居中显示） */
+}/* 九字真言（居中显示） */
 .nine-syllable-mantra {
+
   display: flex;
   justify-content: center;
   align-items: flex-end;
   gap: 12px;
   width: 100%;
   padding: 4px 0;
-}
 
-.mantra-item {
+}.mantra-item {
+
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-}
 
-.mantra-icon {
+}.mantra-icon {
+
   width: 16px;
   height: 16px;
   color: var(--color-amber-600);
   opacity: 0.7;
-}
 
-.mantra-char {
+}.mantra-char {
+
   font-size: 20px;
   font-weight: 900;
   color: var(--glass-text);
   font-family: var(--font-cn);
   line-height: 1;
-}
 
-/* 主内容区 */
+}/* 主内容区 */
 .home-main {
+
   flex: 1;
   min-height: 0;
   position: relative;
@@ -959,9 +973,9 @@ function getTabContent(index: number) {
   display: flex;
   align-items: center;
   justify-content: center;
-}
 
-.main-inner {
+}.main-inner {
+
   padding: 8px 16px;
   display: flex;
   flex-direction: row;
@@ -972,66 +986,71 @@ function getTabContent(index: number) {
   gap: 16px;
   position: relative;
   width: 100%;
-}
 
-.layout-col {
+}.layout-col {
+
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
 
-.layout-col--left {
+}.layout-col--left {
+
   flex: 0.4;
   align-items: stretch;
-}
 
-.layout-col--center {
+}.layout-col--center {
+
   flex: 0.6;
   align-items: center;
   justify-content: center;
-}
 
-.panel {
+}.panel {
+
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
 
-.section--selection {
+}.section--selection {
+
   flex-shrink: 0;
-}
 
-.section--params {
+}.section--params {
+
   flex-shrink: 0;
   max-width: 100%;
-}
-.inline-section__title {
+
+}.inline-section__title {
+
   font-size: 12px;
   font-weight: 700;
   font-family: var(--font-cn);
   margin-bottom: 4px;
   text-align: left;
-}
-.inline-section {
+
+}.inline-section {
+
   width: 100%;
-}
-.counter-row {
+
+}.counter-row {
+
   display: flex;
   flex-direction: row;
   gap: 0;
   width: 100%;
   justify-content: space-around;
-}
-.counter-item {
+
+}.counter-item {
+
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-}
-.overlimit-hint {
+
+}.overlimit-hint {
+
   display: block;
   width: 100%;
   text-align: center;
@@ -1039,72 +1058,86 @@ function getTabContent(index: number) {
   font-size: 12px;
   font-weight: 700;
   margin-top: 4px;
-}
-.counter-item__title {
+
+}.counter-item__title {
+
   font-size: 11px;
   font-weight: 700;
   font-family: var(--font-cn);
   white-space: nowrap;
   text-align: center;
   width: 100%;
-}
-.note-counter.compact .counter-input {
+
+}.note-counter.compact .counter-input {
+
   height: 30px;
   border-radius: 6px;
-}
-.note-counter.compact .counter-btn {
+
+}.note-counter.compact .counter-btn {
+
   flex: 0 0 28px;
   min-width: 28px;
   width: 28px;
-}
-.note-counter.compact .counter-icon {
+
+}.note-counter.compact .counter-icon {
+
   width: 12px;
   height: 12px;
-}
-.note-counter.compact .counter-value-input {
+
+}.note-counter.compact .counter-value-input {
+
   font-size: 12px;
-}
-.note-counter {
+
+}.note-counter {
+
   flex: 1;
   min-width: 0;
-}
-.note-counter :deep(.counter-input) {
+
+}.note-counter :deep(.counter-input) {
+
   border: none !important;
   background: transparent !important;
-}
-.note-counter :deep(.counter-btn) {
+
+}.note-counter :deep(.counter-btn) {
+
   flex: 0 0 28px !important;
   min-width: 28px !important;
   width: 28px !important;
-}
-.note-counter :deep(.counter-icon) {
+
+}.note-counter :deep(.counter-icon) {
+
   width: 12px !important;
   height: 12px !important;
-}
-.note-counter :deep(.counter-value-input) {
+
+}.note-counter :deep(.counter-value-input) {
+
   font-size: 12px !important;
-}
-.mode-row {
+
+}.mode-row {
+
   display: flex;
   gap: 0;
   width: 100%;
   justify-content: space-around;
-}
-.mode-item {
+
+}.mode-item {
+
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
-}
-.mode-item__label {
+
+}.mode-item__label {
+
   font-size: 11px;
   font-weight: 700;
   font-family: var(--font-cn);
   white-space: nowrap;
   text-align: center;
-}
-.mode-selector-btn {
+
+}.mode-selector-btn {
+
   width: 100%;
   padding: 8px 4px;
   border-radius: 10px;
@@ -1117,45 +1150,55 @@ function getTabContent(index: number) {
   outline: none;
   user-select: none;
   -webkit-user-select: none;
-}
-.mode-selector-btn:hover {
+
+}@media (hover: hover) and (pointer: fine) {
+  .mode-selector-btn:hover {
+
   background: rgba(255, 255, 255, 0.6);
-}
-.mode-selector-btn.active {
+
+  }
+}.mode-selector-btn.active {
+
   border: 1px solid transparent;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-.mode-icon-emoji {
+
+}.mode-icon-emoji {
+
   display: flex;
   align-items: center;
   justify-content: center;
   width: 24px;
   height: 24px;
-}
-.die {
+
+}.die {
+
   font-size: 24px;
   line-height: 1;
   color: var(--color-red-600);
-}
-.die--1 { color: var(--color-red-500); }
-.die--2 { color: var(--color-amber-500); }
-.die--3 { color: var(--color-violet-500); }
-.bagua-card-wrapper {
+
+}.die--1 {
+ color: var(--color-red-500); 
+}.die--2 {
+ color: var(--color-amber-500); 
+}.die--3 {
+ color: var(--color-violet-500); 
+}.bagua-card-wrapper {
+
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-}
 
-/* 生财按钮 */
+}/* 生财按钮 */
 .generate-btn-wrapper {
+
   position: relative;
   display: flex;
   justify-content: center;
   margin-top: 8px;
-}
 
-.generate-btn {
+}.generate-btn {
+
   width: 96px;
   height: 96px;
   border-radius: 9999px;
@@ -1166,37 +1209,37 @@ function getTabContent(index: number) {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-}
 
-.generate-icon {
+}.generate-icon {
+
   width: 30px;
   height: 26px;
   color: #FFFFFF;
-}
 
-.generate-spacer {
+}.generate-spacer {
+
   height: 2px;
-}
 
-.generate-text {
+}.generate-text {
+
   font-size: 18px;
   font-weight: 800;
   line-height: 1.2;
   color: #FFFFFF;
   font-family: var(--font-cn);
-}
 
-/* 三大功能图标行（footer 居中，仅图标，hover 显示文字） */
+}/* 三大功能图标行（footer 居中，仅图标，hover 显示文字） */
 .rule-icon-row {
+
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 16px;
   flex-shrink: 0;
-}
 
-/* 底部三组件：仅图标（无背景/无边框），hover 上方显示文字；三图标统一 48×48 高度一致 */
+}/* 底部三组件：仅图标（无背景/无边框），hover 上方显示文字；三图标统一 48×48 高度一致 */
 .rule-icon {
+
   position: relative;
   display: flex;
   align-items: center;
@@ -1210,26 +1253,28 @@ function getTabContent(index: number) {
   cursor: pointer;
   flex: 0 0 auto;
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-.rule-icon:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .rule-icon:hover {
+
   transform: translateY(-2px) scale(1.06);
-}
 
-.rule-icon-emoji {
+  }
+}.rule-icon-emoji {
+
   width: 22px;
   height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
-}
 
-.rule-icon-svg {
+}.rule-icon-svg {
+
   width: 20px;
   height: 20px;
-}
 
-.rule-icon-label {
+}.rule-icon-label {
+
   position: absolute;
   bottom: calc(100% + 6px);
   left: 50%;
@@ -1249,9 +1294,9 @@ function getTabContent(index: number) {
   pointer-events: none;
   font-family: var(--font-cn);
   line-height: 1.4;
-}
 
-.rule-icon-label::before {
+}.rule-icon-label::before {
+
   content: '';
   position: absolute;
   top: 100%;
@@ -1259,15 +1304,17 @@ function getTabContent(index: number) {
   transform: translateX(-50%);
   border: 5px solid transparent;
   border-top-color: rgba(0, 0, 0, 0.75);
-}
 
-.rule-icon:hover .rule-icon-label,
+}@media (hover: hover) and (pointer: fine) {
+  .rule-icon:hover .rule-icon-label,
 .rule-icon:focus-visible .rule-icon-label {
+
   opacity: 1;
   visibility: visible;
-}
 
-.home-footer {
+  }
+}.home-footer {
+
   width: 100%;
   /* width:100% + 水平 padding 在 content-box 下会把底栏撑出视口，版权文字与右端图标被裁切 */
   box-sizing: border-box;
@@ -1275,9 +1322,9 @@ function getTabContent(index: number) {
   padding: 8px 0;
   position: relative;
   z-index: 10;
-}
 
-.footer-inner {
+}.footer-inner {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1286,17 +1333,17 @@ function getTabContent(index: number) {
   margin: 0 auto;
   padding: 0 48px;
   background: transparent;
-}
 
-/* 左：logo + 名称 */
+}/* 左：logo + 名称 */
 .footer-left {
+
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-}
 
-.footer-logo-icon {
+}.footer-logo-icon {
+
   width: 24px;
   height: 24px;
   border-radius: 9999px;
@@ -1305,40 +1352,40 @@ function getTabContent(index: number) {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
 
-.footer-logo-svg {
+}.footer-logo-svg {
+
   width: 13px;
   height: 17px;
   color: #FFFFFF;
-}
 
-.footer-brand {
+}.footer-brand {
+
   font-size: 16px;
   font-weight: 800;
   color: var(--glass-text);
   font-family: var(--font-cn);
   white-space: nowrap;
-}
 
-/* 中：彩种切换 tab-container */
+}/* 中：彩种切换 tab-container */
 .footer-center {
+
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-}
 
-/* 右：版权 */
+}/* 右：版权 */
 .footer-right {
+
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   min-width: 0;
-}
 
-.footer-text {
+}.footer-text {
+
   font-size: 14px;
   line-height: 1.4;
   text-align: right;
@@ -1350,16 +1397,16 @@ function getTabContent(index: number) {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
-}
 
-/* 平板适配：调整两栏比例 */
+}/* 平板适配：调整两栏比例 */
 @media screen and (min-width: 768px) and (max-width: 1023px) {
+
   .layout-col--left { flex: 0.4; }
   .layout-col--center { flex: 0.6; }
-}
 
-/* 桌面端适配 */
+}/* 桌面端适配 */
 @media screen and (min-width: 1024px) {
+
   .main-inner {
     padding: 12px 80px;
     max-width: 1000px;
@@ -1409,10 +1456,10 @@ function getTabContent(index: number) {
     text-overflow: ellipsis;
     max-width: 100%;
   }
-}
 
-/* 移动端适配 */
+}/* 移动端适配 */
 @media screen and (max-width: 767px) {
+
   .main-inner {
     flex-direction: column;
     gap: 12px;
@@ -1579,11 +1626,12 @@ function getTabContent(index: number) {
     background: rgba(0, 0, 0, 0.1);
   }
 
-  .mobile-modal-body {
+  .mobile-modal-body  {
     padding: 16px;
     overflow-y: auto;
     flex: 1;
-  }
+  overscroll-behavior: contain;
+}
 
   .mobile-modal-body.wuxing {
     max-height: 60vh;
@@ -1600,10 +1648,10 @@ function getTabContent(index: number) {
   .mobile-modal-body.mode {
     max-height: 40vh;
   }
-}
 
-/* R7：移动端 footer——三大功能图标居中行 + 品牌/版权行，safe-area、≥44px 目标、一屏不溢出 */
+}/* R7：移动端 footer——三大功能图标居中行 + 品牌/版权行，safe-area、≥44px 目标、一屏不溢出 */
 @media screen and (max-width: 767px) {
+
   .footer-inner {
     flex-wrap: wrap;
     gap: 4px 8px;
@@ -1651,5 +1699,6 @@ function getTabContent(index: number) {
   .rule-icon-label {
     font-size: 12px;
   }
+
 }
 </style>

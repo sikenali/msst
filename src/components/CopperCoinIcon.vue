@@ -31,10 +31,11 @@
 <script setup lang="ts">
 </script>
 
-<style scoped>
-.copper-coin-icon {
+<style scoped>.copper-coin-icon {
+
   color: currentColor;
   width: 100%;
   height: 100%;
+
 }
 </style>

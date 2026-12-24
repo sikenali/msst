@@ -105,32 +105,36 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
   </div>
 </template>
 
-<style scoped>
-.bz-grid {
+<style scoped>.bz-grid {
+
   display: flex;
   flex-direction: column;
   gap: 4px;
-}
-.bz-row {
+
+}.bz-row {
+
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.bz-row-label {
+
+}.bz-row-label {
+
   width: 16px;
   font-size: 12px;
   font-weight: 900;
   font-family: var(--font-cn);
   text-align: center;
   flex-shrink: 0;
-}
-.bz-row-numbers {
+
+}.bz-row-numbers {
+
   display: flex;
   gap: 6px;
   justify-content: space-between;
   flex: 1;
-}
-.bz-cell {
+
+}.bz-cell {
+
   width: 34px;
   height: 34px;
   box-sizing: border-box;
@@ -150,46 +154,59 @@ const isNumberSelected = (num: number): boolean => modelValue.value.includes(num
   -webkit-user-select: none;
   transition: all 0.15s;
   line-height: 1;
-}
-.bz-cell:hover:not(:disabled) {
+
+}@media (hover: hover) and (pointer: fine) {
+  .bz-cell:hover:not(:disabled) {
+
   transform: scale(1.08);
   box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-}
-.bz-cell:active:not(:disabled) {
+
+  }
+}.bz-cell:active:not(:disabled) {
+
   transform: scale(0.95);
-}
-.bz-cell:disabled {
+
+}.bz-cell:disabled {
+
   opacity: 0.4;
   cursor: not-allowed;
-}
-.bz-cell--selected {
+
+}.bz-cell--selected {
+
   box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-}
-.bz-cell--empty {
+
+}.bz-cell--empty {
+
   cursor: default;
   pointer-events: none;
   opacity: 0.6;
-}
-.bz-cell--empty .coin-icon {
+
+}.bz-cell--empty .coin-icon {
+
   width: 18px;
   height: 18px;
-}
 
-@media screen and (max-width: 767px) {
-  .bz-cell {
+}@media screen and (max-width: 767px) {
+.bz-cell {
+
     width: 28px;
     height: 28px;
     font-size: 11px;
-  }
-  .bz-row-label {
+  
+}.bz-row-label {
+
     width: 18px;
     font-size: 12px;
-  }
-  .bz-row {
+  
+}.bz-row {
+
     gap: 4px;
-  }
-  .bz-row-numbers {
+  
+}.bz-row-numbers {
+
     gap: 2px;
-  }
+  
+}
+
 }
 </style>

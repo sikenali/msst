@@ -162,17 +162,23 @@ function handleOverlayClick(e: MouseEvent) {
   </Transition>
 </template>
 
-<style scoped>
-.dhp-modal-enter-active { transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
-.dhp-modal-leave-active { transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1); }
-.dhp-modal-enter-active .dhp-content { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
-.dhp-modal-leave-active .dhp-content { transition: transform 0.25s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s cubic-bezier(0.4, 0, 1, 1); }
-.dhp-modal-enter-from,
-.dhp-modal-leave-to { opacity: 0; }
-.dhp-modal-enter-from .dhp-content { transform: scale(0.88) translateY(30px); opacity: 0; }
-.dhp-modal-leave-to .dhp-content { transform: scale(0.92) translateY(15px); opacity: 0; }
+<style scoped>.dhp-modal-enter-active {
+ transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); 
+}.dhp-modal-leave-active {
+ transition: opacity 0.25s cubic-bezier(0.4, 0, 1, 1); 
+}.dhp-modal-enter-active .dhp-content {
+ transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1); 
+}.dhp-modal-leave-active .dhp-content {
+ transition: transform 0.25s cubic-bezier(0.4, 0, 1, 1), opacity 0.25s cubic-bezier(0.4, 0, 1, 1); 
+}.dhp-modal-enter-from,
+.dhp-modal-leave-to {
+ opacity: 0; 
+}.dhp-modal-enter-from .dhp-content {
+ transform: scale(0.88) translateY(30px); opacity: 0; 
+}.dhp-modal-leave-to .dhp-content {
+ transform: scale(0.92) translateY(15px); opacity: 0; 
+}.dhp-overlay {
 
-.dhp-overlay {
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -181,10 +187,10 @@ function handleOverlayClick(e: MouseEvent) {
   justify-content: center;
   background: var(--overlay-bg);
   padding: 24px;
-}
 
-/* R5：历史趋势更宽更高 */
+}/* R5：历史趋势更宽更高 */
 .dhp-content {
+
   width: 900px;
   max-width: 96vw;
   max-height: 90vh;
@@ -197,33 +203,33 @@ function handleOverlayClick(e: MouseEvent) {
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08), 0 8px 16px rgba(0, 0, 0, 0.06);
   display: flex;
   flex-direction: column;
-}
 
-.dhp-layout {
+}.dhp-layout {
+
   flex: 1;
   min-height: 0;
   border-radius: 0 0 18px 18px;
   border: none;
   border-top: 1px solid var(--glass-divider);
   background: transparent;
-}
 
-.dhp-header {
+}.dhp-header {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px 0 16px;
-}
 
-.dhp-title {
+}.dhp-title {
+
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
   font-family: var(--font-cn);
   margin: 0;
-}
 
-.dhp-close {
+}.dhp-close {
+
   width: 28px;
   height: 28px;
   border-radius: 9999px;
@@ -235,25 +241,27 @@ function handleOverlayClick(e: MouseEvent) {
   padding: 0;
   background: transparent;
   transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-.dhp-close:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .dhp-close:hover {
+
   background: rgba(0, 0, 0, 0.05);
-}
 
-.dhp-close-icon {
+  }
+}.dhp-close-icon {
+
   width: 18px;
   height: 18px;
   color: var(--glass-text);
-}
 
-.dhp-header-actions {
+}.dhp-header-actions {
+
   display: flex;
   align-items: center;
   gap: 4px;
-}
 
-.dhp-refresh {
+}.dhp-refresh {
+
   width: 28px;
   height: 28px;
   border-radius: 9999px;
@@ -265,56 +273,60 @@ function handleOverlayClick(e: MouseEvent) {
   padding: 0;
   background: transparent;
   transition: background 0.2s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-.dhp-refresh:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .dhp-refresh:hover {
+
   background: rgba(0, 0, 0, 0.05);
-}
 
-.dhp-refresh.loading .dhp-refresh-icon {
+  }
+}.dhp-refresh.loading .dhp-refresh-icon {
+
   animation: dhp-spin 0.8s linear infinite;
-}
 
-.dhp-refresh-icon {
+}.dhp-refresh-icon {
+
   width: 16px;
   height: 16px;
   color: var(--glass-text-muted);
-}
 
-.dhp-update-time {
+}.dhp-update-time {
+
   font-size: 11px;
   color: var(--glass-text-muted);
   font-family: var(--font-cn);
   white-space: nowrap;
+
+}@keyframes dhp-spin {
+from {
+ transform: rotate(0deg); 
+}to {
+ transform: rotate(360deg); 
 }
 
-@keyframes dhp-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
+}.dhp-divider {
 
-.dhp-divider {
   margin: 6px 16px 0 16px;
   height: 1px;
   background: var(--glass-divider);
-}
 
-/* 左列：彩种切换（纵向） */
+}/* 左列：彩种切换（纵向） */
 .dhp-type {
+
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
 
-.dhp-type-title {
+}.dhp-type-title {
+
   font-size: 11px;
   color: var(--glass-text-muted);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
 
-.dhp-tab {
+}.dhp-tab {
+
   padding: 10px 12px;
   border: 1px solid var(--glass-divider);
   border-radius: 10px;
@@ -326,88 +338,92 @@ function handleOverlayClick(e: MouseEvent) {
   font-family: var(--font-cn);
   transition: color 0.25s, background 0.2s, border-color 0.2s;
   text-align: left;
-}
 
-.dhp-tab.active {
+}.dhp-tab.active {
+
   color: var(--glass-text);
   background: rgba(245, 158, 11, 0.12);
   border-color: rgba(245, 158, 11, 0.5);
-}
 
-.dhp-dlt .dhp-tab.active {
+}.dhp-dlt .dhp-tab.active {
+
   background: rgba(59, 130, 246, 0.12);
   border-color: rgba(59, 130, 246, 0.5);
-}
 
-.dhp-tab-count {
+}.dhp-tab-count {
+
   font-style: normal;
   font-size: 11px;
   opacity: 0.7;
-}
 
-.dhp-graphic {
+}.dhp-graphic {
+
   width: 100%;
   min-height: 0;
   /* 撑满 fpl-graphic 内容高度，使 .dhp-scroll 的 max-height 能按可视高度解析 */
   align-self: stretch;
-}
 
-.dhp-scroll {
+}.dhp-scroll {
+
   /* 横向+纵向都在本容器内滚动，横线拉条固定在可视区底部，始终可见 */
   overflow: auto;
   -webkit-overflow-scrolling: touch;
   max-height: 100%;
-}
+  overscroll-behavior: contain;
 
-.dhp-scroll::-webkit-scrollbar {
+}.dhp-scroll::-webkit-scrollbar {
+
   height: 6px;
-}
-.dhp-scroll::-webkit-scrollbar-thumb {
+
+}.dhp-scroll::-webkit-scrollbar-thumb {
+
   background: #FCD34D;
   border-radius: 3px;
-}
 
-.dhp-grid {
+}.dhp-grid {
+
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
   font-family: var(--font-cn);
-}
 
-.dhp-grid-row {
+}.dhp-grid-row {
+
   border-bottom: 1px solid rgba(253, 230, 138, 0.25);
-}
-.dhp-grid-row:nth-child(even) {
-  background: rgba(255, 251, 235, 0.35);
-}
 
-.dhp-grid-header th {
+}.dhp-grid-row:nth-child(even) {
+
+  background: rgba(255, 251, 235, 0.35);
+
+}.dhp-grid-header th {
+
   position: sticky;
   top: 0;
   z-index: 2;
   background: var(--glass-bg);
   backdrop-filter: blur(8px);
-}
 
-.dhp-cell {
+}.dhp-cell {
+
   text-align: center;
   padding: 5px 2px;
   font-size: 11px;
   color: var(--glass-text-muted);
   white-space: nowrap;
-}
 
-.dhp-cell--head {
+}.dhp-cell--head {
+
   font-family: var(--font-cn);
   font-weight: 600;
   color: var(--glass-text);
   border-bottom: 1px solid var(--glass-divider);
-}
 
-.dhp-cell--head-front { color: #B91C1C; }
-.dhp-cell--head-back { color: #1D4ED8; }
+}.dhp-cell--head-front {
+ color: #B91C1C; 
+}.dhp-cell--head-back {
+ color: #1D4ED8; 
+}.dhp-cell--issue {
 
-.dhp-cell--issue {
   font-family: var(--font-cn);
   font-weight: 700;
   color: var(--glass-text);
@@ -415,19 +431,20 @@ function handleOverlayClick(e: MouseEvent) {
   padding-left: 6px;
   /* 期号列宽度 = 5 位数字宽度 */
   min-width: 44px;
-}
 
-.dhp-cell--front { border-right: 1px dashed rgba(253, 230, 138, 0.4); }
-.dhp-cell--back { background: rgba(239, 246, 255, 0.4); }
+}.dhp-cell--front {
+ border-right: 1px dashed rgba(253, 230, 138, 0.4); 
+}.dhp-cell--back {
+ background: rgba(239, 246, 255, 0.4); 
+}.dhp-omit {
 
-.dhp-omit {
   display: inline-block;
   min-width: 20px;
   color: var(--color-amber-600);
   font-family: var(--font-cn);
-}
 
-.dhp-cell--hit {
+}.dhp-cell--hit {
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -439,26 +456,30 @@ function handleOverlayClick(e: MouseEvent) {
   font-family: var(--font-cn);
   line-height: 1;
   transition: transform 0.15s;
-}
-.dhp-cell--hit:hover { transform: scale(1.12); }
 
-.dhp-hit--front {
+}@media (hover: hover) and (pointer: fine) {
+  .dhp-cell--hit:hover {
+ transform: scale(1.12); 
+  }
+}.dhp-hit--front {
+
   background: linear-gradient(135deg, #F87171, var(--color-red-600));
   color: #fff;
   box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
-}
-.dhp-hit--back {
+
+}.dhp-hit--back {
+
   background: linear-gradient(135deg, #60A5FA, var(--color-blue-600));
   color: #fff;
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.35);
-}
 
-.dhp-rule-desc {
+}.dhp-rule-desc {
+
   font-size: 13px;
   line-height: 1.7;
-}
 
-.dhp-more {
+}.dhp-more {
+
   padding: 8px 24px;
   border: 1px dashed rgba(253, 230, 138, 0.5);
   border-radius: 9999px;
@@ -468,39 +489,53 @@ function handleOverlayClick(e: MouseEvent) {
   font-family: var(--font-cn);
   color: var(--glass-text-muted);
   transition: all 0.2s;
-}
-.dhp-more:hover {
+
+}@media (hover: hover) and (pointer: fine) {
+  .dhp-more:hover {
+
   background: rgba(255, 251, 235, 0.7);
   border-color: rgba(253, 230, 138, 0.7);
-}
-.dhp-more-arrow { font-size: 12px; }
 
-.dhp-footer-hint {
+  }
+}.dhp-more-arrow {
+ font-size: 12px; 
+}.dhp-footer-hint {
+
   font-size: 12px;
   color: var(--glass-text-muted);
-}
 
-.dhp-empty {
+}.dhp-empty {
+
   text-align: center; padding: 30px 0;
   font-size: 14px; color: var(--glass-text-muted);
   font-family: var(--font-cn);
-}
 
-/* 大乐透主题：后区高亮转紫 */
+}/* 大乐透主题：后区高亮转紫 */
 .dhp-dlt .dhp-hit--back {
+
   background: linear-gradient(135deg, #A78BFA, #7C3AED);
   box-shadow: 0 1px 3px rgba(124, 58, 237, 0.35);
-}
-.dhp-dlt .dhp-cell--head-back { color: #6D28D9; }
-.dhp-dlt .dhp-cell--back { background: rgba(245, 243, 255, 0.5); }
-.dhp-dlt .dhp-cell--head-front { color: #B91C1C; }
 
-@media screen and (max-width: 480px) {
-  .dhp-overlay { padding: 12px; }
-  .dhp-content { width: 100%; max-height: 90vh; }
-  .dhp-grid { min-width: 640px; }
-  .dhp-cell { font-size: 10px; padding: 4px 1px; }
-  .dhp-cell--hit { width: 20px; height: 20px; }
-  .dhp-cell--issue { font-size: 10px; min-width: 56px; }
+}.dhp-dlt .dhp-cell--head-back {
+ color: #6D28D9; 
+}.dhp-dlt .dhp-cell--back {
+ background: rgba(245, 243, 255, 0.5); 
+}.dhp-dlt .dhp-cell--head-front {
+ color: #B91C1C; 
+}@media screen and (max-width: 480px) {
+.dhp-overlay {
+ padding: 12px; 
+}.dhp-content {
+ width: 100%; max-height: 90vh; 
+}.dhp-grid {
+ min-width: 640px; 
+}.dhp-cell {
+ font-size: 10px; padding: 4px 1px; 
+}.dhp-cell--hit {
+ width: 20px; height: 20px; 
+}.dhp-cell--issue {
+ font-size: 10px; min-width: 56px; 
+}
+
 }
 </style>

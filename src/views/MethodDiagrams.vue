@@ -84,19 +84,19 @@ function selectMethod(i: number) {
   </div>
 </template>
 
-<style scoped>
-/* 变量全局定义于 main.css（固定浅色宣纸主题） */
+<style scoped>/* 变量全局定义于 main.css（固定浅色宣纸主题） */
 .diagram-page {
+
   min-height: 100vh;
   background: var(--ink-bg);
   color: var(--text-primary);
   font-family: var(--font-body);
   display: flex;
   flex-direction: column;
-}
 
-/* 顶栏 */
+}/* 顶栏 */
 .top-bar {
+
   border-bottom: 1px solid var(--ink-border);
   background: var(--ink-surface);
   backdrop-filter: blur(16px);
@@ -104,9 +104,9 @@ function selectMethod(i: number) {
   position: sticky;
   top: 0;
   z-index: 20;
-}
 
-.top-inner {
+}.top-inner {
+
   max-width: 1500px;
   margin: 0 auto;
   padding: 0 24px;
@@ -114,17 +114,17 @@ function selectMethod(i: number) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
 
-.top-logo {
+}.top-logo {
+
   display: flex;
   align-items: center;
   gap: 8px;
   color: var(--jade-light);
   text-decoration: none;
-}
 
-.top-logo-text {
+}.top-logo-text {
+
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
@@ -133,20 +133,20 @@ function selectMethod(i: number) {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-}
 
-.top-right {
+}.top-right {
+
   display: flex;
   align-items: center;
   gap: 16px;
-}
 
-.top-title {
+}.top-title {
+
   font-size: 14px;
   color: var(--text-secondary);
-}
 
-.top-back {
+}.top-back {
+
   font-size: 14px;
   color: var(--jade-light);
   text-decoration: none;
@@ -154,14 +154,16 @@ function selectMethod(i: number) {
   border: 1px solid var(--ink-border);
   border-radius: 8px;
   transition: all 0.2s;
-}
 
-.top-back:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .top-back:hover {
+
   background: rgba(59, 168, 115, 0.1);
-}
 
-/* 方法选择 */
+  }
+}/* 方法选择 */
 .method-tabs {
+
   display: flex;
   gap: 6px;
   padding: 12px 24px;
@@ -169,9 +171,9 @@ function selectMethod(i: number) {
   border-bottom: 1px solid var(--ink-border);
   background: var(--ink-surface);
   scrollbar-width: thin;
-}
 
-.tab {
+}.tab {
+
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -186,40 +188,42 @@ function selectMethod(i: number) {
   transition: all 0.18s;
   font-family: var(--font-body);
   text-align: left;
-}
 
-.tab:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+
   background: var(--ink-soft-5);
   color: var(--text-primary);
-}
 
-.tab.active {
+  }
+}.tab.active {
+
   background: rgba(59, 168, 115, 0.12);
   border-color: rgba(59, 168, 115, 0.45);
   color: var(--jade-light);
-}
 
-.tab-no {
+}.tab-no {
+
   font-size: 10px;
   font-family: var(--font-mono);
   color: var(--gold);
-}
 
-.tab-title {
+}.tab-title {
+
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-}
 
-/* 主区 */
+}/* 主区 */
 .main-area {
+
   flex: 1;
   display: flex;
   min-height: 0;
-}
 
-/* SVG 图阵容器：居中展示，最大边长随视口收缩 */
+}/* SVG 图阵容器：居中展示，最大边长随视口收缩 */
 .diagram-wrap {
+
   position: relative;
   flex: 1;
   min-height: 420px;
@@ -229,14 +233,14 @@ function selectMethod(i: number) {
   padding: 24px;
   /* 图阵固定墨色底（图形按深色设计），不随主题切换 */
   background: #0a0c15;
-}
 
-.diagram-wrap :deep(.method-diagram) {
+}.diagram-wrap :deep(.method-diagram) {
+
   width: min(100%, 72vh, 640px);
   flex-shrink: 0;
-}
 
-.hint {
+}.hint {
+
   position: absolute;
   left: 16px;
   bottom: 14px;
@@ -247,10 +251,10 @@ function selectMethod(i: number) {
   border-radius: 6px;
   border: 1px solid var(--ink-border);
   pointer-events: none;
-}
 
-/* 信息面板 */
+}/* 信息面板 */
 .info-panel {
+
   width: 340px;
   flex-shrink: 0;
   border-left: 1px solid var(--ink-border);
@@ -259,16 +263,17 @@ function selectMethod(i: number) {
   -webkit-backdrop-filter: blur(8px);
   padding: 22px 22px 28px;
   overflow-y: auto;
-}
+  overscroll-behavior: contain;
 
-.panel-head {
+}.panel-head {
+
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 14px;
-}
 
-.panel-no {
+}.panel-no {
+
   font-size: 12px;
   font-family: var(--font-mono);
   color: var(--gold);
@@ -276,92 +281,96 @@ function selectMethod(i: number) {
   border: 1px solid rgba(201, 168, 76, 0.4);
   border-radius: 6px;
   background: rgba(201, 168, 76, 0.08);
-}
 
-.panel-title {
+}.panel-title {
+
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 700;
   margin: 0;
   line-height: 1.3;
-}
 
-.panel-principle {
+}.panel-principle {
+
   font-size: 14px;
   line-height: 1.75;
   color: var(--text-secondary);
   margin: 0 0 18px;
-}
 
-.panel-section {
+}.panel-section {
+
   margin-bottom: 18px;
-}
 
-.panel-sub {
+}.panel-sub {
+
   font-size: 12px;
   font-weight: 600;
   color: var(--text-dim);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin: 0 0 10px;
-}
 
-.legend {
+}.legend {
+
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
 
-.legend-item {
+}.legend-item {
+
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
   color: var(--text-secondary);
-}
 
-.legend-dot {
+}.legend-dot {
+
   width: 12px;
   height: 12px;
   border-radius: 50%;
   flex-shrink: 0;
   box-shadow: 0 0 8px rgba(0, 0, 0, 0.4);
-}
 
-.legend-label {
+}.legend-label {
+
   line-height: 1.4;
-}
 
-.panel-note {
+}.panel-note {
+
   font-size: 12px;
   line-height: 1.7;
   color: var(--text-dim);
   margin: 0;
-}
 
-.panel-note code {
+}.panel-note code {
+
   font-family: var(--font-mono);
   color: var(--text-secondary);
   background: var(--ink-soft-5);
   padding: 1px 4px;
   border-radius: 6px;
-}
 
-@media (max-width: 900px) {
-  .main-area {
+}@media (max-width: 900px) {
+.main-area {
+
     flex-direction: column;
-  }
-  .info-panel {
+  
+}.info-panel {
+
     width: 100%;
     border-left: none;
     border-top: 1px solid var(--ink-border);
     max-height: 45vh;
-  }
-  .diagram-wrap {
+  
+}.diagram-wrap {
+
     min-height: 380px;
-  }
+  
+}
+
 }
 </style>

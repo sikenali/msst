@@ -52,17 +52,17 @@ const modes = [
   </div>
 </template>
 
-<style scoped>
-.mode-selector {
-  width: 100%;
-}
+<style scoped>.mode-selector {
 
-.mode-buttons {
+  width: 100%;
+
+}.mode-buttons {
+
   display: flex;
   gap: 8px;
-}
 
-.icon-item {
+}.icon-item {
+
   flex: 1;
   display: flex;
   align-items: center;
@@ -83,50 +83,56 @@ const modes = [
   font-family: var(--font-cn);
   font-size: 14px;
   transition: all 0.2s ease;
-}
 
-.icon-item:hover:not(.active) {
+}@media (hover: hover) and (pointer: fine) {
+  .icon-item:hover:not(.active) {
+
   background: rgba(255, 255, 255, 0.6);
   transform: scale(1.04);
-}
 
-.icon-item.active {
+  }
+}.icon-item.active {
+
   font-family: var(--font-cn);
   border: 1px solid transparent;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
 
-.icon-emoji {
+}.icon-emoji {
+
   display: flex;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-}
 
-.mode-icon {
+}.mode-icon {
+
   width: 18px;
   height: 18px;
-}
 
-.icon-label {
+}.icon-label {
+
   white-space: nowrap;
-}
 
-@media screen and (max-width: 480px) {
-  .icon-item {
+}@media screen and (max-width: 480px) {
+.icon-item {
+
     padding: 6px 8px;
     font-size: 12px;
     gap: 4px;
-  }
-  .icon-emoji {
+  
+}.icon-emoji {
+
     width: 18px;
     height: 18px;
-  }
-  .mode-icon {
+  
+}.mode-icon {
+
     width: 14px;
     height: 14px;
-  }
+  
+}
+
 }
 </style>

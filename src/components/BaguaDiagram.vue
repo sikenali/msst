@@ -181,61 +181,67 @@ const trigrams = [
   </div>
 </template>
 
-<style scoped>
-.bagua-container {
+<style scoped>.bagua-container {
+
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 32px 24px 24px;
-}
 
-.bagua-wrapper {
+}.bagua-wrapper {
+
   position: relative;
   width: 220px;
   height: 220px;
-}
 
-.bagua-glow {
+}.bagua-glow {
+
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-}
 
-.bagua-svg {
+}.bagua-svg {
+
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-}
 
-.bagua-inner {
+}.bagua-inner {
+
   transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1), filter 2s ease;
   transform-origin: 140px 140px;
-}
 
-.bagua-spinning .bagua-inner {
+}.bagua-spinning .bagua-inner {
+
   animation: bagua-spin var(--spin-duration, 8s) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+
+}@keyframes bagua-spin {
+0% {
+ transform: rotate(0deg); filter: drop-shadow(0 0 0px transparent); 
+}30% {
+ filter: drop-shadow(0 0 15px var(--glow-color, var(--color-amber-500))); 
+}100% {
+ transform: rotate(calc(var(--spin-rotations, 3) * 360deg)) scale(1.1); filter: drop-shadow(0 0 25px var(--glow-color, var(--color-amber-500))); 
 }
 
-@keyframes bagua-spin {
-  0% { transform: rotate(0deg); filter: drop-shadow(0 0 0px transparent); }
-  30% { filter: drop-shadow(0 0 15px var(--glow-color, var(--color-amber-500))); }
-  100% { transform: rotate(calc(var(--spin-rotations, 3) * 360deg)) scale(1.1); filter: drop-shadow(0 0 25px var(--glow-color, var(--color-amber-500))); }
-}
+}.bagua-glow {
 
-.bagua-glow {
   animation: bagua-glow-pulse 2s ease-in-out forwards;
+
+}@keyframes bagua-glow-pulse {
+0% {
+ opacity: 0.3; transform: scale(0.9); 
+}50% {
+ opacity: 1; transform: scale(1.2); 
+}100% {
+ opacity: 0.8; transform: scale(1.3); 
 }
 
-@keyframes bagua-glow-pulse {
-  0% { opacity: 0.3; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.2); }
-  100% { opacity: 0.8; transform: scale(1.3); }
-}
+}.shichen-tip {
 
-.shichen-tip {
   margin-top: 24px;
   font-size: 14px;
   color: var(--color-amber-700);
@@ -249,30 +255,31 @@ const trigrams = [
   padding: 4px 8px;
   border-radius: 12px;
   backdrop-filter: blur(2px);
-}
 
-.bagua-slogan {
+}.bagua-slogan {
+
   font-size: 16px;
   font-weight: 600;
   text-align: center;
   margin-top: 12px;
   font-family: var(--font-cn);
   transition: all 0.3s;
-}
 
-@media screen and (max-width: 767px) {
-  .bagua-container {
+}@media screen and (max-width: 767px) {
+.bagua-container {
+
     padding: 24px 16px 16px;
-  }
+  
+}.bagua-wrapper {
 
-  .bagua-wrapper {
     width: 180px;
     height: 180px;
-  }
+  
 }
 
-/* 减弱动效：关闭旋转/辉光脉冲 */
+}/* 减弱动效：关闭旋转/辉光脉冲 */
 @media (prefers-reduced-motion: reduce) {
+
   .bagua-spinning .bagua-inner,
   .bagua-glow {
     animation: none !important;
@@ -281,5 +288,6 @@ const trigrams = [
   .bagua-inner {
     transform: none;
   }
+
 }
 </style>

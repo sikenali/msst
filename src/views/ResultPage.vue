@@ -547,9 +547,9 @@ function calculateTotalAmount(): number {
   </div>
 </template>
 
-<style scoped>
-/* 行内结果区：固定 650px 高，顶部返回栏 + 中部票面滚动 + 底部 3 操作图标 */
+<style scoped>/* 行内结果区：固定 650px 高，顶部返回栏 + 中部票面滚动 + 底部 3 操作图标 */
 .result-inline {
+
   width: 100%;
   max-width: 460px;
   height: auto;
@@ -565,15 +565,17 @@ function calculateTotalAmount(): number {
   display: flex;
   flex-direction: column;
   animation: result-inline-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+
+}@keyframes result-inline-in {
+from {
+ opacity: 0; transform: translateY(8px); 
+}to {
+ opacity: 1; transform: none; 
 }
 
-@keyframes result-inline-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* 顶部返回栏：左上角返回图标 + 右侧操作浮标 */
+}/* 顶部返回栏：左上角返回图标 + 右侧操作浮标 */
 .ri-topbar {
+
   height: 44px;
   display: flex;
   align-items: center;
@@ -582,9 +584,9 @@ function calculateTotalAmount(): number {
   padding: 0 10px;
   border-bottom: 1px solid rgba(253, 230, 138, 0.35);
   flex-shrink: 0;
-}
 
-.ri-back {
+}.ri-back {
+
   width: 30px;
   height: 30px;
   border-radius: 10px;
@@ -598,34 +600,36 @@ function calculateTotalAmount(): number {
   padding: 0;
   flex-shrink: 0;
   transition: transform 0.18s ease;
-}
 
-.ri-back:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .ri-back:hover {
+
   transform: scale(1.08);
-}
 
-.ri-back-icon {
+  }
+}.ri-back-icon {
+
   width: 16px;
   height: 16px;
   color: var(--glass-text);
-}
 
-/* 右侧操作浮标：福/财 主按钮 + 水平展开 4 个玻璃图标 */
+}/* 右侧操作浮标：福/财 主按钮 + 水平展开 4 个玻璃图标 */
 .ri-actions {
+
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-}
 
-.ri-float {
+}.ri-float {
+
   display: flex;
   align-items: center;
   flex-direction: row-reverse;
   gap: 6px;
-}
 
-.ri-float-main {
+}.ri-float-main {
+
   width: 30px;
   height: 30px;
   border-radius: 9999px;
@@ -641,13 +645,15 @@ function calculateTotalAmount(): number {
   padding: 0;
   flex-shrink: 0;
   transition: transform 0.18s ease;
-}
 
-.ri-float-main:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .ri-float-main:hover {
+
   transform: scale(1.08);
-}
 
-.ri-float-main-text {
+  }
+}.ri-float-main-text {
+
   font-size: 16px;
   font-weight: 900;
   background: linear-gradient(135deg, var(--color-red-600) 0%, var(--color-amber-500) 100%);
@@ -657,17 +663,17 @@ function calculateTotalAmount(): number {
   -webkit-text-fill-color: transparent;
   font-family: var(--font-cn);
   line-height: 1;
-}
 
-.ri-float-main-text--dlt {
+}.ri-float-main-text--dlt {
+
   background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-.ri-float-icons {
+}.ri-float-icons {
+
   display: flex;
   align-items: center;
   gap: 6px;
@@ -675,14 +681,14 @@ function calculateTotalAmount(): number {
   overflow: visible;
   opacity: 0;
   transition: max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
-.ri-float-icons.show {
+}.ri-float-icons.show {
+
   max-width: 160px;
   opacity: 1;
-}
 
-.ri-float-icon {
+}.ri-float-icon {
+
   position: relative;
   width: 26px;
   height: 26px;
@@ -698,25 +704,27 @@ function calculateTotalAmount(): number {
   transform: scale(0.5);
   transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
   flex-shrink: 0;
-}
 
-.ri-float-icon.show {
+}.ri-float-icon.show {
+
   opacity: 1;
   transform: scale(1);
-}
 
-.ri-float-icon:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .ri-float-icon:hover {
+
   transform: scale(1.12);
   background: rgba(255, 255, 255, 0.7);
-}
 
-.ri-float-icon-svg {
+  }
+}.ri-float-icon-svg {
+
   width: 14px;
   height: 14px;
-}
 
-/* hover 显示文字（气泡）：用真实 span（伪元素 ::after 在动效容器内 Chromium 不绘制文字） */
+}/* hover 显示文字（气泡）：用真实 span（伪元素 ::after 在动效容器内 Chromium 不绘制文字） */
 .ri-float-icon-tooltip {
+
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -734,10 +742,10 @@ function calculateTotalAmount(): number {
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
   z-index: 5;
-}
 
-/* 指向图标的小箭头 */
+}/* 指向图标的小箭头 */
 .ri-float-icon-tooltip::before {
+
   content: '';
   position: absolute;
   bottom: 100%;
@@ -745,39 +753,43 @@ function calculateTotalAmount(): number {
   transform: translateX(-50%);
   border: 4px solid transparent;
   border-bottom-color: rgba(0, 0, 0, 0.75);
-}
 
-.ri-float-icon:hover .ri-float-icon-tooltip,
+}@media (hover: hover) and (pointer: fine) {
+  .ri-float-icon:hover .ri-float-icon-tooltip,
 .ri-float-icon:focus-visible .ri-float-icon-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-/* 票面滚动区：填满中部，注数多时出现纵向滚动条 */
+  }
+}/* 票面滚动区：填满中部，注数多时出现纵向滚动条 */
 .ri-scroll {
+
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-}
+  overscroll-behavior: contain;
 
-.ri-scroll::-webkit-scrollbar {
+}.ri-scroll::-webkit-scrollbar {
+
   width: 6px;
-}
 
-.ri-scroll::-webkit-scrollbar-thumb {
+}.ri-scroll::-webkit-scrollbar-thumb {
+
   background: #FCD34D;
   border-radius: 3px;
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .result-inline {
+}@media (prefers-reduced-motion: reduce) {
+.result-inline {
+
     animation: none;
-  }
+  
 }
 
-/* 弹框遮罩 */
+}/* 弹框遮罩 */
 .result-overlay {
+
   position: fixed;
   inset: 0;
   z-index: 160;
@@ -787,10 +799,10 @@ function calculateTotalAmount(): number {
   background: var(--overlay-bg);
   padding: 24px;
   animation: result-fade-in 0.2s ease;
-}
 
-/* 弹框面板 */
+}/* 弹框面板 */
 .result-panel {
+
   position: relative;
   width: 100%;
   max-width: 768px;
@@ -805,20 +817,24 @@ function calculateTotalAmount(): number {
   animation: result-panel-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   display: flex;
   flex-direction: column;
+
+}@keyframes result-fade-in {
+from {
+ opacity: 0; 
+}to {
+ opacity: 1; 
 }
 
-@keyframes result-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+}@keyframes result-panel-in {
+from {
+ opacity: 0; transform: scale(0.92) translateY(20px); 
+}to {
+ opacity: 1; transform: scale(1) translateY(0); 
 }
 
-@keyframes result-panel-in {
-  from { opacity: 0; transform: scale(0.92) translateY(20px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* 标题栏（吸顶） */
+}/* 标题栏（吸顶） */
 .result-title-bar {
+
   position: sticky;
   top: 0;
   z-index: 20;
@@ -831,17 +847,17 @@ function calculateTotalAmount(): number {
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-bottom: 1px solid var(--glass-divider);
-}
 
-.result-dialog-title {
+}.result-dialog-title {
+
   font-size: 16px;
   font-weight: 700;
   color: var(--glass-text);
   font-family: var(--font-cn);
   margin: 0;
-}
 
-.result-close {
+}.result-close {
+
   width: 28px;
   height: 28px;
   border-radius: 9999px;
@@ -854,20 +870,22 @@ function calculateTotalAmount(): number {
   background: transparent;
   transition: background 0.2s;
   flex-shrink: 0;
-}
 
-.result-close:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .result-close:hover {
+
   background: rgba(0, 0, 0, 0.05);
-}
 
-.result-close-icon {
+  }
+}.result-close-icon {
+
   width: 18px;
   height: 18px;
   color: var(--glass-text);
-}
 
-/* 内容区（原 .result-page 页面容器，改为弹框内容容器） */
+}/* 内容区（原 .result-page 页面容器，改为弹框内容容器） */
 .result-page {
+
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -875,71 +893,77 @@ function calculateTotalAmount(): number {
   position: relative;
   flex: 1;
   min-height: 0;
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .result-overlay,
+}@media (prefers-reduced-motion: reduce) {
+.result-overlay,
   .result-panel,
   .result-close {
+
     animation: none;
     transition: none;
-  }
+  
+}.rain-drop {
 
-  .rain-drop {
     animation: none;
     top: 20%;
-  }
+  
 }
 
-/* 背景雨动画 */
+}/* 背景雨动画 */
 .rain-bg {
+
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-}
 
-.rain-drop {
+}.rain-drop {
+
   position: absolute;
   top: -10%;
   animation: rain-fall linear infinite, spin linear infinite;
-}
 
-.rain-icon {
+}.rain-icon {
+
   width: 24px;
   height: 24px;
   color: var(--color-amber-700); /* 双色球金色 */
   filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
-}
 
-.rain-icon.dlt-rain {
+}.rain-icon.dlt-rain {
+
   color: #1D4ED8; /* 大乐透蓝色 */
+
+}@keyframes rain-fall {
+0% {
+ top: -10%; 
+}100% {
+ top: 110%; 
 }
 
-@keyframes rain-fall {
-  0% { top: -10%; }
-  100% { top: 110%; }
+}@keyframes spin {
+0% {
+ transform: rotate(0deg) scale(var(--rain-scale, 1)); 
+}50% {
+ transform: rotate(180deg) scale(var(--rain-scale, 1)); 
+}100% {
+ transform: rotate(360deg) scale(var(--rain-scale, 1)); 
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg) scale(var(--rain-scale, 1)); }
-  50% { transform: rotate(180deg) scale(var(--rain-scale, 1)); }
-  100% { transform: rotate(360deg) scale(var(--rain-scale, 1)); }
-}
-
-
-/* 主内容区 */
+}/* 主内容区 */
 .result-main {
+
   flex: 1;
   min-height: 0;
   position: relative;
   z-index: 1;
   overflow-y: auto;
   overflow-x: hidden;
-}
+  overscroll-behavior: contain;
 
-.main-inner {
+}.main-inner {
+
   padding: 24px 24px;
   display: flex;
   flex-direction: column;
@@ -947,18 +971,18 @@ function calculateTotalAmount(): number {
   max-width: 768px;
   margin: 0 auto;
   gap: 16px;
-}
 
-/* 成功提示区 */
+}/* 成功提示区 */
 .success-section {
+
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   margin-bottom: 32px;
-}
 
-.success-icon {
+}.success-icon {
+
   width: 80px;
   height: 80px;
   border-radius: 9999px;
@@ -967,26 +991,25 @@ function calculateTotalAmount(): number {
   justify-content: center;
   margin-bottom: 16px;
   background: linear-gradient(180deg, rgba(34,197,94,1) 0%, rgba(16,185,129,1) 100%);
-}
 
-.success-svg {
+}.success-svg {
+
   width: 40px;
   height: 40px;
   color: #FFFFFF;
-}
 
-.success-text {
+}.success-text {
+
   font-size: 16px;
   line-height: 1.2;
   color: #78350F;
   font-family: var(--font-cn);
   margin: 0;
   text-align: center;
-}
 
-
-/* 结果页浮动按钮（水平排列） */
+}/* 结果页浮动按钮（水平排列） */
 .result-float-widget {
+
   position: relative;
   z-index: 100;
   flex-shrink: 0;
@@ -996,32 +1019,36 @@ function calculateTotalAmount(): number {
   justify-content: center;
   gap: 16px;
   margin-bottom: 16px;
-}
 
-/* 双色球：图标在主按钮左侧，向左展开 */
+}/* 双色球：图标在主按钮左侧，向左展开 */
 .result-float-widget.expand-left {
-  flex-direction: row;
-}
-.result-float-widget.expand-left .result-main-btn {
-  order: 2;
-}
-.result-float-widget.expand-left .result-icon-list-horizontal {
-  order: 1;
-}
 
-/* 大乐透：图标在主按钮右侧，向右展开 */
+  flex-direction: row;
+
+}.result-float-widget.expand-left .result-main-btn {
+
+  order: 2;
+
+}.result-float-widget.expand-left .result-icon-list-horizontal {
+
+  order: 1;
+
+}/* 大乐透：图标在主按钮右侧，向右展开 */
 .result-float-widget.expand-right {
-  flex-direction: row;
-}
-.result-float-widget.expand-right .result-main-btn {
-  order: 1;
-}
-.result-float-widget.expand-right .result-icon-list-horizontal {
-  order: 2;
-}
 
-/* 结果页液态玻璃主按钮 */
+  flex-direction: row;
+
+}.result-float-widget.expand-right .result-main-btn {
+
+  order: 1;
+
+}.result-float-widget.expand-right .result-icon-list-horizontal {
+
+  order: 2;
+
+}/* 结果页液态玻璃主按钮 */
 .result-main-btn {
+
   width: 58px;
   height: 58px;
   border-radius: 50%;
@@ -1038,22 +1065,24 @@ function calculateTotalAmount(): number {
   padding: 0;
   outline: none;
   flex-shrink: 0;
-}
 
-.result-main-btn:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .result-main-btn:hover {
+
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
   transform: scale(1.06);
   box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.12), 0 12px 40px rgba(0, 0, 0, 0.12);
-}
 
-.result-btn-icon {
+  }
+}.result-btn-icon {
+
   width: 32px;
   height: 32px;
   color: var(--glass-text);
-}
 
-/* 结果页主按钮文字（福/财） */
+}/* 结果页主按钮文字（福/财） */
 .result-btn-text {
+
   font-size: 28px;
   font-weight: 900;
   background: linear-gradient(135deg, var(--color-red-600) 0%, var(--color-amber-500) 100%);
@@ -1063,18 +1092,18 @@ function calculateTotalAmount(): number {
   -webkit-text-fill-color: transparent;
   font-family: var(--font-cn);
   line-height: 1;
-}
 
-.result-btn-text--dlt {
+}.result-btn-text--dlt {
+
   background: linear-gradient(135deg, var(--color-blue-600) 0%, #1D4ED8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-/* 结果页主按钮 Tooltip - 显示在下方 */
+}/* 结果页主按钮 Tooltip - 显示在下方 */
 .result-main-btn-tooltip {
+
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -1093,9 +1122,9 @@ function calculateTotalAmount(): number {
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
   font-family: var(--font-cn);
-}
 
-.result-main-btn-tooltip::before {
+}.result-main-btn-tooltip::before {
+
   content: '';
   position: absolute;
   bottom: 100%;
@@ -1103,15 +1132,17 @@ function calculateTotalAmount(): number {
   transform: translateX(-50%);
   border: 5px solid transparent;
   border-bottom-color: rgba(0, 0, 0, 0.75);
-}
 
-.result-main-btn:hover .result-main-btn-tooltip {
+}@media (hover: hover) and (pointer: fine) {
+  .result-main-btn:hover .result-main-btn-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-/* 结果页水平图标列表容器 */
+  }
+}/* 结果页水平图标列表容器 */
 .result-icon-list-horizontal {
+
   display: flex;
   flex-direction: row;
   gap: 12px;
@@ -1120,15 +1151,15 @@ function calculateTotalAmount(): number {
   opacity: 0;
   transition: max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
               opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
 
-.result-icon-list-horizontal.show {
+}.result-icon-list-horizontal.show {
+
   max-width: 300px;
   opacity: 1;
-}
 
-/* 结果页水平排列子图标 */
+}/* 结果页水平排列子图标 */
 .result-icon-item-h {
+
   position: relative;
   width: 48px;
   height: 48px;
@@ -1147,46 +1178,53 @@ function calculateTotalAmount(): number {
   transform: scale(0.5);
   transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
   flex-shrink: 0;
-}
 
-.result-icon-item-h.show {
+}.result-icon-item-h.show {
+
   opacity: 1;
   transform: scale(1);
-}
 
-.result-icon-item-h:nth-child(1) { transition-delay: 0.05s; }
-.result-icon-item-h:nth-child(2) { transition-delay: 0.1s; }
-.result-icon-item-h:nth-child(3) { transition-delay: 0.15s; }
-.result-icon-item-h:nth-child(4) { transition-delay: 0.2s; }
-
-/* 确保 hover 时显示 tooltip */
+}.result-icon-item-h:nth-child(1) {
+ transition-delay: 0.05s; 
+}.result-icon-item-h:nth-child(2) {
+ transition-delay: 0.1s; 
+}.result-icon-item-h:nth-child(3) {
+ transition-delay: 0.15s; 
+}.result-icon-item-h:nth-child(4) {
+ transition-delay: 0.2s; 
+}@media (hover: hover) and (pointer: fine) {
+  /* 确保 hover 时显示 tooltip */
 .result-icon-item-h:hover {
+
   background: rgba(255, 255, 255, 0.6);
   transform: scale(1.08);
   transition: transform 0.2s ease;
-}
 
-.result-icon-item-h:hover .result-icon-item-tooltip-h {
+  }
+}@media (hover: hover) and (pointer: fine) {
+  .result-icon-item-h:hover .result-icon-item-tooltip-h {
+
   opacity: 1;
   visibility: visible;
-}
 
-.result-icon-emoji-h {
+  }
+}.result-icon-emoji-h {
+
   display: flex;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
   line-height: 1;
-}
 
-.result-icon-svg-h {
+}.result-icon-svg-h {
+
   width: 22px;
   height: 22px;
-}
 
-/* 结果页水平 Tooltip - 显示在下方（与财富自由一致） */
+}/* 结果页水平 Tooltip - 显示在下方（与财富自由一致） */
 .result-icon-item-tooltip-h {
+
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -1206,9 +1244,9 @@ function calculateTotalAmount(): number {
   pointer-events: none;
   z-index: 150;
   font-family: var(--font-cn);
-}
 
-.result-icon-item-tooltip-h::before {
+}.result-icon-item-tooltip-h::before {
+
   content: '';
   position: absolute;
   bottom: 100%;
@@ -1216,24 +1254,26 @@ function calculateTotalAmount(): number {
   transform: translateX(-50%);
   border: 4px solid transparent;
   border-bottom-color: rgba(0, 0, 0, 0.75);
-}
 
-.result-icon-item-h:hover .result-icon-item-tooltip-h {
+}@media (hover: hover) and (pointer: fine) {
+  .result-icon-item-h:hover .result-icon-item-tooltip-h {
+
   opacity: 1;
   visibility: visible;
-}
 
-/* 底部操作栏 */
+  }
+}/* 底部操作栏 */
 .action-buttons {
+
   width: 100%;
   max-width: 448px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 32px;
-}
 
-.action-btn {
+}.action-btn {
+
   flex: 1;
   height: 56px;
   border-radius: 12px;
@@ -1245,19 +1285,19 @@ function calculateTotalAmount(): number {
   cursor: pointer;
   border: none;
   box-shadow: 0 4px 6px rgba(0,0,0,0.1), 0 10px 15px rgba(0,0,0,0.1);
-}
 
-.action-btn:active {
+}.action-btn:active {
+
   transform: scale(0.95);
-}
 
-.action-btn--save {
+}.action-btn--save {
+
   background: linear-gradient(90deg, rgba(245,158,11,1) 0%, rgba(234,88,12,1) 100%);
   margin-right: 12px;
   position: relative;
-}
 
-.action-btn--save .action-tooltip {
+}.action-btn--save .action-tooltip {
+
   position: absolute;
   top: -36px;
   left: 50%;
@@ -1273,9 +1313,9 @@ function calculateTotalAmount(): number {
   visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
-}
 
-.action-btn--save .action-tooltip::after {
+}.action-btn--save .action-tooltip::after {
+
   content: '';
   position: absolute;
   bottom: -6px;
@@ -1284,20 +1324,22 @@ function calculateTotalAmount(): number {
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
   border-top: 6px solid rgba(0, 0, 0, 0.8);
-}
 
-.action-btn--save:hover .action-tooltip {
+}@media (hover: hover) and (pointer: fine) {
+  .action-btn--save:hover .action-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-.action-btn--back {
+  }
+}.action-btn--back {
+
   background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(79,70,229,1) 100%);
   margin-left: 12px;
   position: relative;
-}
 
-.action-btn--back .action-tooltip {
+}.action-btn--back .action-tooltip {
+
   position: absolute;
   top: -36px;
   left: 50%;
@@ -1313,9 +1355,9 @@ function calculateTotalAmount(): number {
   visibility: hidden;
   transition: opacity 0.2s, visibility 0.2s;
   pointer-events: none;
-}
 
-.action-btn--back .action-tooltip::after {
+}.action-btn--back .action-tooltip::after {
+
   content: '';
   position: absolute;
   bottom: -6px;
@@ -1324,52 +1366,54 @@ function calculateTotalAmount(): number {
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
   border-top: 6px solid rgba(0, 0, 0, 0.8);
-}
 
-.action-btn--back:hover .action-tooltip {
+}@media (hover: hover) and (pointer: fine) {
+  .action-btn--back:hover .action-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-.action-icon {
+  }
+}.action-icon {
+
   width: 22px;
   height: 28px;
   color: #FFFFFF;
   margin-right: 6px;
-}
 
-.action-text {
+}.action-text {
+
   font-size: 17px;
   font-weight: 600;
   line-height: 1.2;
   color: #FFFFFF;
   font-family: var(--font-cn);
-}
 
-/* 底部间距 */
+}/* 底部间距 */
 .bottom-spacer {
+
   height: 24px;
   flex-shrink: 0;
-}
 
-/* 底部版权 - 悬浮透明背景 */
+}/* 底部版权 - 悬浮透明背景 */
 .result-footer {
+
   width: 100%;
   background: transparent;
   padding: 12px 0;
   position: relative;
   z-index: 10;
   flex-shrink: 0;
-}
 
-.footer-inner {
+}.footer-inner {
+
   padding: 0;
   margin: 0 auto;
   max-width: 640px;
   background: transparent;
-}
 
-.footer-text {
+}.footer-text {
+
   width: 100%;
   font-size: 12px;
   line-height: 1.4;
@@ -1380,16 +1424,16 @@ function calculateTotalAmount(): number {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
 
-.footer-center {
+}.footer-center {
+
   font-family: inherit;
   font-size: inherit;
   color: inherit;
-}
 
-/* 移动端适配 */
+}/* 移动端适配 */
 @media screen and (max-width: 767px) {
+
   /* 弹框移动端适配 */
   .result-overlay {
     padding: 12px;
@@ -1605,10 +1649,10 @@ function calculateTotalAmount(): number {
   .action-btn--back {
     margin-left: 8px;
   }
-}
 
-/* 小屏手机适配 (375px 以下) */
+}/* 小屏手机适配 (375px 以下) */
 @media screen and (max-width: 375px) {
+
   .ball-spacer {
     width: 2px;
   }
@@ -1617,17 +1661,17 @@ function calculateTotalAmount(): number {
     font-size: 18px;
   }
 
-}
 
-/* 中等手机适配 (376px - 480px) */
+}/* 中等手机适配 (376px - 480px) */
 @media screen and (min-width: 376px) and (max-width: 480px) {
+
   .ball-spacer {
     width: 6px;
   }
-}
 
-/* 平板适配 */
+}/* 平板适配 */
 @media screen and (min-width: 768px) {
+
   .result-card {
     padding: 0;
   }
@@ -1644,10 +1688,10 @@ function calculateTotalAmount(): number {
   .action-text {
     font-size: 18px;
   }
-}
 
-/* 桌面端适配 */
+}/* 桌面端适配 */
 @media screen and (min-width: 1024px) {
+
   .main-inner {
     padding: 12px 168px;
     max-width: 768px;
@@ -1750,6 +1794,7 @@ function calculateTotalAmount(): number {
   .footer-text {
     font-size: 12px;
   }
+
 
 }
 

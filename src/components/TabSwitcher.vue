@@ -48,8 +48,8 @@ function switchTab(type: 'ssq' | 'dlt') {
   </div>
 </template>
 
-<style scoped>
-.tab-container {
+<style scoped>.tab-container {
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -57,10 +57,10 @@ function switchTab(type: 'ssq' | 'dlt') {
   background: transparent;
   padding: 0;
   white-space: nowrap;
-}
 
-/* 仅图标：无背景、无边框，激活时图标着色 + 底部小指示条 */
+}/* 仅图标：无背景、无边框，激活时图标着色 + 底部小指示条 */
 .tab-btn {
+
   position: relative;
   width: 36px;
   height: 36px;
@@ -77,21 +77,23 @@ function switchTab(type: 'ssq' | 'dlt') {
   padding: 0;
   flex-shrink: 0;
   transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-}
 
-.tab-btn:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .tab-btn:hover {
+
   transform: translateY(-1px);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
-}
 
-.tab-icon {
+  }
+}.tab-icon {
+
   width: 20px;
   height: 20px;
   color: var(--glass-text-muted);
-}
 
-/* 底部指示条（激活色） */
+}/* 底部指示条（激活色） */
 .tab-indicator {
+
   position: absolute;
   bottom: -5px;
   left: 50%;
@@ -101,14 +103,14 @@ function switchTab(type: 'ssq' | 'dlt') {
   border-radius: 2px;
   opacity: 0;
   transition: opacity 0.25s ease;
-}
 
-.tab-btn.is-active .tab-indicator {
+}.tab-btn.is-active .tab-indicator {
+
   opacity: 1;
-}
 
-/* hover 显示文字 tooltip（下方） */
+}/* hover 显示文字 tooltip（下方） */
 .tab-tooltip {
+
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
@@ -128,9 +130,9 @@ function switchTab(type: 'ssq' | 'dlt') {
   pointer-events: none;
   font-family: var(--font-cn);
   z-index: 3;
-}
 
-.tab-tooltip::before {
+}.tab-tooltip::before {
+
   content: '';
   position: absolute;
   bottom: 100%;
@@ -138,16 +140,18 @@ function switchTab(type: 'ssq' | 'dlt') {
   transform: translateX(-50%);
   border: 5px solid transparent;
   border-bottom-color: rgba(0, 0, 0, 0.75);
-}
 
-.tab-btn:hover .tab-tooltip,
+}@media (hover: hover) and (pointer: fine) {
+  .tab-btn:hover .tab-tooltip,
 .tab-btn:focus-visible .tab-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-/* 小屏手机适配：收紧间距，避免与 logo/操作区重叠 */
+  }
+}/* 小屏手机适配：收紧间距，避免与 logo/操作区重叠 */
 @media screen and (max-width: 375px) {
+
   .tab-container {
     gap: 8px;
   }
@@ -161,14 +165,15 @@ function switchTab(type: 'ssq' | 'dlt') {
     width: 18px;
     height: 18px;
   }
-}
 
-/* 减少动态效果 */
+}/* 减少动态效果 */
 @media (prefers-reduced-motion: reduce) {
+
   .tab-btn,
   .tab-indicator,
   .tab-tooltip {
     transition: none;
   }
+
 }
 </style>

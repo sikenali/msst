@@ -158,35 +158,35 @@ function handleCancel() {
   </div>
 </template>
 
-<style scoped>
-.birthday-picker {
+<style scoped>.birthday-picker {
+
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
 
-.bp-fields {
+}.bp-fields {
+
   display: flex;
   gap: 8px;
   align-items: flex-end;
   justify-content: center;
-}
 
-.bp-field {
+}.bp-field {
+
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-}
 
-.bp-label {
+}.bp-label {
+
   font-size: 12px;
   font-weight: 600;
   color: #92400E;
   font-family: var(--font-cn);
-}
 
-.bp-control {
+}.bp-control {
+
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -196,9 +196,9 @@ function handleCancel() {
   background: var(--bp-bg);
   overflow: hidden;
   transition: all 0.3s ease;
-}
 
-.bp-btn {
+}.bp-btn {
+
   width: 100%;
   height: 26px;
   display: flex;
@@ -208,13 +208,13 @@ function handleCancel() {
   border: none;
   cursor: pointer;
   transition: background 0.15s, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
 
-.bp-btn:active { background: var(--bp-hover); }
+}.bp-btn:active {
+ background: var(--bp-hover); 
+}.bp-icon {
+ width: 14px; height: 14px; color: var(--bp-border); 
+}.bp-input {
 
-.bp-icon { width: 14px; height: 14px; color: var(--bp-border); }
-
-.bp-input {
   width: 100%;
   height: 36px;
   text-align: center;
@@ -227,10 +227,10 @@ function handleCancel() {
   outline: none;
   border-top: 1px solid rgba(0,0,0,0.06);
   border-bottom: 1px solid rgba(0,0,0,0.06);
-}
 
-/* 生辰信息展示 */
+}/* 生辰信息展示 */
 .birth-info {
+
   background: var(--bp-bg);
   border: 1.5px solid var(--bp-border);
   border-radius: 10px;
@@ -239,54 +239,54 @@ function handleCancel() {
   flex-direction: column;
   gap: 6px;
   align-items: center;
-}
 
-.bio-row {
+}.bio-row {
+
   display: flex;
   align-items: center;
   gap: 8px;
   justify-content: center;
-}
 
-.bio-label {
+}.bio-label {
+
   font-size: 12px;
   font-weight: 600;
   color: #92400E;
   min-width: 36px;
   font-family: var(--font-cn);
-}
 
-.bio-value {
+}.bio-value {
+
   font-size: 16px;
   font-weight: 700;
   color: var(--bp-border);
   font-family: var(--font-cn);
-}
 
-.bio-lucky {
+}.bio-lucky {
+
   margin-top: 4px;
   font-size: 12px;
   font-weight: 500;
   color: var(--color-amber-700);
   text-align: center;
   font-family: var(--font-cn);
-}
 
-.birth-info-empty {
+}.birth-info-empty {
+
   text-align: center;
   padding: 12px;
   font-size: 12px;
   color: #9CA3AF;
   font-family: var(--font-cn);
-}
 
-.bp-actions {
+}.bp-actions {
+
   display: flex;
   gap: 8px;
   width: 100%;
-}
 
-.picker-btn {
+}.picker-btn {
+
   flex: 1;
   height: 38px;
   border-radius: 8px;
@@ -296,18 +296,24 @@ function handleCancel() {
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: var(--font-cn);
-}
 
-.picker-btn:active { transform: scale(0.96); }
+}.picker-btn:active {
+ transform: scale(0.96); 
+}.picker-btn--cancel {
+ background: #F3F4F6; color: var(--color-slate-500); 
+}@media (hover: hover) and (pointer: fine) {
+  .picker-btn--cancel:hover {
+ background: #E5E7EB; 
+  }
+}.picker-btn--confirm {
 
-.picker-btn--cancel { background: #F3F4F6; color: var(--color-slate-500); }
-.picker-btn--cancel:hover { background: #E5E7EB; }
-
-.picker-btn--confirm {
   background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, var(--color-amber-700) 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
-}
 
-.picker-btn--confirm:hover { box-shadow: var(--confirm-hover-shadow, 0 6px 16px rgba(217, 119, 6, 0.35)); }
+}@media (hover: hover) and (pointer: fine) {
+  .picker-btn--confirm:hover {
+ box-shadow: var(--confirm-hover-shadow, 0 6px 16px rgba(217, 119, 6, 0.35)); 
+  }
+}
 </style>

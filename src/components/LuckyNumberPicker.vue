@@ -104,23 +104,23 @@ function handleCancel() {
   </div>
 </template>
 
-<style scoped>
-.lucky-picker {
+<style scoped>.lucky-picker {
+
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: 100%;
   max-width: 100%;
   overflow: hidden;
-}
 
-.lp-categories {
+}.lp-categories {
+
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
-}
 
-.lp-cat {
+}.lp-cat {
+
   display: flex;
   align-items: center;
   gap: 8px;
@@ -130,17 +130,19 @@ function handleCancel() {
   background: var(--lp-bg);
   cursor: pointer;
   transition: all 0.2s ease;
-}
 
-.lp-cat:hover { background: var(--lp-hover); }
+}@media (hover: hover) and (pointer: fine) {
+  .lp-cat:hover {
+ background: var(--lp-hover); 
+  }
+}.lp-cat.active {
 
-.lp-cat.active {
   border-color: var(--lp-text);
   background: var(--lp-hover);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-}
 
-.lp-cat-icon {
+}.lp-cat-icon {
+
   width: 32px;
   height: 32px;
   border-radius: 8px;
@@ -149,48 +151,48 @@ function handleCancel() {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
 
-.lp-cat-svg {
+}.lp-cat-svg {
+
   width: 18px;
   height: 18px;
   color: var(--lp-text);
-}
 
-.lp-cat-info {
+}.lp-cat-info {
+
   flex: 1;
   min-width: 0;
-}
 
-.lp-cat-label {
+}.lp-cat-label {
+
   font-size: 14px;
   font-weight: 600;
   color: #92400E;
   font-family: var(--font-cn);
-}
 
-.lp-cat-desc {
+}.lp-cat-desc {
+
   font-size: 10px;
   color: var(--color-amber-700);
   font-family: var(--font-cn);
   margin-top: 2px;
-}
 
-.lp-input-section {
+}.lp-input-section {
+
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: 100%;
-}
 
-.lp-input-label {
+}.lp-input-label {
+
   font-size: 12px;
   font-weight: 600;
   color: #92400E;
   font-family: var(--font-cn);
-}
 
-.lp-input {
+}.lp-input {
+
   width: 100%;
   height: 40px;
   padding: 0 12px;
@@ -204,21 +206,21 @@ function handleCancel() {
   outline: none;
   transition: all 0.2s ease;
   box-sizing: border-box;
-}
 
-.lp-input:focus {
+}.lp-input:focus {
+
   box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.06);
-}
 
-.lp-preview {
+}.lp-preview {
+
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   min-height: 28px;
   align-items: center;
-}
 
-.lp-ball {
+}.lp-ball {
+
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -229,22 +231,22 @@ function handleCancel() {
   font-weight: 700;
   color: #fff;
   font-family: var(--font-cn);
-}
 
-.lp-preview-empty {
+}.lp-preview-empty {
+
   font-size: 11px;
   color: #9CA3AF;
   font-family: var(--font-cn);
-}
 
-.lp-actions {
+}.lp-actions {
+
   display: flex;
   gap: 8px;
   width: 100%;
   margin-top: 4px;
-}
 
-.picker-btn {
+}.picker-btn {
+
   flex: 1;
   height: 36px;
   border-radius: 8px;
@@ -254,19 +256,26 @@ function handleCancel() {
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: var(--font-cn);
-}
 
-.picker-btn:active { transform: scale(0.96); }
+}.picker-btn:active {
+ transform: scale(0.96); 
+}.picker-btn--cancel {
+ background: #F3F4F6; color: var(--color-slate-500); 
+}@media (hover: hover) and (pointer: fine) {
+  .picker-btn--cancel:hover {
+ background: #E5E7EB; 
+  }
+}.picker-btn--confirm {
 
-.picker-btn--cancel { background: #F3F4F6; color: var(--color-slate-500); }
-.picker-btn--cancel:hover { background: #E5E7EB; }
-
-.picker-btn--confirm {
   background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, var(--color-amber-700) 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
-}
 
-.picker-btn--confirm:hover { box-shadow: var(--confirm-hover-shadow, 0 6px 16px rgba(217, 119, 6, 0.35)); }
-.picker-btn--confirm:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+}@media (hover: hover) and (pointer: fine) {
+  .picker-btn--confirm:hover {
+ box-shadow: var(--confirm-hover-shadow, 0 6px 16px rgba(217, 119, 6, 0.35)); 
+  }
+}.picker-btn--confirm:disabled {
+ opacity: 0.5; cursor: not-allowed; box-shadow: none; 
+}
 </style>

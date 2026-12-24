@@ -71,21 +71,21 @@ function handleConfirm() {
   </div>
 </template>
 
-<style scoped>
-.constellation-picker {
+<style scoped>.constellation-picker {
+
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 4px 0;
-}
 
-.cp-grid {
+}.cp-grid {
+
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
-}
 
-.cp-item {
+}.cp-item {
+
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -97,19 +97,21 @@ function handleConfirm() {
   background: var(--cp-bg);
   cursor: pointer;
   transition: all 0.2s ease;
-}
 
-.cp-item:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .cp-item:hover {
+
   background: var(--cp-hover);
-}
 
-.cp-item.selected {
+  }
+}.cp-item.selected {
+
   border-color: var(--cp-text);
   background: var(--cp-hover);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
 
-.cp-symbol {
+}.cp-symbol {
+
   font-size: 22px;
   line-height: 1;
   display: flex;
@@ -134,16 +136,18 @@ function handleConfirm() {
     inset 0 -1px 2px rgba(0, 0, 0, 0.03);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
-}
 
-.cp-item:hover .cp-symbol {
+}@media (hover: hover) and (pointer: fine) {
+  .cp-item:hover .cp-symbol {
+
   transform: scale(1.08);
   box-shadow: 
     0 6px 16px rgba(0, 0, 0, 0.1),
     inset 0 1px 2px rgba(255, 255, 255, 1);
-}
 
-.cp-item.selected .cp-symbol {
+  }
+}.cp-item.selected .cp-symbol {
+
   border-color: var(--cp-text);
   border-width: 2px;
   transform: scale(1.05);
@@ -151,32 +155,32 @@ function handleConfirm() {
     0 4px 12px rgba(0, 0, 0, 0.12),
     0 0 0 3px rgba(0, 0, 0, 0.04),
     inset 0 1px 2px rgba(255, 255, 255, 1);
-}
 
-.cp-name {
+}.cp-name {
+
   font-size: 10px;
   font-weight: 600;
   color: #92400E;
   font-family: var(--font-cn);
   white-space: nowrap;
   margin-top: 1px;
-}
 
-.cp-lucky {
+}.cp-lucky {
+
   font-size: 8px;
   color: var(--color-amber-700);
   font-family: var(--font-cn);
   white-space: nowrap;
-}
 
-.cp-actions {
+}.cp-actions {
+
   display: flex;
   gap: 8px;
   width: 100%;
   margin-top: auto;
-}
 
-.picker-btn {
+}.picker-btn {
+
   flex: 1;
   height: 38px;
   border-radius: 8px;
@@ -186,34 +190,39 @@ function handleConfirm() {
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: var(--font-cn);
-}
 
-.picker-btn:active {
+}.picker-btn:active {
+
   transform: scale(0.96);
-}
 
-.picker-btn--cancel {
+}.picker-btn--cancel {
+
   background: #F3F4F6;
   color: var(--color-slate-500);
-}
 
-.picker-btn--cancel:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .picker-btn--cancel:hover {
+
   background: #E5E7EB;
-}
 
-.picker-btn--confirm {
+  }
+}.picker-btn--confirm {
+
   background: var(--confirm-gradient, linear-gradient(135deg, #C2410C 0%, var(--color-amber-700) 100%));
   color: #FFFFFF;
   box-shadow: var(--confirm-shadow, 0 4px 12px rgba(217, 119, 6, 0.25));
-}
 
-.picker-btn--confirm:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .picker-btn--confirm:hover {
+
   box-shadow: var(--confirm-hover-shadow, 0 6px 16px rgba(217, 119, 6, 0.35));
-}
 
-.picker-btn--confirm:disabled {
+  }
+}.picker-btn--confirm:disabled {
+
   opacity: 0.5;
   cursor: not-allowed;
   box-shadow: none;
+
 }
 </style>

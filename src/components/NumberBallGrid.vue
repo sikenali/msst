@@ -85,21 +85,21 @@ const themeColors = computed(() => {
   </div>
 </template>
 
-<style scoped>
-.number-ball-grid {
+<style scoped>.number-ball-grid {
+
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
 
-.grid-row {
+}.grid-row {
+
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
-}
 
-.grid-ball {
+}.grid-ball {
+
   width: 48px;
   height: 48px;
   border-radius: 9999px;
@@ -114,53 +114,57 @@ const themeColors = computed(() => {
   font-family: var(--font-cn);
   user-select: none;
   -webkit-user-select: none;
-}
 
-.grid-ball:hover:not(:disabled) {
+}@media (hover: hover) and (pointer: fine) {
+  .grid-ball:hover:not(:disabled) {
+
   transform: scale(1.05);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-}
 
-.grid-ball:active:not(:disabled) {
+  }
+}.grid-ball:active:not(:disabled) {
+
   transform: scale(0.95);
-}
 
-.grid-ball:disabled {
+}.grid-ball:disabled {
+
   opacity: 0.4;
   cursor: not-allowed;
-}
 
-.grid-ball--selected {
+}.grid-ball--selected {
+
   box-shadow: 0 2px 4px rgba(0,0,0,0.15);
-}
 
-.ball-text {
+}.ball-text {
+
   font-size: 16px;
   line-height: 1;
-}
 
-/* Back zone numbers are smaller */
+}/* Back zone numbers are smaller */
 .grid-ball[data-zone="back"] {
+
   width: 38px;
   height: 44px;
-}
 
-.grid-ball[data-zone="back"] .ball-text {
+}.grid-ball[data-zone="back"] .ball-text {
+
   font-size: 14px;
-}
 
-@media screen and (max-width: 767px) {
-  .grid-ball {
+}@media screen and (max-width: 767px) {
+.grid-ball {
+
     width: 40px;
     height: 40px;
-  }
+  
+}.ball-text {
 
-  .ball-text {
     font-size: 14px;
-  }
+  
+}.grid-row {
 
-  .grid-row {
     gap: 6px;
-  }
+  
+}
+
 }
 </style>

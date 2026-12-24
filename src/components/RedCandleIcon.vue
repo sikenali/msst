@@ -31,9 +31,10 @@ withDefaults(defineProps<Props>(), {
   </svg>
 </template>
 
-<style scoped>
-.red-candle-icon {
+<style scoped>.red-candle-icon {
+
   width: 100%;
   height: 100%;
+
 }
 </style>

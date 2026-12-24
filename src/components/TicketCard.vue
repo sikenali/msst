@@ -341,9 +341,9 @@ const sloganImg = '/msst.png'
   </div>
 </template>
 
-<style scoped>
-/* 号码展示区 */
+<style scoped>/* 号码展示区 */
 .result-card {
+
   width: 100%;
   border-radius: 12px;
   padding: 0;
@@ -354,25 +354,25 @@ const sloganImg = '/msst.png'
   box-shadow: 0 4px 20px rgba(0,0,0,0.06);
   box-sizing: border-box;
   overflow: hidden;
-}
 
-.ticket-container {
+}.ticket-container {
+
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
 
-/* 顶部品牌区 */
+}/* 顶部品牌区 */
 .brand-header {
+
   width: 100%;
   height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
 
-.ticket-logo-area {
+}.ticket-logo-area {
+
   width: 42px;
   height: 42px;
   flex-shrink: 0;
@@ -384,23 +384,23 @@ const sloganImg = '/msst.png'
   border: 1px solid rgba(255, 255, 255, 0.6);
   padding: 3px;
   box-sizing: border-box;
-}
 
-.logo-img {
+}.logo-img {
+
   width: 100%;
   height: 100%;
   object-fit: contain;
   border-radius: 6px;
-}
 
-.title-area {
+}.title-area {
+
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-}
 
-.lottery-title {
+}.lottery-title {
+
   font-size: 16px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
@@ -411,17 +411,17 @@ const sloganImg = '/msst.png'
   font-family: var(--font-cn);
   line-height: 1.2;
   margin: 0;
-}
 
-.lottery-title--dlt {
+}.lottery-title--dlt {
+
   background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-.slogan-area {
+}.slogan-area {
+
   width: 42px;
   height: 42px;
   flex-shrink: 0;
@@ -430,50 +430,57 @@ const sloganImg = '/msst.png'
   border: 1px solid rgba(255, 255, 255, 0.6);
   padding: 3px;
   box-sizing: border-box;
-}
 
-.slogan-img {
+}.slogan-img {
+
   width: 100%;
   height: 100%;
   object-fit: contain;
   border-radius: 6px;
-}
 
-/* 分隔线和间距 */
+}/* 分隔线和间距 */
 .divider {
+
   width: 100%;
   height: 1px;
   background: #D1D5DB;
-}
 
-.spacer-h4 { height: 2px; width: 100%; }
-.spacer-h8 { height: 3px; width: 100%; }
-.spacer-h12 { height: 4px; width: 100%; }
-.spacer-h16 { height: 4px; width: 100%; }
-.spacer-h20 { height: 4px; width: 100%; }
-.spacer-h24 { height: 6px; width: 100%; }
-.spacer-w8 { width: 6px; flex-shrink: 0; }
-.spacer-w16 { width: 10px; flex-shrink: 0; }
-
-/* 期次开奖信息区 */
+}.spacer-h4 {
+ height: 2px; width: 100%; 
+}.spacer-h8 {
+ height: 3px; width: 100%; 
+}.spacer-h12 {
+ height: 4px; width: 100%; 
+}.spacer-h16 {
+ height: 4px; width: 100%; 
+}.spacer-h20 {
+ height: 4px; width: 100%; 
+}.spacer-h24 {
+ height: 6px; width: 100%; 
+}.spacer-w8 {
+ width: 6px; flex-shrink: 0; 
+}.spacer-w16 {
+ width: 10px; flex-shrink: 0; 
+}/* 期次开奖信息区 */
 .issue-section {
-  width: 100%;
-}
 
-.issue-row {
+  width: 100%;
+
+}.issue-row {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
 
-.issue-num {
+}.issue-num {
+
   font-size: 12px;
   font-weight: 500;
   color: #1F2937;
   font-family: var(--font-cn);
-}
 
-.issue-num-value {
+}.issue-num-value {
+
   font-size: 14px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
@@ -482,67 +489,67 @@ const sloganImg = '/msst.png'
   color: transparent;
   -webkit-text-fill-color: transparent;
   font-family: var(--font-cn);
-}
 
-.issue-num-value--dlt {
+}.issue-num-value--dlt {
+
   background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-.date-text {
+}.date-text {
+
   font-size: 10px;
   color: #4B5563;
   font-family: var(--font-cn);
   display: flex;
   align-items: center;
   gap: 4px;
-}
 
-.date-label {
+}.date-label {
+
   font-weight: 500;
   color: var(--color-slate-500);
-}
 
-.date-value {
+}.date-value {
+
   font-weight: 700;
   color: #1F2937;
   font-family: var(--font-cn);
-}
 
-.code-text {
+}.code-text {
+
   font-size: 10px;
   color: var(--color-slate-500);
   font-family: var(--font-cn);
-}
 
-/* 投注信息区 */
+}/* 投注信息区 */
 .betting-section {
-  width: 100%;
-}
 
-.bet-row {
+  width: 100%;
+
+}.bet-row {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
 
-.bet-type-group,
+}.bet-type-group,
 .multiplier-group {
+
   display: flex;
   align-items: center;
-}
 
-.bet-label {
+}.bet-label {
+
   font-size: 12px;
   font-weight: 500;
   color: #1F2937;
   font-family: var(--font-cn);
-}
 
-.bet-value {
+}.bet-value {
+
   font-size: 12px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
@@ -551,18 +558,18 @@ const sloganImg = '/msst.png'
   color: transparent;
   -webkit-text-fill-color: transparent;
   font-family: var(--font-cn);
-}
 
-.bet-value--dlt {
+}.bet-value--dlt {
+
   background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-/* 投注模式图标 */
+}/* 投注模式图标 */
 .bet-mode-icon {
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -574,51 +581,51 @@ const sloganImg = '/msst.png'
   background: var(--color-emerald-500);
   color: #FFFFFF;
   font-weight: 700;
-}
 
-.bet-type-group:has(.bet-mode-icon:nth-child(2)) .bet-mode-icon {
+}.bet-type-group:has(.bet-mode-icon:nth-child(2)) .bet-mode-icon {
+
   background: var(--color-amber-500);
-}
 
-.bet-type-group:has(.bet-mode-icon:nth-child(3)) .bet-mode-icon {
+}.bet-type-group:has(.bet-mode-icon:nth-child(3)) .bet-mode-icon {
+
   background: var(--color-red-500);
-}
 
-/* 组合注数行 */
+}/* 组合注数行 */
 .bet-combo-row {
+
   margin-top: 2px;
   flex-wrap: wrap;
   gap: 4px 8px;
-}
 
-.bet-combo-count {
+}.bet-combo-count {
+
   font-size: 12px;
   font-weight: 700;
   color: var(--color-amber-600);
   font-family: var(--font-cn);
-}
 
-.bet-combo-total {
+}.bet-combo-total {
+
   color: var(--color-red-600);
-}
 
-.bet-combo-separator {
+}.bet-combo-separator {
+
   margin-left: 8px;
-}
 
-/* 注数超限提示 */
+}/* 注数超限提示 */
 .bet-overlimit-row {
-  margin-top: 6px;
-}
 
-.bet-overlimit-text {
+  margin-top: 6px;
+
+}.bet-overlimit-text {
+
   color: var(--color-red-600);
   font-size: 14px;
   font-weight: 700;
-}
 
-/* 胆拖模式提示 */
+}/* 胆拖模式提示 */
 .dantuo-tip {
+
   display: flex;
   align-items: flex-start;
   gap: 4px;
@@ -627,30 +634,30 @@ const sloganImg = '/msst.png'
   background: rgba(254, 243, 199, 0.6);
   border-radius: 8px;
   border: 1px solid rgba(253, 230, 138, 0.8);
-}
 
-.dantuo-tip-icon {
+}.dantuo-tip-icon {
+
   flex-shrink: 0;
   font-size: 12px;
   line-height: 1.4;
-}
 
-.dantuo-tip-text {
+}.dantuo-tip-text {
+
   flex: 1;
   font-size: 10px;
   line-height: 1.5;
   color: var(--glass-text);
   font-family: var(--font-cn);
-}
 
-.amount-row {
+}.amount-row {
+
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
 
-.copy-btn {
+}.copy-btn {
+
   position: relative;
   width: 26px;
   height: 26px;
@@ -667,25 +674,27 @@ const sloganImg = '/msst.png'
   padding: 0;
   margin-left: 8px;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), inset 0 -1px 1px rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.12);
-}
 
-.copy-btn:hover {
+}@media (hover: hover) and (pointer: fine) {
+  .copy-btn:hover {
+
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.4));
   transform: scale(1.05);
-}
 
-.copy-btn:active {
+  }
+}.copy-btn:active {
+
   transform: scale(0.95);
-}
 
-.copy-icon {
+}.copy-icon {
+
   width: 15px;
   height: 15px;
   color: var(--glass-text);
-}
 
-/* 复制按钮 Tooltip - 显示在上方，与其他组件一致 */
+}/* 复制按钮 Tooltip - 显示在上方，与其他组件一致 */
 .copy-btn-tooltip {
+
   position: absolute;
   top: -32px;
   left: 50%;
@@ -704,9 +713,9 @@ const sloganImg = '/msst.png'
   transition: opacity 0.2s ease, visibility 0.2s ease;
   pointer-events: none;
   font-family: var(--font-cn);
-}
 
-.copy-btn-tooltip::after {
+}.copy-btn-tooltip::after {
+
   content: '';
   position: absolute;
   top: 100%;
@@ -714,14 +723,16 @@ const sloganImg = '/msst.png'
   transform: translateX(-50%);
   border: 6px solid transparent;
   border-top-color: rgba(0, 0, 0, 0.75);
-}
 
-.copy-btn:hover .copy-btn-tooltip {
+}@media (hover: hover) and (pointer: fine) {
+  .copy-btn:hover .copy-btn-tooltip {
+
   opacity: 1;
   visibility: visible;
-}
 
-.amount-text {
+  }
+}.amount-text {
+
   font-size: 14px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
@@ -730,23 +741,23 @@ const sloganImg = '/msst.png'
   color: transparent;
   -webkit-text-fill-color: transparent;
   font-family: var(--font-cn);
-}
 
-.amount-text--dlt {
+}.amount-text--dlt {
+
   background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-/* 号码展示区 */
+}/* 号码展示区 */
 .numbers-section {
+
   width: 100%;
   overflow: visible;
-}
 
-.note-row {
+}.note-row {
+
   display: flex;
   align-items: center;
   justify-content: flex-start; /* 左对齐，避免居中导致溢出 */
@@ -755,21 +766,21 @@ const sloganImg = '/msst.png'
   flex-wrap: wrap; /* 允许换行 */
   width: 100%;
   padding: 0;
-}
 
-.note-row:last-child {
+}.note-row:last-child {
+
   margin-bottom: 0;
-}
 
-.red-balls,
+}.red-balls,
 .blue-balls {
+
   display: flex;
   align-items: center;
   flex-wrap: wrap; /* 允许换行 */
   gap: 0;
-}
 
-.ball {
+}.ball {
+
   width: 22px;
   height: 22px;
   border-radius: 9999px;
@@ -777,17 +788,17 @@ const sloganImg = '/msst.png'
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
 
-.ball--red {
+}.ball--red {
+
   background: var(--color-red-600);
-}
 
-.ball--blue {
+}.ball--blue {
+
   background: var(--color-blue-600);
-}
 
-.ball-text {
+}.ball-text {
+
   font-size: 10px;
   font-weight: 700;
   color: #FFFFFF;
@@ -797,31 +808,31 @@ const sloganImg = '/msst.png'
   display: flex;
   align-items: center;
   justify-content: center;
-}
 
-.ball-spacer {
+}.ball-spacer {
+
   width: 6px; /* Explicit spacing between balls */
   flex-shrink: 0;
-}
 
-/* 胆码球样式 */
+}/* 胆码球样式 */
 .ball-banker {
+
   position: relative;
   border: 3px solid var(--color-amber-500) !important;
   box-shadow: 0 0 8px rgba(245, 158, 11, 0.5), 0 2px 4px rgba(0, 0, 0, 0.15);
   background: linear-gradient(135deg, var(--color-red-600) 0%, #B91C1C 100%);
-}
 
-/* 拖码球样式 */
+}/* 拖码球样式 */
 .ball-drag {
+
   position: relative;
   border: 2px dashed #9CA3AF !important;
   box-shadow: 0 0 6px rgba(156, 163, 175, 0.4);
   opacity: 0.9;
-}
 
-/* 胆拖标签 */
+}/* 胆拖标签 */
 .ball-tag {
+
   position: absolute;
   top: 0;
   right: 0;
@@ -834,36 +845,36 @@ const sloganImg = '/msst.png'
   font-family: var(--font-cn);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   z-index: 1;
-}
 
-.ball-tag--banker {
+}.ball-tag--banker {
+
   background: var(--color-amber-500);
-}
 
-.ball-tag--drag {
+}.ball-tag--drag {
+
   background: var(--color-slate-500);
-}
 
-.note-separator {
+}.note-separator {
+
   font-size: 14px;
   font-weight: 700;
   color: #1F2937;
   font-family: var(--font-cn);
   margin: 0 6px; /* Explicit spacing around separator */
   flex-shrink: 0;
-}
 
-.spacer-w8 {
+}.spacer-w8 {
+
   width: 10px; /* Explicit spacing between groups */
   flex-shrink: 0;
-}
 
-/* 公益销售信息区 */
+}/* 公益销售信息区 */
 .public-info {
-  width: 100%;
-}
 
-.charity-text {
+  width: 100%;
+
+}.charity-text {
+
   font-size: 11px;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
@@ -875,63 +886,63 @@ const sloganImg = '/msst.png'
   display: flex;
   align-items: center;
   gap: 4px;
-}
 
-.charity-text * {
+}.charity-text * {
+
   background: inherit;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-.charity-label {
+}.charity-label {
+
   font-weight: 900;
-}
 
-.charity-amount {
+}.charity-amount {
+
   font-weight: 900;
-}
 
-.charity-text--dlt {
+}.charity-text--dlt {
+
   background: linear-gradient(90deg, rgba(59,130,246,1) 0%, rgba(99,102,241,1) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   -webkit-text-fill-color: transparent;
-}
 
-.station-text,
+}.station-text,
 .time-text {
+
   font-size: 10px;
   color: var(--color-slate-500);
   font-family: var(--font-cn);
-}
 
-.station-row {
+}.station-row {
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-}
 
-/* 底部防伪区 */
+}/* 底部防伪区 */
 .barcode-section {
-  width: 100%;
-}
 
-.barcode-visual {
+  width: 100%;
+
+}.barcode-visual {
+
   height: 24px;
   width: 100%;
-}
 
-.barcode-svg {
+}.barcode-svg {
+
   width: 100%;
   height: 24px;
   display: block;
-}
 
-.barcode-text {
+}.barcode-text {
+
   font-size: 10px;
   color: var(--color-slate-500);
   font-family: var(--font-cn);
@@ -939,5 +950,6 @@ const sloganImg = '/msst.png'
   margin-top: 4px;
   text-align: center;
   width: 100%;
+
 }
 </style>

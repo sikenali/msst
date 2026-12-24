@@ -122,12 +122,12 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   </div>
 </template>
 
-<style scoped>
-.note-counter {
-  width: 100%;
-}
+<style scoped>.note-counter {
 
-.counter-input {
+  width: 100%;
+
+}.counter-input {
+
   width: 100%;
   height: 56px;
   display: flex;
@@ -139,9 +139,9 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   box-sizing: border-box;
   overflow: hidden;
   transition: all 0.3s ease;
-}
 
-.counter-btn {
+}.counter-btn {
+
   flex: 0 0 56px;
   min-width: 56px;
   width: 56px;
@@ -156,25 +156,25 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   position: relative;
   z-index: 10;
   -webkit-tap-highlight-color: transparent;
-}
 
-.counter-btn:active:not(:disabled) {
+}.counter-btn:active:not(:disabled) {
+
   background: rgba(217, 119, 6, 0.1);
-}
 
-.counter-btn:disabled {
+}.counter-btn:disabled {
+
   opacity: 0.3;
   cursor: not-allowed;
-}
 
-.counter-icon {
+}.counter-icon {
+
   width: 24px;
   height: 24px;
   color: var(--color-amber-700);
   flex-shrink: 0;
-}
 
-.counter-value-input {
+}.counter-value-input {
+
   flex: 1;
   text-align: center;
   font-size: 20px;
@@ -190,14 +190,15 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   width: 0; /* Force flex to calculate width */
   min-width: 0;
   z-index: 1;
-}
 
-/* Compact mode */
+}/* Compact mode */
 .note-counter.compact .counter-input {
+
   height: 36px;
   border-radius: 6px;
-}
-.note-counter.compact .counter-btn {
+
+}.note-counter.compact .counter-btn {
+
   flex: 0 0 36px;
   min-width: 36px;
   width: 36px;
@@ -206,17 +207,19 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   -webkit-backdrop-filter: blur(8px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.12);
-}
-.note-counter.compact .counter-icon {
+
+}.note-counter.compact .counter-icon {
+
   width: 16px;
   height: 16px;
-}
-.note-counter.compact .counter-value-input {
-  font-size: 16px;
-}
 
-/* Mobile Responsive */
+}.note-counter.compact .counter-value-input {
+
+  font-size: 16px;
+
+}/* Mobile Responsive */
 @media screen and (max-width: 480px) {
+
   .counter-input {
     height: 48px !important;
   }
@@ -235,5 +238,6 @@ const counterBg = computed(() => props.theme === 'ssq' ? '#FFFBEB' : 'rgba(219,2
   .counter-value-input {
     font-size: 18px;
   }
+
 }
 </style>

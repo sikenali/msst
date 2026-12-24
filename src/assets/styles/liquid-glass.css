@@ -11,6 +11,7 @@
    ============================================================ */
 
 [data-lg] {
+
   position: relative;
   isolation: isolate;
   border-radius: inherit;
@@ -22,10 +23,10 @@
     background-color 0.18s ease,
     border-color 0.18s ease,
     filter 0.18s ease;
-}
 
-/* 玻璃本体：spotless（选号格/开关等大量小元素）不套材质，避免性能开销与覆盖原有配色 */
+}/* 玻璃本体：spotless（选号格/开关等大量小元素）不套材质，避免性能开销与覆盖原有配色 */
 [data-lg]:not(.lg--spotless) {
+
   --lg-blur: 16px;
   --lg-saturate: 180%;
   background-image: linear-gradient(
@@ -42,10 +43,10 @@
     inset 0 -1px 1px rgba(255, 255, 255, 0.16),
     0 4px 16px rgba(120, 80, 20, 0.08);
   will-change: transform;
-}
 
-/* 鼠标跟随高光：位置由 --mouse-x/--mouse-y（兼容 --lg-x/--lg-y）控制，rAF 节流写入 */
+}/* 鼠标跟随高光：位置由 --mouse-x/--mouse-y（兼容 --lg-x/--lg-y）控制，rAF 节流写入 */
 [data-lg]::after {
+
   content: '';
   position: absolute;
   inset: 0;
@@ -59,10 +60,10 @@
     rgba(255, 255, 255, 0) 70%
   );
   transition: opacity 0.25s ease;
-}
 
-/* before 变体：用于 active 下划线占用了 ::after 的标签 */
+}/* before 变体：用于 active 下划线占用了 ::after 的标签 */
 [data-lg='before']::before {
+
   content: '';
   position: absolute;
   inset: 0;
@@ -76,30 +77,35 @@
     rgba(255, 255, 255, 0) 70%
   );
   transition: opacity 0.25s ease;
-}
-[data-lg='before']::after {
-  display: none;
-}
 
-/* hover 抬升 + 光斑淡入（spotless 不抬升；disabled 不抬升不发光） */
+}[data-lg='before']::after {
+
+  display: none;
+
+}@media (hover: hover) and (pointer: fine) {
+  /* hover 抬升 + 光斑淡入（spotless 不抬升；disabled 不抬升不发光） */
 [data-lg]:not(.lg--spotless):not(:disabled):hover {
+
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 2px rgba(255, 255, 255, 0.78),
     inset 0 -1px 1px rgba(255, 255, 255, 0.2),
     0 8px 24px rgba(120, 80, 20, 0.14);
-}
-[data-lg]:not(:disabled):hover::after,
+
+  }
+}@media (hover: hover) and (pointer: fine) {
+  [data-lg]:not(:disabled):hover::after,
 [data-lg='before']:not(:disabled):hover::before {
+
   opacity: 1;
-}
 
-/* 按下收缩（spotless 保留按压反馈） */
+  }
+}/* 按下收缩（spotless 保留按压反馈） */
 [data-lg]:active {
-  transform: translateY(0) scale(0.97);
-}
 
-/* 去掉所有按钮/可点击元素的 active/focus 外框（用户明确要求，不显示焦点环） */
+  transform: translateY(0) scale(0.97);
+
+}/* 去掉所有按钮/可点击元素的 active/focus 外框（用户明确要求，不显示焦点环） */
 [data-lg]:focus,
 [data-lg]:focus-visible,
 [data-lg]:focus-within,
@@ -115,40 +121,50 @@ button:active,
 [role='button']:focus-visible,
 [role='button']:focus-within,
 [role='button']:active {
+
   outline: none !important;
   -webkit-tap-highlight-color: transparent;
-}
 
-/* disabled 置灰 */
+}/* disabled 置灰 */
 [data-lg]:disabled {
+
   opacity: 0.55;
   cursor: not-allowed;
-}
 
-/* spotless（切换格子/开关滑块）：不挂光斑，保留按压反馈 */
+}/* spotless（切换格子/开关滑块）：不挂光斑，保留按压反馈 */
 .lg--spotless::after,
 .lg--spotless::before,
 .lg--static::after,
 .lg--static::before {
+
   display: none;
-}
-.lg--spotless {
+
+}.lg--spotless {
+
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   will-change: auto;
-}
 
-/* 不支持 backdrop-filter 的环境：玻璃底退回实色，保持可读 */
+}/* 触屏（手机/平板）设备：降低玻璃模糊与饱和度，显著减少 GPU 合成成本（保留玻璃观感） */
+@media (pointer: coarse) {
+
+  [data-lg]:not(.lg--spotless) {
+    --lg-blur: 10px;
+    --lg-saturate: 140%;
+  }
+
+}/* 不支持 backdrop-filter 的环境：玻璃底退回实色，保持可读 */
 @supports not (backdrop-filter: blur(1px)) {
+
   [data-lg]:not(.lg--spotless) {
     background-image: none;
     background-color: rgba(255, 249, 235, 0.96);
     box-shadow: 0 4px 14px rgba(120, 80, 20, 0.14);
   }
-}
 
-/* 减少动态效果：关闭过渡、光斑与位移动画，避免眩晕 */
+}/* 减少动态效果：关闭过渡、光斑与位移动画，避免眩晕 */
 @media (prefers-reduced-motion: reduce) {
+
   [data-lg],
   [data-lg]::after,
   [data-lg='before']::before {
@@ -162,4 +178,5 @@ button:active,
   [data-lg]:active {
     transform: none;
   }
+
 }
