@@ -19,9 +19,9 @@ package: cloud.lazycat.app.msst
 version: ${VERSION}
 name: 妙手神透
 description: 自托管彩票选号分析工具，支持双色球/大乐透，含走势分析、杀号选号、3D 图阵秘术
-author: msst
+author: sikenali
 license: MIT
-homepage: https://github.com/msst/msst
+homepage: https://github.com/sikenali/msst
 min_os_version: 1.5.0
 unsupported_platforms:
   - ios
