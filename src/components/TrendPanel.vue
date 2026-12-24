@@ -169,12 +169,18 @@ function formatIssue(issue: string): string {
                   <tbody>
                     <tr v-for="(r, ri) in records" :key="r.issue" :class="{ 'row-first': ri === 0 }">
                       <td class="issue-cell">{{ formatIssue(r.issue) }}</td>
-                      <td v-for="n in r.reds" :key="'r'+n" class="num-cell num-red">{{ pad(n) }}</td>
+                      <td v-for="n in r.reds" :key="'r'+n" class="num-cell">
+                        <span class="num-ball num-ball--red">{{ pad(n) }}</span>
+                      </td>
                       <template v-if="activeLottery === 'ssq'">
-                        <td v-for="n in r.blues" :key="'b'+n" class="num-cell num-blue">{{ pad(n) }}</td>
+                        <td v-for="n in r.blues" :key="'b'+n" class="num-cell">
+                          <span class="num-ball num-ball--blue">{{ pad(n) }}</span>
+                        </td>
                       </template>
                       <template v-else>
-                        <td v-for="n in r.blues" :key="'bl'+n" class="num-cell num-blue">{{ pad(n) }}</td>
+                        <td v-for="n in r.blues" :key="'bl'+n" class="num-cell">
+                          <span class="num-ball num-ball--blue">{{ pad(n) }}</span>
+                        </td>
                       </template>
                     </tr>
                   </tbody>
@@ -466,28 +472,31 @@ function formatIssue(issue: string): string {
 .num-cell {
   /* 与表头号码列同宽，保证表头/号码严格对齐 */
   min-width: 34px;
+  text-align: center;
 }
 
-.num-red {
+/* 号码球：内联元素，td 保持 table-cell，保证一行横向排列 */
+.num-ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'SourceHanSans-Bold';
+  line-height: 1;
+}
+
+.num-ball--red {
   color: #DC2626;
   background: rgba(239, 68, 68, 0.08);
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.num-blue {
+.num-ball--blue {
   color: #2563EB;
   background: rgba(59, 130, 246, 0.08);
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .trend-rule-desc {
@@ -550,7 +559,7 @@ function formatIssue(issue: string): string {
     font-size: 11px;
   }
 
-  .num-red, .num-blue {
+  .num-ball {
     width: 22px;
     height: 22px;
     font-size: 10px;

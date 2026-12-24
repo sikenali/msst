@@ -672,7 +672,7 @@ function calculateTotalAmount(): number {
   align-items: center;
   gap: 6px;
   max-width: 0;
-  overflow: hidden;
+  overflow: visible;
   opacity: 0;
   transition: max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -719,7 +719,7 @@ function calculateTotalAmount(): number {
 .ri-float-icon::after {
   content: attr(data-label);
   position: absolute;
-  bottom: calc(100% + 6px);
+  top: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 0.75);
