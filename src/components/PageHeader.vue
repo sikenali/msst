@@ -69,8 +69,8 @@ function handleHistory() {
   position: relative;
   z-index: 10;
   top: 0;
-  /* webview 刘海/状态栏遮挡：顶部留出安全区 */
-  padding-top: env(safe-area-inset-top, 0px);
+  /* webview 刘海/状态栏遮挡：顶部留出安全区（env 为 0 时兜底 12px） */
+  padding-top: max(env(safe-area-inset-top, 0px), 12px);
 }
 
 .header-inner {

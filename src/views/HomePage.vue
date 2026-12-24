@@ -1422,7 +1422,7 @@ function getTabContent(index: number) {
   }
 
   .home-footer {
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 12px calc(max(env(safe-area-inset-bottom, 0px), 24px));
     flex-shrink: 0;
     /* 偏上显示：整体轻微上移 */
     transform: translateY(-6px);
