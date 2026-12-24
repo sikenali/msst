@@ -366,15 +366,15 @@ const sloganImg = '/msst.png'
 /* 顶部品牌区 */
 .brand-header {
   width: 100%;
-  height: 34px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .ticket-logo-area {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -422,8 +422,8 @@ const sloganImg = '/msst.png'
 }
 
 .slogan-area {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.55);

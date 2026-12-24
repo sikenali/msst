@@ -451,8 +451,8 @@ function formatIssue(issue: string): string {
 /* 号码列统一宽度：表头与数据格同宽，号码球/文字严格对齐成一列 */
 .trend-table th.red-h,
 .trend-table th.blue-h {
-  min-width: 34px;
-  width: 34px;
+  min-width: 40px;
+  width: 40px;
 }
 
 .trend-table th.blue-h {
@@ -466,12 +466,13 @@ function formatIssue(issue: string): string {
 .issue-cell {
   font-size: 11px !important;
   color: var(--glass-text-muted);
-  min-width: 36px;
+  min-width: 48px;
+  white-space: nowrap;
 }
 
 .num-cell {
-  /* 与表头号码列同宽，保证表头/号码严格对齐 */
-  min-width: 34px;
+  /* 与表头号码列同宽，保证表头/号码严格对齐；加宽让球之间不那么拥挤 */
+  min-width: 40px;
   text-align: center;
 }
 
