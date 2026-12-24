@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
-import { getHistoryData, normalizeIssue } from '@/composables/useTrendData'
+import { getHistoryData, getCachedTrend, normalizeIssue } from '@/composables/useTrendData'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 interface Props {
@@ -27,6 +27,13 @@ const tabs = [
 ]
 
 async function loadData() {
+  // 命中内存缓存：同步返回，不切换 loading，避免“加载中”闪烁
+  const cached = getCachedTrend(activeLottery.value, Number(activeTab.value))
+  if (cached && cached.length > 0) {
+    records.value = cached.map((r: any, i: number) => ({ ...r, idx: i }))
+    refreshTime.value = new Date().toLocaleTimeString('zh-CN')
+    return
+  }
   loading.value = true
   try {
     const data = await getHistoryData(activeLottery.value, Number(activeTab.value))
@@ -91,7 +98,7 @@ function formatIssue(issue: string): string {
 <template>
   <Transition name="trend-modal">
     <div v-if="visible" class="trend-overlay" @click="handleOverlayClick">
-      <div class="trend-content">
+      <div class="trend-content" :class="{ 'trend-dlt': activeLottery === 'dlt' }">
         <div class="trend-header">
           <h3 class="trend-title">每日推荐</h3>
           <div class="trend-actions">
@@ -309,28 +316,30 @@ function formatIssue(issue: string): string {
   text-transform: uppercase;
 }
 
+/* 与历史趋势彩种标签保持同款样式/尺寸/切换动画 */
 .lottery-tab {
   padding: 10px 12px;
   border: 1px solid var(--glass-divider);
   border-radius: 10px;
-  background: transparent;
-  color: var(--glass-text);
+  cursor: pointer;
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  color: var(--glass-text-muted);
+  background: transparent;
+  font-family: 'SourceHanSans-SemiBold';
+  transition: color 0.25s, background 0.2s, border-color 0.2s;
   text-align: left;
-  font-family: 'SourceHanSans-Medium';
-  transition: all 0.2s;
 }
 
 .lottery-tab.active {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 1) 0%, rgba(245, 158, 11, 1) 100%);
-  color: white;
-  border-color: transparent;
+  color: var(--glass-text);
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.5);
 }
 
-.lottery-tab:hover:not(.active) {
-  background: rgba(255, 251, 235, 0.3);
+.trend-dlt .lottery-tab.active {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.5);
 }
 
 .trend-graphic {

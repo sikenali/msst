@@ -366,15 +366,15 @@ const sloganImg = '/msst.png'
 /* 顶部品牌区 */
 .brand-header {
   width: 100%;
-  height: 36px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .ticket-logo-area {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -401,7 +401,7 @@ const sloganImg = '/msst.png'
 }
 
 .lottery-title {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 900;
   background: linear-gradient(90deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
   -webkit-background-clip: text;
@@ -422,8 +422,8 @@ const sloganImg = '/msst.png'
 }
 
 .slogan-area {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.55);
@@ -449,9 +449,9 @@ const sloganImg = '/msst.png'
 .spacer-h4 { height: 2px; width: 100%; }
 .spacer-h8 { height: 3px; width: 100%; }
 .spacer-h12 { height: 4px; width: 100%; }
-.spacer-h16 { height: 6px; width: 100%; }
-.spacer-h20 { height: 6px; width: 100%; }
-.spacer-h24 { height: 8px; width: 100%; }
+.spacer-h16 { height: 4px; width: 100%; }
+.spacer-h20 { height: 4px; width: 100%; }
+.spacer-h24 { height: 6px; width: 100%; }
 .spacer-w8 { width: 6px; flex-shrink: 0; }
 .spacer-w16 { width: 10px; flex-shrink: 0; }
 
@@ -751,7 +751,7 @@ const sloganImg = '/msst.png'
   align-items: center;
   justify-content: flex-start; /* 左对齐，避免居中导致溢出 */
   gap: 0;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
   flex-wrap: wrap; /* 允许换行 */
   width: 100%;
   padding: 0;
@@ -770,8 +770,8 @@ const sloganImg = '/msst.png'
 }
 
 .ball {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 9999px;
   display: flex;
   align-items: center;
@@ -788,7 +788,7 @@ const sloganImg = '/msst.png'
 }
 
 .ball-text {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: #FFFFFF;
   font-family: 'SourceHanSans-Bold';
@@ -800,7 +800,7 @@ const sloganImg = '/msst.png'
 }
 
 .ball-spacer {
-  width: 4px; /* Explicit spacing between balls */
+  width: 3px; /* Explicit spacing between balls */
   flex-shrink: 0;
 }
 
@@ -921,13 +921,13 @@ const sloganImg = '/msst.png'
 }
 
 .barcode-visual {
-  height: 28px;
+  height: 24px;
   width: 100%;
 }
 
 .barcode-svg {
   width: 100%;
-  height: 28px;
+  height: 24px;
   display: block;
 }
 

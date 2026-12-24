@@ -551,7 +551,8 @@ function calculateTotalAmount(): number {
 .result-inline {
   width: 100%;
   max-width: 460px;
-  height: 650px;
+  height: auto;
+  max-height: calc(100vh - 130px);
   margin-top: 10px;
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.14));

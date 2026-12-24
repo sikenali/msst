@@ -652,21 +652,21 @@ function getTabContent(index: number) {
           <!-- 三大功能：仅图标，hover 显示文字 -->
           <div class="rule-icon-row">
             <!-- 历史趋势 -->
-            <button v-lg.nofocus class="rule-icon" @click="showTrendPanel = true">
+            <button v-lg.nofocus.spotless class="rule-icon" @click="showTrendPanel = true">
               <span class="rule-icon-emoji" style="color:#3B82F6">
                 <RiHistoryLine class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">历史趋势</span>
             </button>
             <!-- 每日一荐 -->
-            <button v-lg.nofocus class="rule-icon" @click="showDailyRecommend = true">
+            <button v-lg.nofocus.spotless class="rule-icon" @click="showDailyRecommend = true">
               <span class="rule-icon-emoji" style="color:#F59E0B">
                 <RiStarLine class="rule-icon-svg" />
               </span>
               <span class="rule-icon-label">每日一荐</span>
             </button>
             <!-- 图阵秘术（3D 图阵） -->
-            <button v-lg.nofocus class="rule-icon" @click="showTuZhen = true">
+            <button v-lg.nofocus.spotless class="rule-icon" @click="showTuZhen = true">
               <span class="rule-icon-emoji" style="color:#8B5CF6">
                 <RiGridFill class="rule-icon-svg" />
               </span>
@@ -1164,7 +1164,7 @@ function getTabContent(index: number) {
   flex-shrink: 0;
 }
 
-/* 底部三组件：仅图标按钮（无背景），hover 上方显示文字；三图标统一 48×48 高度一致 */
+/* 底部三组件：仅图标（无背景/无边框），hover 上方显示文字；三图标统一 48×48 高度一致 */
 .rule-icon {
   position: relative;
   display: flex;
@@ -1173,21 +1173,16 @@ function getTabContent(index: number) {
   box-sizing: border-box;
   width: 48px;
   height: 48px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
-  backdrop-filter: blur(8px) saturate(180%);
-  -webkit-backdrop-filter: blur(8px) saturate(180%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
-  border-radius: 14px;
+  border: none;
+  background: transparent;
   padding: 0;
   cursor: pointer;
   flex: 0 0 auto;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .rule-icon:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.24));
+  transform: translateY(-2px) scale(1.06);
 }
 
 .rule-icon-emoji {
@@ -1311,7 +1306,7 @@ function getTabContent(index: number) {
 }
 
 .footer-text {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.4;
   text-align: right;
   color: var(--glass-text-muted);
@@ -1374,7 +1369,7 @@ function getTabContent(index: number) {
   }
 
   .footer-text {
-    font-size: 11px;
+    font-size: 13px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1591,7 +1586,7 @@ function getTabContent(index: number) {
   }
 
   .footer-text {
-    font-size: 10px;
+    font-size: 12px;
     white-space: normal;
     line-height: 1.3;
   }
