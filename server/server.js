@@ -36,6 +36,18 @@ function selectBestData(primary, cwl) {
 let ssqCache = { data: [], timestamp: 0 };
 let dltCache = { data: [], timestamp: 0 };
 const CACHE_DURATION = 86400000;
+// 实时源过慢时先回退快照文件，确保响应落在前端 10s 超时之前
+const LIVE_BUDGET_MS = 8000;
+
+function withFallback(promise, ms, fallback) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      () => { clearTimeout(timer); resolve(fallback); }
+    );
+  });
+}
 
 const dataDir = path.join(__dirname, '..', 'data');
 
@@ -209,7 +221,17 @@ async function fetchDLTData() {
 
 app.get('/api/ssq', async (req, res) => {
   try {
-    // 文件优先：data/ssq.json 有数据则直接返回（与 Task 4 形状一致）
+    // 实时优先（服务端 24h 内存缓存内秒回），确保展示最新开奖；不可用再回退快照文件
+    const data = await withFallback(fetchSSQData(), LIVE_BUDGET_MS, []);
+    if (data.length > 0) {
+      return res.json({
+        success: true,
+        data,
+        count: data.length,
+        lastUpdated: new Date(ssqCache.timestamp).toLocaleString('zh-CN'),
+        servedFrom: 'live'
+      });
+    }
     const fileData = loadDataFile('ssq.json', []);
     if (Array.isArray(fileData) && fileData.length > 0) {
       const manifest = loadDataFile('manifest.json', {});
@@ -222,15 +244,7 @@ app.get('/api/ssq', async (req, res) => {
         servedFrom: 'file'
       });
     }
-    // 兜底：现有 live 抓取逻辑
-    const data = await fetchSSQData();
-    res.json({
-      success: true,
-      data,
-      count: data.length,
-      lastUpdated: new Date(ssqCache.timestamp).toLocaleString('zh-CN'),
-      servedFrom: 'live'
-    });
+    res.json({ success: true, data: [], count: 0, lastUpdated: '', servedFrom: 'none' });
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -241,7 +255,17 @@ app.get('/api/ssq', async (req, res) => {
 
 app.get('/api/dlt', async (req, res) => {
   try {
-    // 文件优先：data/dlt.json 有数据则直接返回
+    // 实时优先（服务端 24h 内存缓存内秒回），确保展示最新开奖；不可用再回退快照文件
+    const data = await withFallback(fetchDLTData(), LIVE_BUDGET_MS, []);
+    if (data.length > 0) {
+      return res.json({
+        success: true,
+        data,
+        count: data.length,
+        lastUpdated: new Date(dltCache.timestamp).toLocaleString('zh-CN'),
+        servedFrom: 'live'
+      });
+    }
     const fileData = loadDataFile('dlt.json', []);
     if (Array.isArray(fileData) && fileData.length > 0) {
       const manifest = loadDataFile('manifest.json', {});
@@ -254,15 +278,7 @@ app.get('/api/dlt', async (req, res) => {
         servedFrom: 'file'
       });
     }
-    // 兜底：现有 live 抓取逻辑
-    const data = await fetchDLTData();
-    res.json({
-      success: true,
-      data,
-      count: data.length,
-      lastUpdated: new Date(dltCache.timestamp).toLocaleString('zh-CN'),
-      servedFrom: 'live'
-    });
+    res.json({ success: true, data: [], count: 0, lastUpdated: '', servedFrom: 'none' });
   } catch (error) {
     res.status(500).json({
       success: false,

@@ -66,7 +66,8 @@ const updateTime = computed(() => manualRefreshTime.value || (historyType.value 
 
 async function handleRefresh() {
   manualRefreshTime.value = new Date().toLocaleString('zh-CN')
-  await Promise.all([fetchHistoryData('ssq'), fetchHistoryData('dlt')])
+  // force：跳过前端 1h 缓存，强制拉取最新数据
+  await Promise.all([fetchHistoryData('ssq', { force: true }), fetchHistoryData('dlt', { force: true })])
 }
 
 function handleOverlayClick(e: MouseEvent) {

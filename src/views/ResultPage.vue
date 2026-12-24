@@ -379,6 +379,7 @@ function calculateTotalAmount(): number {
               v-lg.nofocus
               class="ri-float-icon"
               :class="{ show: isFloatExpanded }"
+              :data-label="icon.label"
               :style="{ transitionDelay: isFloatExpanded ? `${(index + 1) * 0.06}s` : '0s' }"
               @click="handleFloatIconClick(icon.type)"
               role="button"
@@ -712,6 +713,36 @@ function calculateTotalAmount(): number {
 .ri-float-icon-svg {
   width: 14px;
   height: 14px;
+}
+
+/* hover 显示文字（气泡） */
+.ri-float-icon::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: 'SourceHanSans-Medium';
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ri-float-icon:hover::after,
+.ri-float-icon:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* 票面滚动区：填满中部，注数多时出现纵向滚动条 */

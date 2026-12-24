@@ -304,49 +304,53 @@ function validateOutput(
 
 // ===== 主入口 =====
 
+/**
+ * 单彩种历史推导：仅对指定彩种（ssq/dlt）按热号/遗漏/动量打分，取 Top `count` 注。
+ * 与 buildTrendPicks 完全同口径（同候选池、同组合分、同蓝/后区配号、同自校验），
+ * 供前端「初始化界面无任何选择时默认按历史数据推荐」复用，不依赖每日一荐服务端产物。
+ * - history 行格式：ssq = [6红, 1蓝]，dlt = [5前, 2后]（新→旧）
+ * - count ≤ setCount(5) 按需返回；count > setCount 时返回全部 setCount 注（调用方循环补齐）
+ */
+export function buildSingleTypePicks(
+  history: number[][],
+  type: 'ssq' | 'dlt',
+  count: number = TREND_CONFIG.setCount
+): SsqSet[] | DltSet[] {
+  if (history.length < TREND_CONFIG.minHistory) {
+    throw new Error(`${type} history too short: ${history.length} < ${TREND_CONFIG.minHistory}`)
+  }
+  const need = Math.max(1, Math.min(count, TREND_CONFIG.setCount))
+
+  if (type === 'ssq') {
+    const scored = scoreFrontNumbers(history, 'ssq')
+    const pool = topScoringNumbers(scored)
+    const combos = comboTop5(pool, 6, history, 'ssq')
+    if (combos.length < need) {
+      throw new Error(
+        `ssq: 候选池 ${pool.length} 个号，仅能产出 ${combos.length} 注 < ${need}，杀号过多请放宽规则`
+      )
+    }
+    const backScored = scoreBack(history, 'ssq')
+    const blues = backScored.slice(0, 3).map(x => x.n)
+    return combos.slice(0, need).map((red, i) => ({ red, blue: blues[i % blues.length] }))
+  }
+
+  const scored = scoreFrontNumbers(history, 'dlt')
+  const pool = topScoringNumbers(scored)
+  const combos = comboTop5(pool, 5, history, 'dlt')
+  if (combos.length < need) {
+    throw new Error(
+      `dlt: 候选池 ${pool.length} 个号，仅能产出 ${combos.length} 注 < ${need}，杀号过多请放宽规则`
+    )
+  }
+  const backScored = scoreBack(history, 'dlt')
+  const backPairs = pickDltBackPairs(backScored)
+  return combos.slice(0, need).map((front, i) => ({ front, back: backPairs[i % backPairs.length] }))
+}
+
 export function buildTrendPicks(history: { ssq: number[][]; dlt: number[][] }): TrendPicks {
-  if (history.ssq.length < TREND_CONFIG.minHistory) {
-    throw new Error(`ssq history too short: ${history.ssq.length} < ${TREND_CONFIG.minHistory}`)
-  }
-  if (history.dlt.length < TREND_CONFIG.minHistory) {
-    throw new Error(`dlt history too short: ${history.dlt.length} < ${TREND_CONFIG.minHistory}`)
-  }
-
-  // ssq
-  const ssqScored = scoreFrontNumbers(history.ssq, 'ssq')
-  const ssqPool = topScoringNumbers(ssqScored)
-  const ssqCombos = comboTop5(ssqPool, 6, history.ssq, 'ssq')
-  if (ssqCombos.length < TREND_CONFIG.setCount) {
-    throw new Error(
-      `ssq: 候选池 ${ssqPool.length} 个号，仅能产出 ${ssqCombos.length} 注 < ${TREND_CONFIG.setCount}，杀号过多请放宽规则`
-    )
-  }
-
-  const ssqBackScored = scoreBack(history.ssq, 'ssq')
-  const ssqBlues: number[] = ssqBackScored.slice(0, 3).map(x => x.n)
-
-  const ssqSets: SsqSet[] = ssqCombos.map((red, i) => ({
-    red,
-    blue: ssqBlues[i % ssqBlues.length],
-  }))
-
-  // dlt
-  const dltScored = scoreFrontNumbers(history.dlt, 'dlt')
-  const dltPool = topScoringNumbers(dltScored)
-  const dltCombos = comboTop5(dltPool, 5, history.dlt, 'dlt')
-  if (dltCombos.length < TREND_CONFIG.setCount) {
-    throw new Error(
-      `dlt: 候选池 ${dltPool.length} 个号，仅能产出 ${dltCombos.length} 注 < ${TREND_CONFIG.setCount}，杀号过多请放宽规则`
-    )
-  }
-
-  const dltBackScored = scoreBack(history.dlt, 'dlt')
-  const backPairs: number[][] = pickDltBackPairs(dltBackScored)
-
-  const dltSets: DltSet[] = dltCombos.map((front, i) => ({
-    front,
-    back: backPairs[i % backPairs.length],
-  }))
+  const ssqSets = buildSingleTypePicks(history.ssq, 'ssq') as SsqSet[]
+  const dltSets = buildSingleTypePicks(history.dlt, 'dlt') as DltSet[]
 
   validateOutput(ssqSets, dltSets)
 

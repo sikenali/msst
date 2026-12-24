@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
+import { RiCloseLine } from '@remixicon/vue'
 import { getHistoryData, getCachedTrend, normalizeIssue } from '@/composables/useTrendData'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
@@ -102,9 +102,6 @@ function formatIssue(issue: string): string {
         <div class="trend-header">
           <h3 class="trend-title">每日推荐</h3>
           <div class="trend-actions">
-            <button v-lg class="trend-refresh" :class="{ loading }" @click="loadData" title="刷新数据">
-              <RiRefreshLine :class="{ spinning: loading }" />
-            </button>
             <button v-lg class="trend-close" @click="emit('close')">
               <RiCloseLine />
             </button>
@@ -160,12 +157,12 @@ function formatIssue(issue: string): string {
                   <thead>
                     <tr>
                       <th>期号</th>
-                      <th v-for="i in (activeLottery === 'ssq' ? 6 : 5)" :key="'h1'+i">#{{i}}</th>
+                      <th v-for="i in (activeLottery === 'ssq' ? 6 : 5)" :key="'h1'+i" class="red-h">#{{i}}</th>
                       <template v-if="activeLottery === 'ssq'">
                         <th class="blue-h">蓝</th>
                       </template>
                       <template v-else>
-                        <th v-for="i in 2" :key="'h2'+i" class="blue-h">#{{i}}</th>
+                        <th v-for="i in 2" :key="'h2'+i" class="blue-h">蓝{{i}}</th>
                       </template>
                     </tr>
                   </thead>
@@ -267,7 +264,6 @@ function formatIssue(issue: string): string {
   align-items: center;
 }
 
-.trend-refresh,
 .trend-close {
   width: 32px;
   height: 32px;
@@ -282,23 +278,13 @@ function formatIssue(issue: string): string {
   transition: all 0.2s;
 }
 
-.trend-refresh:hover,
 .trend-close:hover {
   background: rgba(217, 119, 6, 0.1);
 }
 
-.trend-refresh svg,
 .trend-close svg {
   width: 20px;
   height: 20px;
-}
-
-.trend-refresh.loading svg {
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
 }
 
 /* 左列：彩种切换（纵向） */
@@ -440,6 +426,7 @@ function formatIssue(issue: string): string {
   font-size: 11px;
   border-bottom: 1px solid rgba(217, 119, 6, 0.2);
   text-align: center;
+  vertical-align: middle;
   position: sticky;
   top: 0;
   background: var(--glass-bg-soft);
@@ -448,10 +435,22 @@ function formatIssue(issue: string): string {
 .trend-table td {
   padding: 5px 2px;
   text-align: center;
+  vertical-align: middle;
   font-size: 12px;
   font-weight: 600;
   font-family: 'SourceHanSans-Bold';
   border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+/* 号码列统一宽度：表头与数据格同宽，号码球/文字严格对齐成一列 */
+.trend-table th.red-h,
+.trend-table th.blue-h {
+  min-width: 34px;
+  width: 34px;
+}
+
+.trend-table th.blue-h {
+  color: #2563EB;
 }
 
 .row-first td {
@@ -465,7 +464,8 @@ function formatIssue(issue: string): string {
 }
 
 .num-cell {
-  min-width: 32px;
+  /* 与表头号码列同宽，保证表头/号码严格对齐 */
+  min-width: 34px;
 }
 
 .num-red {

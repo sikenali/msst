@@ -751,7 +751,7 @@ const sloganImg = '/msst.png'
   align-items: center;
   justify-content: flex-start; /* 左对齐，避免居中导致溢出 */
   gap: 0;
-  margin-bottom: 3px;
+  margin-bottom: 7px;
   flex-wrap: wrap; /* 允许换行 */
   width: 100%;
   padding: 0;
@@ -800,7 +800,7 @@ const sloganImg = '/msst.png'
 }
 
 .ball-spacer {
-  width: 3px; /* Explicit spacing between balls */
+  width: 6px; /* Explicit spacing between balls */
   flex-shrink: 0;
 }
 
@@ -849,12 +849,12 @@ const sloganImg = '/msst.png'
   font-weight: 700;
   color: #1F2937;
   font-family: 'SourceHanSans-Bold';
-  margin: 0 4px; /* Explicit spacing around separator */
+  margin: 0 6px; /* Explicit spacing around separator */
   flex-shrink: 0;
 }
 
 .spacer-w8 {
-  width: 8px; /* Explicit spacing between groups */
+  width: 10px; /* Explicit spacing between groups */
   flex-shrink: 0;
 }
 

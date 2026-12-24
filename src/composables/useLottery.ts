@@ -20,6 +20,7 @@ import { MAX_NOTES, countNotes } from '@/rules/combinatorics'
 import { getHistoryDraws, getFullHistory } from './useHistoryData'
 import { getMethodModule } from '@/rules/methodPanel'
 import { activeMethodId } from './useMethodPanel'
+import { buildSingleTypePicks, TREND_CONFIG, type SsqSet, type DltSet } from '@/rules/predict/trendPredictor'
 import { showToast } from '@/components/toast'
 
 // 当前彩种类型（需要外部设置）
@@ -56,11 +57,68 @@ function computeNoteCountFromNote(note: SSQResult | DLTResult, type: 'ssq' | 'dl
   return count > 0 ? count : 1
 }
 
-// 以生成的「代表性」单注（results[0]）刷新展示用注数/超限标记。
+// 以生成的「代表性」单注（results[0]）刷新展示用组合注数/超限标记。
 // generateSSQ/generateDLT 与 ResultPage 的分享/旧URL路径（不经过生成器）共用此真源。
 export function applyDisplayNoteCount(numbers: Array<SSQResult | DLTResult>, type: 'ssq' | 'dlt') {
   engineNoteCount.value = computeNoteCountFromNote(numbers[0], type)
   engineOverLimit.value = engineNoteCount.value > MAX_NOTES
+}
+
+/**
+ * 初始化界面「什么都没有选择」时的默认推荐：按历史数据（热号/遗漏/动量）推导单式注。
+ * - 历史不足 minHistory 期或推导失败 → 返回 null，调用方回落既有随机/规则路径。
+ * - 基础趋势推导固定产出 TREND_CONFIG.setCount 注；请求 count 超出时循环补齐（确定性、恒合法）。
+ */
+function buildDefaultHistoryPicks(
+  type: 'ssq' | 'dlt',
+  count: number
+): SSQResult[] | DLTResult[] | null {
+  const history = getFullHistory(type)
+  if (history.length < TREND_CONFIG.minHistory) return null
+  try {
+    const sets = buildSingleTypePicks(history, type, TREND_CONFIG.setCount) as SsqSet[] | DltSet[]
+    if (!sets || sets.length === 0) return null
+    const results: Array<SSQResult | DLTResult> = []
+    for (let i = 0; i < count; i++) {
+      const s = sets[i % sets.length]
+      if (type === 'ssq') {
+        const ss = s as SsqSet
+        results.push({ type: 'single', red: [...ss.red], blue: [ss.blue] })
+      } else {
+        const ds = s as DltSet
+        results.push({ type: 'single', front: [...ds.front], back: [...ds.back] })
+      }
+    }
+    return results as SSQResult[] | DLTResult[]
+  } catch (err) {
+    console.warn('[lottery] 默认历史推荐失败，回退随机路径：', err)
+    return null
+  }
+}
+
+/**
+ * 「什么都没有选择」判定（初始化界面默认态）：
+ * 无固定号码、未启用面板方法、单式、红/蓝（前/后）数量为单式默认值、未开五行七列杀号。
+ * 任一条件被用户改动即视为「选择了条件」，走原规则输出。
+ */
+function isNothingSelected(opts: {
+  fixedFront: number[]
+  fixedBack: number[]
+  mode: 'single' | 'multiple' | 'dantuo'
+  targetFrontCount?: number
+  targetBackCount?: number
+  type: 'ssq' | 'dlt'
+}): boolean {
+  const { fixedFront, fixedBack, mode, targetFrontCount, targetBackCount, type } = opts
+  if (fixedFront.length > 0 || fixedBack.length > 0) return false
+  if (mode !== 'single') return false
+  if (activeMethodId.value) return false
+  if (brokenRowEnabled.value || brokenColumnEnabled.value) return false
+  const defaultFront = type === 'ssq' ? 6 : 5
+  const defaultBack = type === 'ssq' ? 1 : 2
+  const frontAtDefault = targetFrontCount === undefined || targetFrontCount === defaultFront
+  const backAtDefault = targetBackCount === undefined || targetBackCount === defaultBack
+  return frontAtDefault && backAtDefault
 }
 
 function getUserBlueNumbers() {
@@ -470,6 +528,15 @@ export function generateSSQ(notes: number, mode: 'single' | 'multiple' | 'dantuo
   const fixedRed = getUserRedNumbers().value.filter(n => n >= 1 && n <= 33)
   const fixedBlue = getUserBlueNumbers().value.filter(n => n >= 1 && n <= 16)
 
+  // 初始化界面「什么都没有选择」→ 按历史数据默认推荐（否则走原规则输出）
+  if (isNothingSelected({ fixedFront: fixedRed, fixedBack: fixedBlue, mode, targetFrontCount: targetRedCount, targetBackCount: targetBlueCount, type: 'ssq' })) {
+    const defaultPicks = buildDefaultHistoryPicks('ssq', notes)
+    if (defaultPicks) {
+      applyDisplayNoteCount(defaultPicks, 'ssq')
+      return defaultPicks as SSQResult[]
+    }
+  }
+
   const redWeightMap = getDivineNumberPools(33, true)
   const blueWeightMap = getDivineNumberPools(16, false)
 
@@ -737,6 +804,15 @@ export function generateDLT(notes: number, mode: 'single' | 'multiple' | 'dantuo
   // 获取用户固定的前区(红)和后区(蓝)
   const fixedFront = getUserRedNumbers().value.filter(n => n >= 1 && n <= 35)
   const fixedBack = getUserBlueNumbers().value.filter(n => n >= 1 && n <= 12)
+
+  // 初始化界面「什么都没有选择」→ 按历史数据默认推荐（否则走原规则输出）
+  if (isNothingSelected({ fixedFront, fixedBack, mode, targetFrontCount, targetBackCount, type: 'dlt' })) {
+    const defaultPicks = buildDefaultHistoryPicks('dlt', notes)
+    if (defaultPicks) {
+      applyDisplayNoteCount(defaultPicks, 'dlt')
+      return defaultPicks as DLTResult[]
+    }
+  }
 
   // 获取加权池
   const frontWeightMap = getDivineNumberPools(35, true)

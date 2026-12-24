@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed, nextTick, onBeforeUnmount } from 'vue'
+import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { RiMoneyCnyCircleFill, RiSparkling2Fill, RiHistoryLine, RiStarLine, RiGridFill, RiCloseLine } from '@remixicon/vue'
 import { useUserSelections, setCurrentType } from '@/composables/useUserSelections'
@@ -142,6 +142,9 @@ const showTuZhen = ref(false)
 function setLotteryType(type: unknown) {
   if (type === 'ssq' || type === 'dlt') {
     lotteryType.value = type
+    // 点击顶栏切换彩种时回到主界面（若正显示生成结果，关闭并回到八卦主界面）
+    showResultModal.value = false
+    isSpinning.value = false
   }
 }
 
@@ -166,12 +169,40 @@ function handleResultClose() {
   showResultModal.value = false
 }
 
-function handleResultRegenerate() {
-  // 换一批：重开弹框，触发 ResultPage 的 visible watch 重新生成
+async function handleResultRegenerate() {
+  // 换一批：先回八卦主界面并旋转，待旋转结束后再重新生成
   showResultModal.value = false
-  nextTick(() => {
-    showResultModal.value = true
-  })
+  isSpinning.value = true
+
+  const notesCount = Math.max(1, resultModalData.value.notes)
+  // 与 handleGenerate 相同的等待逻辑（与 BaguaDiagram 旋转时间一致）
+  let baseDuration = 0
+  let extraPerNote = 0
+  const maxDuration = 25000
+
+  if (notesCount <= 5) {
+    baseDuration = 1500
+    extraPerNote = 200
+  } else if (notesCount <= 10) {
+    baseDuration = 6000
+    extraPerNote = 800
+  } else {
+    baseDuration = 8000
+    extraPerNote = 1000
+  }
+
+  let waitTime = baseDuration + (notesCount - 1) * extraPerNote
+
+  if (notesCount > 0 && notesCount % 5 === 0) {
+    waitTime += 1000
+  }
+
+  waitTime = Math.min(waitTime, maxDuration)
+  await new Promise(resolve => setTimeout(resolve, waitTime))
+  isSpinning.value = false
+
+  // 旋转结束后重开弹框，触发 ResultPage 的 visible watch 重新生成
+  openResultModal(resultModalData.value.notes, resultModalData.value.mode)
 }
 
 // Mobile tab state
@@ -1393,6 +1424,8 @@ function getTabContent(index: number) {
   .home-footer {
     padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
     flex-shrink: 0;
+    /* 偏上显示：整体轻微上移 */
+    transform: translateY(-6px);
   }
 
   /* 主内容区内边距调整 */
@@ -1594,9 +1627,11 @@ function getTabContent(index: number) {
   .rule-icon-row {
     gap: 16px;
     flex-wrap: nowrap;
-    justify-content: center;
-    max-width: 480px;
-    margin: 0 auto;
+    justify-content: space-between;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 20px;
   }
 
   .rule-icon {

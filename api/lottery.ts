@@ -12,6 +12,19 @@ const ALTERNATE_DLT_URL = 'https://www.cwl.gov.cn/cwl_admin/front/cwlkj/search/k
 const CACHE_DURATION = 86400000;
 const RETRY_MAX = 2;
 const REQUEST_TIMEOUT = 15000;
+// 实时源过慢时先回退快照文件，确保响应落在前端 10s 超时之前
+const LIVE_BUDGET_MS = 8000;
+
+/** 限时等待实时数据：超时/出错返回 fallback，避免冷启动拖垮响应。 */
+function withFallback<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise<T>((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(
+      (v) => { clearTimeout(timer); resolve(v); },
+      () => { clearTimeout(timer); resolve(fallback); },
+    );
+  });
+}
 
 /**
  * 方法面板推导所需的最小历史期数（方法 9「九步组号法」需 ≥40 期冷热温口径）。
@@ -312,6 +325,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (type === 'ssq') {
+      // 优先实时数据（服务端 24h 内存缓存内秒回），确保展示最新开奖；
+      // 实时不可用（超时/被限）再用内置快照文件兜底，避免空白。
+      const live = await withFallback(fetchSSQData(), LIVE_BUDGET_MS, [] as LotteryEntry[]);
+      if (live.length > 0) {
+        return res.status(200).json({
+          success: true,
+          data: live,
+          count: live.length,
+          lastUpdated: ssqCache.lastUpdated,
+          cached: Date.now() - ssqCache.timestamp < CACHE_DURATION,
+          servedFrom: 'live'
+        });
+      }
       const fileData = loadJson<LotteryEntry[]>('ssq.json', []);
       if (fileData.length > 0) {
         const manifest = loadJson<Manifest>('manifest.json', {});
@@ -324,18 +350,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           servedFrom: 'file'
         });
       }
-      const data = await fetchSSQData();
-      return res.status(200).json({
-        success: true,
-        data,
-        count: data.length,
-        lastUpdated: ssqCache.lastUpdated,
-        cached: Date.now() - ssqCache.timestamp < CACHE_DURATION,
-        servedFrom: 'live'
-      });
+      return res.status(200).json({ success: true, data: [], count: 0, lastUpdated: '', servedFrom: 'none' });
     }
 
     if (type === 'dlt') {
+      const live = await withFallback(fetchDLTData(), LIVE_BUDGET_MS, [] as LotteryEntry[]);
+      if (live.length > 0) {
+        return res.status(200).json({
+          success: true,
+          data: live,
+          count: live.length,
+          lastUpdated: dltCache.lastUpdated,
+          cached: Date.now() - dltCache.timestamp < CACHE_DURATION,
+          servedFrom: 'live'
+        });
+      }
       const fileData = loadJson<LotteryEntry[]>('dlt.json', []);
       if (fileData.length > 0) {
         const manifest = loadJson<Manifest>('manifest.json', {});
@@ -348,15 +377,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           servedFrom: 'file'
         });
       }
-      const data = await fetchDLTData();
-      return res.status(200).json({
-        success: true,
-        data,
-        count: data.length,
-        lastUpdated: dltCache.lastUpdated,
-        cached: Date.now() - dltCache.timestamp < CACHE_DURATION,
-        servedFrom: 'live'
-      });
+      return res.status(200).json({ success: true, data: [], count: 0, lastUpdated: '', servedFrom: 'none' });
     }
 
     if (type === 'picks') {

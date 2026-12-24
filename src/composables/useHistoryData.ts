@@ -115,7 +115,7 @@ async function fetchWithTimeout(url: string, timeout: number): Promise<Response>
   })
 }
 
-export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<void> {
+export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq', opts?: { force?: boolean }): Promise<void> {
   // 按类型独立守卫：仅阻止同类型的重复并发，ssq 与 dlt 可并行
   const loading = type === 'ssq' ? ssqLoading : dltLoading
   if (loading.value) return
@@ -135,7 +135,8 @@ export async function fetchHistoryData(type: 'ssq' | 'dlt' = 'ssq'): Promise<voi
       }
     })()
 
-    if (cache && isValidHistoryData(cache.data)) {
+    // 手动刷新（force）跳过 1 小时前端缓存，强制走网络拿最新
+    if (!opts?.force && cache && isValidHistoryData(cache.data)) {
       const age = Date.now() - (cache.timestamp || 0)
       if (age < 3600000) {
         if (type === 'ssq') {
