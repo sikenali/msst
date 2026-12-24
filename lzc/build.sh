@@ -30,7 +30,7 @@ locales:
     name: 妙手神透
     description: 自托管彩票选号分析工具，支持双色球/大乐透
   en:
-    name: MSST
+    name: 妙手神透
     description: Self-hosted lottery analysis tool for SSQ / DLT
 permissions:
   required:
