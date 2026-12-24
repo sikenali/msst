@@ -347,10 +347,13 @@ function handleOverlayClick(e: MouseEvent) {
 .dhp-graphic {
   width: 100%;
   min-height: 0;
+  /* 撑满 fpl-graphic 内容高度，使 .dhp-scroll 的 max-height 能按可视高度解析 */
+  align-self: stretch;
 }
 
 .dhp-scroll {
-  overflow-x: auto;
+  /* 横向+纵向都在本容器内滚动，横线拉条固定在可视区底部，始终可见 */
+  overflow: auto;
   -webkit-overflow-scrolling: touch;
   max-height: 100%;
 }

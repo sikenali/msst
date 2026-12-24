@@ -369,7 +369,39 @@ function calculateTotalAmount(): number {
       <button v-lg.nofocus class="ri-back" @click="emit('close')" aria-label="返回">
         <RiArrowLeftLine class="ri-back-icon" />
       </button>
-      <div class="ri-topbar-title">{{ lotteryType === 'ssq' ? '双色球' : '大乐透' }} · 生成结果</div>
+      <!-- 右侧：福/财 主按钮，点击展开 4 个玻璃操作图标（换一批/复制/分享/保存） -->
+      <div class="ri-actions">
+        <div class="ri-float" :class="{ 'ri-float--open': isFloatExpanded }">
+          <div class="ri-float-icons" :class="{ show: isFloatExpanded }">
+            <div
+              v-for="(icon, index) in floatIcons"
+              :key="icon.type"
+              v-lg.nofocus
+              class="ri-float-icon"
+              :class="{ show: isFloatExpanded }"
+              :style="{ transitionDelay: isFloatExpanded ? `${(index + 1) * 0.06}s` : '0s' }"
+              @click="handleFloatIconClick(icon.type)"
+              role="button"
+              :aria-label="icon.label"
+              tabindex="0"
+              @keydown.enter="handleFloatIconClick(icon.type)"
+            >
+              <component :is="icon.icon" class="ri-float-icon-svg" :style="{ color: icon.color }" />
+            </div>
+          </div>
+          <button
+            v-lg.nofocus
+            class="ri-float-main"
+            @click="toggleFloat"
+            :aria-label="isFloatExpanded ? '收起操作菜单' : '展开操作菜单'"
+            :aria-expanded="isFloatExpanded"
+          >
+            <span class="ri-float-main-text" :class="lotteryType === 'dlt' ? 'ri-float-main-text--dlt' : ''">
+              {{ lotteryType === 'ssq' ? '福' : '财' }}
+            </span>
+          </button>
+        </div>
+      </div>
     </div>
     <div class="ri-scroll">
       <TicketCard
@@ -389,21 +421,6 @@ function calculateTotalAmount(): number {
         :total-amount="calculateTotalAmount()"
         @copy="handleCopyNumbers"
       />
-    </div>
-    <!-- 底部中间：3 个透明操作图标（无玻璃背景） -->
-    <div class="ri-footer">
-      <button v-lg.nofocus class="ri-action" @click="emit('regenerate')" aria-label="换一批">
-        <RiRefreshLine class="ri-action-icon" style="color:#10B981" />
-        <span class="ri-action-label">换一批</span>
-      </button>
-      <button v-lg.nofocus class="ri-action" @click="handleShare()" aria-label="分享">
-        <RiShareForwardFill class="ri-action-icon" style="color:#3B82F6" />
-        <span class="ri-action-label">分享</span>
-      </button>
-      <button v-lg.nofocus class="ri-action" @click="handleSaveImage()" aria-label="保存图片">
-        <RiDownload2Line class="ri-action-icon" style="color:#F59E0B" />
-        <span class="ri-action-label">保存</span>
-      </button>
     </div>
   </div>
 
@@ -553,11 +570,12 @@ function calculateTotalAmount(): number {
   to { opacity: 1; transform: none; }
 }
 
-/* 顶部返回栏：左上角返回图标 + 标题 */
+/* 顶部返回栏：左上角返回图标 + 右侧操作浮标 */
 .ri-topbar {
   height: 44px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   padding: 0 10px;
   border-bottom: 1px solid rgba(253, 230, 138, 0.35);
@@ -590,11 +608,109 @@ function calculateTotalAmount(): number {
   color: var(--glass-text);
 }
 
-.ri-topbar-title {
-  font-size: 13px;
-  font-weight: 700;
-  font-family: 'SourceHanSans-Bold';
-  color: var(--glass-text);
+/* 右侧操作浮标：福/财 主按钮 + 水平展开 4 个玻璃图标 */
+.ri-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ri-float {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  gap: 6px;
+}
+
+.ri-float-main {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
+  backdrop-filter: blur(8px) saturate(180%);
+  -webkit-backdrop-filter: blur(8px) saturate(180%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: transform 0.18s ease;
+}
+
+.ri-float-main:hover {
+  transform: scale(1.08);
+}
+
+.ri-float-main-text {
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #DC2626 0%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  font-family: 'SourceHanSans-Black';
+  line-height: 1;
+}
+
+.ri-float-main-text--dlt {
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.ri-float-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ri-float-icons.show {
+  max-width: 160px;
+  opacity: 1;
+}
+
+.ri-float-icon {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.16));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+.ri-float-icon.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ri-float-icon:hover {
+  transform: scale(1.12);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.ri-float-icon-svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* 票面滚动区：填满中部，注数多时出现纵向滚动条 */
@@ -612,46 +728,6 @@ function calculateTotalAmount(): number {
 .ri-scroll::-webkit-scrollbar-thumb {
   background: #FCD34D;
   border-radius: 3px;
-}
-
-/* 底部操作区：3 个透明图标（无玻璃背景），居中 */
-.ri-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  padding: 10px 0 12px;
-  border-top: 1px solid rgba(253, 230, 138, 0.35);
-  flex-shrink: 0;
-}
-
-.ri-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  background: transparent;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.18s ease;
-}
-
-.ri-action:hover {
-  transform: translateY(-2px);
-}
-
-.ri-action-icon {
-  width: 22px;
-  height: 22px;
-}
-
-.ri-action-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--glass-text-muted);
-  font-family: 'SourceHanSans-Medium';
-  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
