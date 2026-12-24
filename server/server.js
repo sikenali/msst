@@ -8,8 +8,15 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3001;
 
-app.use(cors());
+app.use(cors({ origin: false }));
 app.use(express.json());
+
+// 安全响应头：API 响应禁 MIME 嗅探、禁 iframe 嵌入（前端 HTML 由 lzcapp 服务，CSP 用 <meta> 兜底）
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  next();
+});
 
 const SSQ_URL = 'https://datachart.500.com/ssq/history/history.shtml';
 const DLT_URL = 'https://datachart.500.com/dlt/history/history.shtml';
@@ -294,25 +301,6 @@ app.get('/api/picks', (req, res) => {
     return res.json({ success: true, data: picks });
   }
   res.json({ success: false, error: '每日一荐暂未生成' });
-});
-
-app.get('/api/refresh', async (req, res) => {
-  try {
-    ssqCache = { data: [], timestamp: 0 };
-    dltCache = { data: [], timestamp: 0 };
-    
-    await Promise.all([fetchSSQData(), fetchDLTData()]);
-    
-    res.json({
-      success: true,
-      message: '数据已刷新'
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
-  }
 });
 
 app.get('/api/health', (req, res) => {
