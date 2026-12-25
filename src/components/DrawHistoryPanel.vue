@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { RiCloseLine, RiRefreshLine } from '@remixicon/vue'
 import { useHistoryData, fetchHistoryData, isLoading } from '@/composables/useHistoryData'
 import { computeOmissions } from '@/rules/omission'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 const { ssqHistoryData, dltHistoryData, lastUpdated, dltLastUpdated } = useHistoryData()
@@ -16,6 +17,9 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   close: []
 }>()
+
+// a11y：按 Esc 关闭弹框
+useEscapeClose(() => props.visible, () => emit('close'))
 
 const historyType = ref<'ssq' | 'dlt'>('ssq')
 const showAll = ref(false)
@@ -77,16 +81,16 @@ function handleOverlayClick(e: MouseEvent) {
 
 <template>
   <Transition name="dhp-modal">
-    <div v-if="visible" class="dhp-overlay" @click="handleOverlayClick">
-      <div class="dhp-content" :class="{ 'dhp-dlt': historyType === 'dlt' }">
+    <div v-if="visible" class="dhp-overlay" @click="handleOverlayClick" aria-label="关闭弹窗">
+      <div class="dhp-content" :class="{ 'dhp-dlt': historyType === 'dlt' }" role="dialog" aria-modal="true" aria-labelledby="dhp-title">
         <div class="dhp-header">
-          <h3 class="dhp-title">开奖历史</h3>
+          <h3 class="dhp-title" id="dhp-title">开奖历史</h3>
           <div class="dhp-header-actions">
             <span v-if="updateTime" class="dhp-update-time">更新: {{ updateTime }}</span>
             <button v-lg class="dhp-refresh" :class="{ loading: isLoading }" @click="handleRefresh" title="刷新数据">
               <RiRefreshLine class="dhp-refresh-icon" />
             </button>
-            <button v-lg class="dhp-close" @click="emit('close')">
+            <button v-lg class="dhp-close" @click="emit('close')" aria-label="关闭">
               <RiCloseLine class="dhp-close-icon" />
             </button>
           </div>

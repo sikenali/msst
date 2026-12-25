@@ -55,7 +55,13 @@ function handleConfirm() {
         :key="c.name"
         class="cp-item"
         :class="{ selected: selected === c.name }"
+        role="button"
+        tabindex="0"
+        :aria-pressed="selected === c.name"
+        :aria-label="'选择' + c.name"
         @click="selectConstellation(c.name)"
+        @keydown.enter.prevent="selectConstellation(c.name)"
+        @keydown.space.prevent="selectConstellation(c.name)"
       >
         <span class="cp-symbol">{{ c.symbol }}</span>
         <span class="cp-name">{{ c.name }}</span>

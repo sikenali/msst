@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
 import { getHistoryData, getCachedTrend, normalizeIssue } from '@/composables/useTrendData'
 import { useDailyPicks } from '@/composables/useDailyPicks'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 interface Props {
@@ -11,6 +12,9 @@ interface Props {
 
 const props = defineProps<Props>()
 const emit = defineEmits<{ close: [] }>()
+
+// a11y：按 Esc 关闭弹框
+useEscapeClose(() => props.visible, () => emit('close'))
 
 type TabType = '10' | '30' | '50'
 type LotteryType = 'ssq' | 'dlt'
@@ -126,12 +130,12 @@ function formatIssue(issue: string): string {
 
 <template>
   <Transition name="trend-modal">
-    <div v-if="visible" class="trend-overlay" @click="handleOverlayClick">
-      <div class="trend-content" :class="{ 'trend-dlt': activeLottery === 'dlt' }">
+    <div v-if="visible" class="trend-overlay" @click="handleOverlayClick" aria-label="关闭弹窗">
+      <div class="trend-content" :class="{ 'trend-dlt': activeLottery === 'dlt' }" role="dialog" aria-modal="true" aria-labelledby="trend-title">
         <div class="trend-header">
-          <h3 class="trend-title">每日推荐</h3>
+          <h3 class="trend-title" id="trend-title">每日推荐</h3>
           <div class="trend-actions">
-            <button v-lg class="trend-close" @click="emit('close')">
+            <button v-lg class="trend-close" @click="emit('close')" aria-label="关闭">
               <RiCloseLine />
             </button>
           </div>

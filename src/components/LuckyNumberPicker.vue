@@ -65,7 +65,13 @@ function handleCancel() {
         :key="cat.key"
         class="lp-cat"
         :class="{ active: selectedCategory === cat.key }"
+        role="button"
+        tabindex="0"
+        :aria-pressed="selectedCategory === cat.key"
+        :aria-label="cat.label"
         @click="selectCategory(cat.key)"
+        @keydown.enter.prevent="selectCategory(cat.key)"
+        @keydown.space.prevent="selectCategory(cat.key)"
       >
         <div class="lp-cat-icon">
           <component :is="cat.icon" class="lp-cat-svg" />

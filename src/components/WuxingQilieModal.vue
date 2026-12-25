@@ -3,6 +3,7 @@ import { onMounted, watch } from 'vue'
 import { RiCloseLine, RiMoneyCnyCircleFill } from '@remixicon/vue'
 import { useWuxingQilie } from '@/composables/useWuxingQilie'
 import { setWuxingType } from '@/composables/useWuxingQilie'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 
 interface Props {
@@ -15,6 +16,9 @@ const emit = defineEmits<{
   close: []
   apply: []
 }>()
+
+// a11y：按 Esc 关闭弹框
+useEscapeClose(() => props.visible, () => emit('close'))
 
 const { rows, brokenRowEnabled, brokenColumnEnabled } = useWuxingQilie()
 
@@ -50,11 +54,11 @@ watch(() => props.lotteryType, (newType) => {
 
 <template>
   <Transition name="wq-modal">
-    <div v-if="visible" class="wq-overlay" @click="handleOverlayClick">
-      <div class="wq-content" :class="{ 'wq-dlt': lotteryType === 'dlt' }" @click.stop>
+    <div v-if="visible" class="wq-overlay" @click="handleOverlayClick" aria-label="关闭弹窗">
+      <div class="wq-content" :class="{ 'wq-dlt': lotteryType === 'dlt' }" @click.stop role="dialog" aria-modal="true" aria-labelledby="wq-title">
         <div class="wq-header">
-          <h3 class="wq-title">五行七列</h3>
-          <button v-lg class="wq-close" @click="handleClose">
+          <h3 class="wq-title" id="wq-title">五行七列</h3>
+          <button v-lg class="wq-close" @click="handleClose" aria-label="关闭">
             <RiCloseLine class="wq-close-icon" />
           </button>
         </div>

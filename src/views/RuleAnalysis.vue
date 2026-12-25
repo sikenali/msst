@@ -571,7 +571,13 @@ function toggleStarGroup(index: number) {
                 v-for="(group, i) in twinStarGroups"
                 :key="i"
                 :class="['star-card', { active: activeStarGroups.includes(i) }]"
+                role="button"
+                tabindex="0"
+                :aria-pressed="activeStarGroups.includes(i)"
+                :aria-label="'双子星' + (i + 1) + '组'"
                 @click="toggleStarGroup(i)"
+                @keydown.enter.prevent="toggleStarGroup(i)"
+                @keydown.space.prevent="toggleStarGroup(i)"
               >
                 <div class="star-label">
                   <span class="star-name">双子星 {{ i + 1 }} 组</span>

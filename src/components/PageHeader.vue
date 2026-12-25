@@ -33,8 +33,8 @@ function handleHistory() {
   <header class="home-header">
     <div class="header-inner">
       <div class="header-content">
-        <!-- Logo区域 -->
-        <div class="logo-area" style="cursor: pointer;" @click="handleLogoClick">
+        <!-- Logo区域：可点击（返回首页），键盘可达 -->
+        <div class="logo-area" style="cursor: pointer;" role="button" tabindex="0" aria-label="返回首页" @click="handleLogoClick" @keydown.enter.prevent="handleLogoClick" @keydown.space.prevent="handleLogoClick">
           <div class="logo-icon">
             <RiMoneyCnyCircleFill class="logo-svg" />
           </div>

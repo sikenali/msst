@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { RiCloseLine, RiArrowLeftSLine, RiArrowRightSLine } from '@remixicon/vue'
 import MethodDiagram from '@/views/method-diagrams/MethodDiagram.vue'
 import { methods } from '@/views/method-diagrams/methods'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 import FeaturePanelLayout from '@/components/FeaturePanelLayout.vue'
 
 interface Props {
@@ -16,6 +17,9 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   close: []
 }>()
+
+// a11y：按 Esc 关闭弹框
+useEscapeClose(() => props.visible, () => emit('close'))
 
 const activeIndex = ref(0)
 
@@ -45,10 +49,10 @@ function handleOverlayClick(e: MouseEvent) {
 
 <template>
   <Transition name="tz-modal">
-    <div v-if="visible" class="tz-overlay" @click="handleOverlayClick">
-      <div class="tz-content">
+    <div v-if="visible" class="tz-overlay" @click="handleOverlayClick" aria-label="关闭弹窗">
+      <div class="tz-content" role="dialog" aria-modal="true" aria-labelledby="tz-title">
         <div class="tz-header">
-          <h3 class="tz-title">图阵秘术</h3>
+          <h3 class="tz-title" id="tz-title">图阵秘术</h3>
           <div class="tz-header-actions">
             <span class="tz-count">{{ activeIndex + 1 }} / {{ methods.length }}</span>
             <button v-lg class="tz-close" @click="emit('close')" aria-label="关闭">

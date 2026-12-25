@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { RiCloseLine } from '@remixicon/vue'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 
 interface Props {
   visible: boolean
@@ -15,6 +16,9 @@ const emit = defineEmits<{
   close: []
   confirm: [numbers: number[]]
 }>()
+
+// a11y：按 Esc 关闭弹框
+useEscapeClose(() => props.visible, () => emit('close'))
 
 // 号码范围
 const numberRange = computed(() => {
@@ -80,11 +84,11 @@ const ballStyleTag = computed(() => props.type === 'blue' ? 'blue-ball' : 'red-b
 
 <template>
   <Transition name="picker-modal">
-    <div v-if="visible" class="picker-modal-overlay" @click="handleOverlayClick">
-      <div class="picker-modal-content" @click.stop>
+    <div v-if="visible" class="picker-modal-overlay" @click="handleOverlayClick" aria-label="关闭弹窗">
+      <div class="picker-modal-content" @click.stop role="dialog" aria-modal="true" aria-labelledby="picker-title">
         <div class="picker-header">
-          <h3 class="picker-title">{{ title }}</h3>
-          <button v-lg class="picker-close" @click="handleClose">
+          <h3 class="picker-title" id="picker-title">{{ title }}</h3>
+          <button v-lg class="picker-close" @click="handleClose" aria-label="关闭">
             <RiCloseLine class="close-icon" />
           </button>
         </div>

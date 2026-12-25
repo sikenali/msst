@@ -15,6 +15,7 @@ import ResultPage from '@/views/ResultPage.vue'
 import DrawHistoryPanel from '@/components/DrawHistoryPanel.vue'
 import TrendPanel from '@/components/TrendPanel.vue'
 import TuZhenPanel from '@/components/TuZhenPanel.vue'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 
 const router = useRouter()
 const route = useRoute()
@@ -370,6 +371,9 @@ function closeRules() {
   showRulesModal.value = false
 }
 
+// a11y：按 Esc 关闭关于弹窗 / 移动端弹窗
+useEscapeClose(() => showRulesModal.value, closeRules)
+
 function reload() {
   // 使用 router.replace 重置查询参数，避免硬刷新丢失 SPA 状态
   router.replace({ query: {} })
@@ -390,6 +394,9 @@ function openMobileModal(index: number) {
 function closeMobileModal() {
   mobileModalOpen.value = false
 }
+
+// a11y：按 Esc 关闭移动端弹窗
+useEscapeClose(() => mobileModalOpen.value, closeMobileModal)
 
 function getTabContent(index: number) {
   if (index === 0) return 'wuxing'
@@ -430,10 +437,10 @@ function getTabContent(index: number) {
 
     <!-- 关于弹窗（与其他功能弹框统一） -->
     <Transition name="about-modal">
-      <div class="modal-overlay" v-if="showRulesModal" @click="closeRules">
-        <div class="modal-content" @click.stop>
+      <div class="modal-overlay" v-if="showRulesModal" @click="closeRules" aria-label="关闭弹窗">
+        <div class="modal-content" @click.stop role="dialog" aria-modal="true" aria-labelledby="about-title">
           <div class="about-header">
-            <h3 class="about-title">关于</h3>
+            <h3 class="about-title" id="about-title">关于</h3>
             <button v-lg class="about-close" @click="closeRules" aria-label="关闭">
               <RiCloseLine class="about-close-icon" />
             </button>
@@ -592,11 +599,11 @@ function getTabContent(index: number) {
     </main>
 
     <!-- 移动端弹窗 -->
-    <div class="mobile-modal-overlay" v-if="mobileModalOpen" @click="closeMobileModal">
-      <div class="mobile-modal-content" @click.stop>
+    <div class="mobile-modal-overlay" v-if="mobileModalOpen" @click="closeMobileModal" aria-label="关闭弹窗">
+      <div class="mobile-modal-content" @click.stop role="dialog" aria-modal="true" aria-label="选号">
         <div class="mobile-modal-header">
           <span class="mobile-modal-title" :style="{ color: mobileTabs[mobileModalIndex].color }">{{ mobileTabs[mobileModalIndex].label }}</span>
-          <button v-lg class="mobile-modal-close" @click="closeMobileModal">✕</button>
+          <button v-lg class="mobile-modal-close" @click="closeMobileModal" aria-label="关闭">✕</button>
         </div>
         <div class="mobile-modal-body" :class="getTabContent(mobileModalIndex)">
           <!-- 红佛女 (wuxing) -->

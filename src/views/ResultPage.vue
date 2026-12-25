@@ -15,6 +15,7 @@ import CopperCoinIcon from '@/components/CopperCoinIcon.vue'
 import BaguaFullIcon from '@/components/BaguaFullIcon.vue'
 import TicketCard from '@/components/TicketCard.vue'
 import Toast, { showToast } from '@/components/Toast.vue'
+import { useEscapeClose } from '@/composables/useEscapeClose'
 import { generateSSQ, generateDLT, formatTime, getIssueNumber, currentIssuePrefix, currentIssueSuffix, engineNoteCount, engineOverLimit, applyDisplayNoteCount } from '@/composables/useLottery'
 import {
   MODE_LABELS,
@@ -53,6 +54,9 @@ const emit = defineEmits<{
   (e: 'close'): void
   (e: 'regenerate'): void
 }>()
+
+// a11y：按 Esc 关闭确认弹框
+useEscapeClose(() => props.visible, () => emit('close'))
 
 // 彩种/注数/模式：prop 派生，全文件统一读取入口
 const lotteryType = computed(() => props.lotteryType)
