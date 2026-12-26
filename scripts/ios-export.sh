@@ -40,5 +40,5 @@ xcodebuild "${PROJ[@]}" -scheme App -configuration Release \
   CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
 xcodebuild -exportArchive -archivePath "$TMP/App.xcarchive" \
   -exportPath "$TMP/export" -exportOptionsPlist "$TMP/exportOptions.plist"
-mv "$TMP/export"/*.ipa "$TMP/msst-v$VERSION.ipa"
-echo "IPA: $TMP/msst-v$VERSION.ipa"
+mv "$TMP/export"/*.ipa "$TMP/msst-v${VERSION#v}.ipa"
+echo "IPA: $TMP/msst-v${VERSION#v}.ipa"

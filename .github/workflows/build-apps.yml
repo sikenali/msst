@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - run: npm ci
+      - name: Install server deps (build.sh reads server/node_modules for backend closure)
+        run: npm ci --prefix server
       - name: Install lzc-cli (--prefix /usr/local → matches package.sh's hardcoded path)
         run: sudo npm i -g --prefix /usr/local @lazycatcloud/lzc-cli
       - name: Build LPK
