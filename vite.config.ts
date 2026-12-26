@@ -12,6 +12,20 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // rolldown 要求 manualChunks 为函数形式
+        manualChunks(id: string) {
+          if (id.includes('node_modules')) {
+            if (id.includes('@remixicon')) return 'remix-icons'
+            if (id.includes('vue') || id.includes('@vue')) return 'vue-vendor'
+            return 'vendor'
+          }
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',
