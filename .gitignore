@@ -50,6 +50,9 @@ coverage
 # 项目文档：默认不推送（已跟踪的 workflow 文档不受影响，未来新文档需 -f）
 docs/
 
+# 测试目录：默认不推送（顶层 test/；现有 api/scripts 的 __tests__ 保留）
+test/
+
 # 移动端签名文件（CI 从 secrets 写入，不入库）
 android/key.properties
 android/*.keystore
