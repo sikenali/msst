@@ -1,0 +1,6 @@
+# lzc 打包产物（build.sh / package.sh 生成）
+_lpk_content/
+output.lpk
+*.lpk
+# 下载缓存（musl node、alpine apk）
+_runtime_cache/

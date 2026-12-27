@@ -1,0 +1,192 @@
+@layer base {
+@font-face {
+
+    font-family: 'SourceHanSans';
+    src: local('SourceHanSans-Bold'), local('Source Han Sans CN Bold');
+    font-weight: 700;
+    font-style: normal;
+  
+}
+
+}/* 主题 CSS 变量：固定浅色（宣纸）主题 */
+:root {
+
+  --msst-bg-start: #fef3c7;
+  --msst-bg-mid: #fffbf0;
+  --msst-bg-end: #fef3c7;
+  --msst-surface: rgba(255, 255, 255, 0.3);
+  --msst-surface-border: rgba(255, 255, 255, 0.45);
+  --msst-text-primary: #78350f;
+  --msst-text-muted: #92400e;
+
+  /* 玻璃/弹框 —— 浅色（更不透明，保证文字清晰） */
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-bg-soft: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-text: #78350f;
+  --glass-text-muted: #92400e;
+  --glass-divider: rgba(253, 230, 138, 0.6);
+  --overlay-bg: rgba(0, 0, 0, 0.35);
+
+  /* JADE & INK —— 浅色（宣纸）变体：RuleAnalysis / MethodDiagrams 继承 */
+  --ink-bg: #f6efe0;
+  --ink-surface: #fdf8ec;
+  --ink-card: #fffdf6;
+  --ink-border: #e2d5b4;
+  --ink-hover: #efe4c8;
+  --ink-soft-2: rgba(120, 100, 40, 0.05);
+  --ink-soft-3: rgba(120, 100, 40, 0.07);
+  --ink-soft-4: rgba(120, 100, 40, 0.09);
+  --ink-soft-5: rgba(120, 100, 40, 0.11);
+  --ink-soft-6: rgba(120, 100, 40, 0.13);
+  --ink-soft-8: rgba(120, 100, 40, 0.15);
+  --ink-overlay: rgba(250, 243, 224, 0.7);
+  --jade: #2d8a5e;
+  --jade-glow: rgba(45, 138, 94, 0.18);
+  --jade-light: #3ba873;
+  --jade-dark: #1f6b47;
+  --gold: #b8862e;
+  --gold-dim: #8a6d2f;
+  --vermillion: #c43d3d;
+  --vermillion-dim: #9a3030;
+  --text-primary: #2c2a24;
+  --text-secondary: #5c5a4a;
+  --text-dim: #8a8472;
+  --font-display: 'Noto Serif SC', 'SourceHanSerifSC', serif;
+  --font-body: 'Noto Sans SC', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* ===== 语义 token（收敛高频裸值，保持既有 --glass-* / --ink-* / --msst-* 命名不变） ===== */
+
+  /* 字体：系统栈 + 精确字重（项目未内嵌字体文件，声明族会静默回退，改用栈消除回退差异） */
+  --font-cn: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC',
+    system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* 语义色（对应高频裸 hex） */
+  --color-red-600: #dc2626;
+  --color-red-500: #ef4444;
+  --color-blue-600: #2563eb;
+  --color-blue-500: #3b82f6;
+  --color-amber-700: #b45309;
+  --color-amber-600: #d97706;
+  --color-amber-500: #f59e0b;
+  --color-emerald-500: #10b981;
+  --color-violet-500: #8b5cf6;
+  --color-indigo-500: #6366f1;
+  --color-slate-500: #6b7280;
+
+  /* 圆角：三档 + 胶囊（统一 50%/9999px） */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* 阴影：三档（统一散乱 shadow） */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 16px rgba(120, 80, 20, 0.1);
+  --shadow-lg: 0 8px 24px rgba(120, 80, 20, 0.14), 0 20px 40px rgba(0, 0, 0, 0.08);
+
+  /* 字号：四档（收敛 6~28px 的散乱值） */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+}body {
+
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(135deg, var(--msst-bg-start) 0%, var(--msst-bg-mid) 50%, var(--msst-bg-end) 100%);
+  background-attachment: fixed;
+
+}/* 全局等比缩放 */
+#app {
+
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh; /* 移动端动态视口，避免 100vh 超出可视区产生滚动条 */
+  min-height: -webkit-fill-available; /* iOS Safari 修复 */
+
+}/* iOS Safari 100vh 修复 */
+html {
+
+  height: -webkit-fill-available;
+  /* 移动端：禁止滚动链到页面（防止下拉刷新/橡皮筋劫持），内层容器用 contain */
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%; /* 横屏禁止字号自动膨胀 */
+  text-size-adjust: 100%;
+
+}body {
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
+  overscroll-behavior: none;
+
+}/* 移动端适配 */
+@media screen and (max-width: 768px) {
+
+  /* 防止水平滚动 */
+  html, body {
+    overflow-x: hidden;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 触摸优化 */
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* 防止长按弹出菜单 */
+  img, a, button {
+    -webkit-touch-callout: none;
+  }
+
+  /* iOS Safari 输入框缩放修复 */
+  input[type="text"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="email"],
+  input[type="url"] {
+    font-size: 16px !important; /* iOS Safari 不触发缩放的最小字体 */
+  }
+
+  /* 低端设备性能优化：降低模糊半径 */
+  .modal-content,
+  .header-content,
+  .footer-inner {
+    backdrop-filter: blur(8px) saturate(150%);
+    -webkit-backdrop-filter: blur(8px) saturate(150%);
+  }
+
+  /* 弹框滚动优化 */
+  .modal-body {
+    -webkit-overflow-scrolling: touch;
+  }
+
+}/* iPhone X+ 安全区域适配 */
+@supports (padding: max(0px)) {
+
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  #app {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+}
