@@ -80,14 +80,14 @@ jobs:
         run: |
           cd android/app/build/outputs/apk
           if [ -f release/*.apk ]; then
-            mv release/*.apk "release/msst-v${VERSION#v}.apk"
+            mv release/*.apk ../../../msst-v${VERSION#v}.apk
           else
-            mv debug/app-debug.apk "debug/msst-v${VERSION#v}.apk"
+            mv debug/app-debug.apk ../../../msst-v${VERSION#v}.apk
           fi
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: android/app/build/outputs/apk/**/msst-v*.apk
+          path: android/msst-v*.apk
 
   ipa:
     runs-on: xcode-27          # Xcode 27 只在 xcode-27 镜像（macos-latest 仅 Xcode 26.6）
