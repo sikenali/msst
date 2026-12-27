@@ -102,19 +102,14 @@ jobs:
         run: |
           npm run build
           npx cap sync ios
-      - name: Export ad-hoc IPA (skip if no Apple cert)
+      - name: Export IPA (ad-hoc if cert present, else unsigned debug)
         env:
           VERSION: "${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}"
           APPLE_CERT_P12: "${{ secrets.APPLE_CERT_P12 }}"
           APPLE_CERT_PASSWORD: "${{ secrets.APPLE_CERT_PASSWORD }}"
           APPLE_PROVISIONING_PROFILE: "${{ secrets.APPLE_PROVISIONING_PROFILE }}"
           APPLE_TEAM_ID: "${{ secrets.APPLE_TEAM_ID }}"
-        run: |
-          if [ -n "$APPLE_CERT_P12" ]; then
-            bash scripts/ios-export.sh
-          else
-            echo "::warning::APPLE_CERT_P12 未配置 → 跳过 IPA（debug 模式）"
-          fi
+        run: bash scripts/ios-export.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ipa
