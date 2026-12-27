@@ -78,16 +78,17 @@ jobs:
       - name: Rename APK
         env: { VERSION: "${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}" }
         run: |
-          cd android/app/build/outputs/apk
-          if [ -f release/*.apk ]; then
-            mv release/*.apk ../../../msst-v${VERSION#v}.apk
+          APK_OUT=android/app/build/outputs/apk
+          if [ -f "$APK_OUT/release/"*.apk ]; then
+            cp "$APK_OUT/release/"*.apk "$RUNNER_TEMP/msst-v${VERSION#v}.apk"
           else
-            mv debug/app-debug.apk ../../../msst-v${VERSION#v}.apk
+            cp "$APK_OUT/debug/app-debug.apk" "$RUNNER_TEMP/msst-v${VERSION#v}.apk"
           fi
+          ls -lh "$RUNNER_TEMP"/msst-v*.apk
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: android/msst-v*.apk
+          path: ${{ runner.temp }}/msst-v*.apk
 
   ipa:
     runs-on: xcode-27          # Xcode 27 只在 xcode-27 镜像（macos-latest 仅 Xcode 26.6）
