@@ -54,22 +54,33 @@ jobs:
         run: |
           npm run build
           npx cap sync android
-      - name: Sign config + build APK
+      - name: Build APK (release if keystore present, else debug)
         env:
           ANDROID_KEYSTORE: "${{ secrets.ANDROID_KEYSTORE }}"
           ANDROID_KEYSTORE_PASSWORD: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
           ANDROID_KEY_ALIAS: "${{ secrets.ANDROID_KEY_ALIAS }}"
           ANDROID_KEY_PASSWORD: "${{ secrets.ANDROID_KEY_PASSWORD }}"
         run: |
-          bash scripts/android-sign.sh
-          cd android && ./gradlew assembleRelease
+          if [ -n "$ANDROID_KEYSTORE" ]; then
+            bash scripts/android-sign.sh
+            cd android && ./gradlew assembleRelease
+          else
+            echo "::warning::ANDROID_KEYSTORE 未配置 → 构建 debug 签名 APK（测试用，不可发布）"
+            cd android && ./gradlew assembleDebug
+          fi
       - name: Rename APK
         env: { VERSION: "${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}" }
-        run: mv android/app/build/outputs/apk/release/*.apk "android/app/build/outputs/apk/release/msst-v${VERSION#v}.apk"
+        run: |
+          cd android/app/build/outputs/apk
+          if [ -f release/*.apk ]; then
+            mv release/*.apk "release/msst-v${VERSION#v}.apk"
+          else
+            mv debug/app-debug.apk "debug/msst-v${VERSION#v}.apk"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: apk
-          path: android/app/build/outputs/apk/release/msst-v*.apk
+          path: android/app/build/outputs/apk/**/msst-v*.apk
 
   ipa:
     runs-on: xcode-27          # Xcode 27 只在 xcode-27 镜像（macos-latest 仅 Xcode 26.6）
@@ -84,18 +95,24 @@ jobs:
         run: |
           npm run build
           npx cap sync ios
-      - name: Export ad-hoc IPA
+      - name: Export ad-hoc IPA (skip if no Apple cert)
         env:
           VERSION: "${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}"
           APPLE_CERT_P12: "${{ secrets.APPLE_CERT_P12 }}"
           APPLE_CERT_PASSWORD: "${{ secrets.APPLE_CERT_PASSWORD }}"
           APPLE_PROVISIONING_PROFILE: "${{ secrets.APPLE_PROVISIONING_PROFILE }}"
           APPLE_TEAM_ID: "${{ secrets.APPLE_TEAM_ID }}"
-        run: bash scripts/ios-export.sh
+        run: |
+          if [ -n "$APPLE_CERT_P12" ]; then
+            bash scripts/ios-export.sh
+          else
+            echo "::warning::APPLE_CERT_P12 未配置 → 跳过 IPA（debug 模式）"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ipa
           path: ${{ runner.temp }}/msst-v*.ipa
+          if-no-files-found: warn
 
   release:
     runs-on: ubuntu-latest
