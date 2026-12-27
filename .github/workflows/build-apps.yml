@@ -43,11 +43,17 @@ jobs:
         with: { node-version: '24' }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest 已预装 Android SDK（/usr/local/lib/android/sdk）；setup-android@v3 会因
+      # 新版 cmdline-tools 无 'tools' 包而失败，故直接使用预装 SDK + sdkmanager 装 platform 37。
       - name: Install Android SDK 37
         run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" || true
-          yes | sdkmanager --licenses || true
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK"
+          SDKM="$(command -v sdkmanager || { ls "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1; })"
+          [ -n "$SDKM" ] || { echo "::error::sdkmanager 未找到（SDK=$SDK）"; exit 1; }
+          echo "sdkmanager: $SDKM"
+          yes | "$SDKM" --licenses || true
+          "$SDKM" "platforms;android-37" "build-tools;37.0.0"
       - run: npm ci
       - name: Build web + sync android
         env: { VITE_API_BASE_URL: "${{ env.API_BASE }}" }
