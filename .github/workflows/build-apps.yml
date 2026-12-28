@@ -56,6 +56,9 @@ jobs:
           # API 37 起平台包带 minor：platforms;android-37.0（不存在 platforms;android-37）；compileSdk 37 解析到 android-37.0
           "$SDKM" "platforms;android-37.0" "build-tools;37.0.0"
       - run: npm ci
+      # 仓库不再跟踪 android/：cap add 从 @capacitor/android 模板重新生成原生工程
+      - name: Create android platform
+        run: npx cap add android
       - name: Build web + sync android
         env: { VITE_API_BASE_URL: "${{ env.API_BASE }}" }
         run: |
@@ -100,6 +103,9 @@ jobs:
         with: { node-version: '24' }
       - run: xcodebuild -version   # 镜像默认 27.1
       - run: npm ci
+      # 仓库不再跟踪 ios/：cap add 从 @capacitor/ios 模板重新生成原生工程
+      - name: Create ios platform
+        run: npx cap add ios
       - name: Build web + sync ios
         env: { VITE_API_BASE_URL: "${{ env.API_BASE }}" }
         run: |

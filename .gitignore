@@ -53,9 +53,9 @@ docs/
 # 测试目录：默认不推送（顶层 test/；现有 api/scripts 的 __tests__ 保留）
 test/
 
-# 移动端签名文件（CI 从 secrets 写入，不入库）
-android/key.properties
-android/*.keystore
+# 原生工程：CI 中 npx cap add 重新生成，不入库（签名文件由 CI 从 secrets 写入 android/，随目录一起被忽略）
+android/
+ios/
 
 # Core dumps
 core

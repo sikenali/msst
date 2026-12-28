@@ -9,7 +9,10 @@ describe('glass tokens', () => {
   it('定义浅色 glass token', () => {
     expect(css).toMatch(/--glass-bg:/)
     expect(css).toMatch(/--glass-text:\s*#78350f/)
-    expect(css).toMatch(/--msst-bg-start:\s*#fef3c7/)
+    // 背景验收：body 渐变三段 token 均为 #FAF6ED
+    expect(css).toMatch(/--msst-bg-start:\s*#faf6ed/i)
+    expect(css).toMatch(/--msst-bg-mid:\s*#faf6ed/i)
+    expect(css).toMatch(/--msst-bg-end:\s*#faf6ed/i)
   })
 
   it('不再包含深色主题覆盖', () => {

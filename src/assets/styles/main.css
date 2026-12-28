@@ -11,9 +11,9 @@
 }/* 主题 CSS 变量：固定浅色（宣纸）主题 */
 :root {
 
-  --msst-bg-start: #fef3c7;
-  --msst-bg-mid: #fffbf0;
-  --msst-bg-end: #fef3c7;
+  --msst-bg-start: #faf6ed;
+  --msst-bg-mid: #faf6ed;
+  --msst-bg-end: #faf6ed;
   --msst-surface: rgba(255, 255, 255, 0.3);
   --msst-surface-border: rgba(255, 255, 255, 0.45);
   --msst-text-primary: #78350f;
