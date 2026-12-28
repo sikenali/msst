@@ -56,6 +56,8 @@ test/
 # 原生工程：CI 中 npx cap add 重新生成，不入库（签名文件由 CI 从 secrets 写入 android/，随目录一起被忽略）
 android/
 ios/
+# 例外：ci/ 下的原生定制 overlay（build.gradle：release 签名/ABI 拆分/关 R8），CI cap add 后覆盖回工程
+!ci/android/
 
 # Core dumps
 core
