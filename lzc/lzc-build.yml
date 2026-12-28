@@ -2,4 +2,6 @@ icon: ./icon.png
 buildscript: ./build.sh
 manifest: ./lzc-manifest.yml
 contentdir: _lpk_content
-pkgout: ./output.lpk
+# pkgout 必须是输出目录：LpkBuild.exec() 在其下自动生成 <package>-v<version>.lpk
+# （project release -o 显式指定文件路径时会绕过此项，CI 的 package.sh 不受影响）
+pkgout: ./
