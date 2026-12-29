@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RiMoneyCnyCircleFill, RiInformationLine } from '@remixicon/vue'
+import { RiInformationLine } from '@remixicon/vue'
 import TabSwitcher from './TabSwitcher.vue'
 
 interface Props {
@@ -36,7 +36,7 @@ function handleHistory() {
         <!-- Logo区域：可点击（返回首页），键盘可达 -->
         <div class="logo-area" style="cursor: pointer;" role="button" tabindex="0" aria-label="返回首页" @click="handleLogoClick" @keydown.enter.prevent="handleLogoClick" @keydown.space.prevent="handleLogoClick">
           <div class="logo-icon">
-            <RiMoneyCnyCircleFill class="logo-svg" />
+            <img src="/msst-icon.png" class="logo-img" alt="妙手神透" />
           </div>
           <div class="logo-spacer"></div>
           <h1 class="logo-text">妙手神透</h1>
@@ -118,19 +118,15 @@ function handleHistory() {
 
   width: 28px;
   height: 28px;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 
-}.logo-svg {
+}.logo-img {
 
-  width: 16px;
-  height: 20px;
-  font-size: 14px;
-  color: #FFFFFF;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 9999px;
 
 }.logo-spacer {
 
@@ -265,12 +261,6 @@ function handleHistory() {
     height: 28px;
   }
 
-  .logo-svg {
-    width: 16px;
-    height: 22px;
-    font-size: 14px;
-  }
-
   .logo-spacer {
     width: 4px;
   }
@@ -332,12 +322,6 @@ function handleHistory() {
   .logo-icon {
     width: 24px;
     height: 24px;
-  }
-
-  .logo-svg {
-    width: 14px;
-    height: 18px;
-    font-size: 14px;
   }
 
   .logo-spacer {

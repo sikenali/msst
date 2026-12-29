@@ -446,10 +446,10 @@ function getTabContent(index: number) {
             </button>
           </div>
           <div class="about-body">
-            <!-- 顶部：统一 Logo（羊角符号） -->
+            <!-- 顶部：统一 Logo（阴阳太极） -->
             <div class="about-logo">
               <div class="about-logo-icon">
-                <RiMoneyCnyCircleFill class="about-logo-svg" />
+                <img src="/msst-icon.png" class="about-logo-img" alt="妙手神透" />
               </div>
               <span class="about-logo-text">妙手神透</span>
             </div>
@@ -682,7 +682,7 @@ function getTabContent(index: number) {
       <div class="footer-inner">
         <div class="footer-left">
           <div class="footer-logo-icon">
-            <RiMoneyCnyCircleFill class="footer-logo-svg" />
+            <img src="/msst-icon.png" class="footer-logo-img" alt="妙手神透" />
           </div>
           <span class="footer-brand">妙手神透</span>
         </div>
@@ -890,17 +890,18 @@ function getTabContent(index: number) {
   width: 56px;
   height: 56px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(239, 68, 68, 1) 0%, rgba(245, 158, 11, 1) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
 
-}.about-logo-svg {
+}.about-logo-img {
 
-  width: 30px;
-  height: 30px;
-  color: #FFFFFF;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 9999px;
 
 }.about-logo-text {
 
@@ -1353,18 +1354,15 @@ function getTabContent(index: number) {
 
   width: 24px;
   height: 24px;
-  border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(239,68,68,1) 0%, rgba(245,158,11,1) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
 
-}.footer-logo-svg {
+}.footer-logo-img {
 
-  width: 13px;
-  height: 17px;
-  color: #FFFFFF;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: 9999px;
 
 }.footer-brand {
 

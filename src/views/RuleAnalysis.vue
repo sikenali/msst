@@ -219,7 +219,7 @@ function toggleStarGroup(index: number) {
     <header class="top-bar">
       <div class="top-inner">
         <a href="/" class="top-logo">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <img src="/msst-icon.png" class="top-logo-img" alt="妙手神透" />
           <span class="top-logo-text">妙手神透</span>
         </a>
         <div class="top-actions">
@@ -874,6 +874,14 @@ const dltSteps: StepDef[] = [
   gap: 8px;
   color: var(--jade-light);
   text-decoration: none;
+
+}.top-logo-img {
+
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  border-radius: 9999px;
 
 }.top-logo-text {
 
