@@ -1,6 +1,5 @@
 // 懒猫微锶 · 妙手神透（msst）— Cloudflare Pages Function
-// 由 api/lottery.ts（Vercel serverless）移植而来：
-//   - handler -> onRequest(context)，返回标准 Response
+//   - onRequest(context)，返回标准 Response
 //   - 静态快照 data/*.json 改用 env.ASSETS.fetch('/data/<name>') 读取（构建时拷入 dist/data/）
 //   - axios 显式用 fetch adapter（workerd 无 Node http）
 import axios from 'axios';

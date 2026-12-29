@@ -12,7 +12,7 @@
 - **样式**：Tailwind CSS + PostCSS
 - **图标**：Remix Icon
 - **移动端封装**：Capacitor 9（LPK / APK / IPA 三端安装包）
-- **Web 部署**：Vercel Serverless Functions（历史数据 + 每日推荐 API）
+- **Web 部署**：Cloudflare Pages Functions（历史数据 + 每日推荐 API）
 - **数据源**：500.com（Axios + Cheerio 爬取）
 
 ## 功能
@@ -46,9 +46,9 @@ npm run test         # 运行测试
 
 ## 部署
 
-### Web（Vercel）
+### Web（Cloudflare Pages）
 
-推送到 GitHub 仓库自动触发部署，环境变量 `VITE_API_BASE_URL=/api`。
+推送到 GitHub main 分支触发 GitHub Actions，自动构建并部署到 Cloudflare Pages；`functions/api/[type].ts`（Pages Function）提供 `/api/*` 端点（历史数据 + 每日推荐）。
 
 | 端点 | 说明 |
 |------|------|
