@@ -2,12 +2,14 @@
   "name": "妙手神透",
   "short_name": "妙手神透",
   "description": "自托管彩票选号分析工具，支持双色球/大乐透，含走势分析、杀号选号、3D 图阵秘术",
-  "lang": "zh-CN",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#faf6ed",
   "theme_color": "#faf6ed",
+  "lang": "zh-CN",
   "icons": [
     {
       "src": "/icons/icon-192.png",
